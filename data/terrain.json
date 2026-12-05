@@ -1,0 +1,20 @@
+{
+ "source": "AWS Open Data Terrain Tiles (terrarium, zoom 14) — SRTM and national DEM composite",
+ "origin": {
+  "lat": 25.035555555555558,
+  "lon": 121.56472222222222
+ },
+ "n": 401,
+ "spacing_m": 15.0,
+ "x0": -3000.0,
+ "z0": -3000.0,
+ "datum_m": 18.45,
+ "scale": 0.1,
+ "min_m": -37.5,
+ "max_m": 348.3,
+ "peak": {
+  "x": 2190.0,
+  "z": 1125.0,
+  "elev_m": 366.8
+ }
+}
