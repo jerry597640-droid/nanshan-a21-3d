@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#113748">
+<title>南山 A21 大台北 3D｜操作指南、圖資來源與下載</title>
+<style>
+:root{--ink:#153744;--muted:#4d6670;--dark:#103849;--teal:#096957;--edge:#d8e4e2;--paper:#fff;--pale:#f0f6f4}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;font:16px/1.8 system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:.21em}a:hover{color:#0a473c;text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:3px solid #f2a740;outline-offset:3px}
+.wrap{width:min(1050px,92%);margin-inline:auto}
+header{background:linear-gradient(112deg,#102e40 12%,#134b53);color:white}
+header a,footer a{color:#daf5e7}header a:hover,footer a:hover{color:white}
+header .top,footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;padding:18px 0;font-size:14px}
+header .top{border-bottom:1px solid #ffffff2a}
+.brand{font:650 13px/1.5 system-ui;letter-spacing:.1em;color:#c2e7de}
+.hero{display:grid;grid-template-columns:1fr 220px;align-items:center;gap:24px;padding:32px 0}
+.hero p{margin:.5em 0;color:#dfefeb;max-width:42em}
+.hero .eyebrow{color:#95dfbf;font-size:14px;font-weight:650;letter-spacing:.14em}
+.hero h1{margin:.2em 0;font-size:clamp(26px,4vw,43px);letter-spacing:.01em;line-height:1.3}
+.hero svg{width:100%;color:#a6e5cf}
+nav{border-bottom:1px solid var(--edge);background:white}
+nav .wrap{display:flex;gap:clamp(12px,4vw,42px);flex-wrap:wrap;padding:14px 0}
+nav a{text-decoration:none;font-weight:650;font-size:15px}
+main{padding:28px 0 12px}
+section{background:var(--paper);border:1px solid var(--edge);border-radius:16px;padding:clamp(18px,3vw,32px);margin:0 0 22px;scroll-margin-top:18px}
+section>h2{font-size:clamp(21px,2.5vw,26px);line-height:1.4;margin:0 0 18px}
+h2 span{font:600 15px/1 system-ui;color:var(--teal);margin-right:13px;vertical-align:.15em}
+h3{margin:1.3em 0 .5em;font-size:18px;line-height:1.5}
+p{margin:.45em 0 1em}section>:last-child,.facts p:last-child,dd p:last-child{margin-bottom:0}
+small,.muted{color:var(--muted);font-size:14px}
+.views,.files{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.views div{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--pale);border-radius:10px;font-weight:650}
+kbd{display:inline-block;border:1px solid #c3dbd3;border-bottom-width:3px;border-radius:6px;background:white;font:700 16px/32px system-ui;text-align:center;min-width:34px;color:var(--teal)}
+dl{margin:15px 0 0}
+.facts{display:grid;grid-template-columns:148px 1fr;gap:16px;border-bottom:1px solid var(--edge);padding:14px 0}
+.facts:last-child{border:0;padding-bottom:0}dt{font-weight:700}dd{margin:0}
+.em{background:#fdf6e8;border-left:3px solid #b77f32;border-radius:3px;color:#654c2b;padding:12px 16px;font-size:15px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px;line-height:1.6}
+td,th{padding:10px 14px;text-align:left;border-bottom:1px solid var(--edge)}
+thead th{background:var(--pale);color:var(--teal)}td:last-child,th:last-child{text-align:right;white-space:nowrap}
+tbody th{font-weight:500}tfoot{font-weight:700}
+.files{grid-template-columns:repeat(4,minmax(0,1fr))}.files.main{grid-template-columns:repeat(3,minmax(0,1fr))}
+.asset{display:flex;flex-direction:column;position:relative;border:1px solid #c9ddd6;border-radius:9px;font-size:15px;font-weight:650;text-decoration:none;line-height:1.6;padding:12px 14px;background:#f6faf8}
+.asset:hover{background:#e6f4ef;border-color:#8ac0ad}
+.asset:after{content:'↓';position:absolute;top:12px;right:14px;font-weight:700}
+.asset small{font-size:12px;font-weight:450}
+details{border-top:1px solid var(--edge);padding:12px 0}
+details:last-child{padding-bottom:0}
+summary{cursor:pointer;color:var(--teal);font-weight:650}
+code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--pale);font-size:.95em;padding:2px 4px}
+li{margin-block:8px}ul{padding-left:1.3em}footer{background:var(--dark);color:#d3ebe5;font-size:14px}
+@media(max-width:785px){.hero{grid-template-columns:1fr}.hero svg{display:none}.files,.files.main{grid-template-columns:repeat(2,minmax(0,1fr))}.views{grid-template-columns:1fr}.facts{display:block}dt{padding-bottom:5px}td,th{padding:9px 6px}nav a{font-size:14px}.wrap{width:93%}}
+@media(max-width:390px){.files,.files.main{grid-template-columns:1fr}}
+@media print{body,section,header,footer{background:white;color:black}.hero :is(p,.eyebrow),.brand,header a,footer a{color:black}.hero svg,nav{display:none}section{break-inside:avoid}}
+</style></head>
+<body id="top">
+<header><div class="wrap">
+<div class="top"><a href="../../">← 回到 3D 場景</a><span class="brand">南山 A21　/　V1.9</span></div>
+<div class="hero"><div><div class="eyebrow">大台北 3D 城市場景</div>
+<h1>操作指南與圖資下載</h1>
+<p>以南山 A21 為中心，向外延伸至半徑 21.25 公里。東西與南北各跨 42.5 公里，圓形範圍約 1,418.63 平方公里。</p>
+<p>與 V1.8 相比，兩個方向的跨度各放大 5 倍，面積增加至 25 倍。原有建物的尺寸與座標維持不變。</p></div>
+<svg viewBox="0 0 220 192" role="img" aria-label="同心圓比較。原本直徑 8.5 公里，現在 42.5 公里。">
+<g fill="none" stroke="currentColor"><circle cx="110" cy="94" r="89" stroke-opacity=".32"/><circle cx="110" cy="94" r="82" fill="#75cbaf" fill-opacity=".11"/><circle cx="110" cy="94" r="16.4" fill="#73d6ad" fill-opacity=".46"/><path d="M10 94h200M110 0v188" stroke-dasharray="3 4" stroke-opacity=".48"/><path d="M28 91v6M192 91v6" stroke-width="2"/></g><circle cx="110" cy="94" r="3" fill="#ffdc91"/><g fill="#fff" text-anchor="middle" font-size="12" font-weight="600"><text x="110" y="65">8.5 km</text><text x="110" y="143">42.5 km</text></g></svg></div>
+</div></header>
+<nav aria-label="本頁目錄"><div class="wrap"><a href="#guide">操作指南</a><a href="#scope">範圍與精度</a><a href="#credits">圖資授權</a><a href="#download">下載</a><a href="#format">檔案格式</a></div></nav>
+<main class="wrap">
+<section id="guide"><h2><span>01</span>在城市中定位</h2>
+<p>按 <kbd>8</kbd> 看松山機場。從進場降落、滑行到 7 號機位、空橋接靠、後推及起飛均可單獨選取。使用「跟隨」「暫停」和進度列調整觀察位置。第 4 至 9 號機位有空橋模型。航班時間與動線為情境模擬。</p>
+<p>按 <kbd>9</kbd> 依序查看交流道。控制台另有跨河橋、隧道、行人空橋與捷運出口導覽。開啟「隧道路徑透視」可看地面下方的線形。隧道著重入口及路線展示，地形未挖空。</p>
+<div class="views"><div><kbd>4</kbd>南山 A21 特寫</div><div><kbd>6</kbd>8.5 公里全覽</div><div><kbd>7</kbd>42.5 公里全覽</div></div>
+<dl>
+<div class="facts"><dt>切換視角</dt><dd>開場為上午 10 點。按數字鍵或點選視角按鈕切換範圍。想先認路，可按 <b>7</b>，再選「板橋」、「北投」或「新店」等站區。拉近後再等街區細節載入。</dd></div>
+<div class="facts"><dt>旋轉與平移</dt><dd>選「旋轉」後，按住滑鼠左鍵或用單指拖曳可繞目標旋轉，按住右鍵可平移。選「平移」會對調滑鼠左右鍵功能。用滾輪縮放，按「正北」回到北方朝上的俯視角度。手機可先展開「工具」。</dd></div>
+<div class="facts"><dt>2D 定位圖</dt><dd>定位圖固定北方朝上，標出 3D 鏡頭與目標。點選圓形範圍內的位置即可移動鏡頭。用「＋」「−」調整地圖比例，或選「自動」跟隨 3D 視野。放大後可查看捷運與橋隧標記。</dd></div>
+<div class="facts"><dt>搜尋地點</dt><dd>選「搜尋」，輸入站名、出口編號、橋名或隧道名，也可依捷運、電梯、橋梁及隧道篩選。點選結果移動視角。搜尋範圍限於本場景已收錄的名稱。</dd></div>
+<div class="facts"><dt>地表量測</dt><dd>選「量測」，依序點選地面 A、B 兩點，可讀取水平距離、高差 B−A 與兩點直線斜距。正高差表示 B 比 A 高。按「清除」重選，或關閉量測工具。這些數值無法反映屋頂高度、道路實際里程或沿地形起伏的長度。</dd></div>
+<div class="facts"><dt>影像對照</dt><dd>「航照／衛星影像」控制場景中的正射影像。「衛星圖 ↗」與「附近街景 ↗」會另開 Google Maps，依目前畫面中心查閱同一位置附近可用的影像。這兩個連結僅供對照。</dd></div>
+</dl></section>
+<section id="scope"><h2><span>02</span>如何判讀模型</h2>
+<h3>新增的 4.25 至 21.25 公里外圈</h3>
+<p>保留原有核心與信義區周邊模型，依輪廓重心選取新增建物，邊界上的建物保留完整外形。外圈另有 134,480 段道路及步道。長路線會切段，相同道路的不同方向也可能各有一筆。</p>
+<table aria-label="新增建物高度依據"><thead><tr><th scope="col">高度依據</th><th scope="col">建物輪廓數</th></tr></thead><tbody>
+<tr><th scope="row">原圖資標有高度</th><td>3,803</td></tr>
+<tr><th scope="row">依樓層數換算</th><td>17,695</td></tr>
+<tr><th scope="row">缺少高度與樓層，依建物特徵推估</th><td>65,406</td></tr>
+</tbody><tfoot><tr><th scope="row">外圈新增輪廓</th><td>86,904</td></tr></tfoot></table>
+<p>全覽優先呈現 4,217 個較高或體量較大的建物，其餘 82,687 個依視角分區載入。住宅窗台、遮陽板、商辦玻璃、反射、屋頂設備及夜間亮窗由程式模擬，未逐棟採集外牆照片。</p>
+<h3>全區交通設施</h3>
+<dl>
+<div class="facts"><dt>橋梁與高架</dt><dd>4,563 段線形，收錄 595 個不同名稱。線形與標記來自 OpenStreetMap，部分名稱依鄰近道路推定。橋寬、梁底、橋墩、跨距與高程為示意，未套用政府橋梁竣工資料。</dd></div>
+<div class="facts"><dt>隧道與地下道</dt><dd>125 段線形，收錄 77 個不同名稱。平面線形來自 OpenStreetMap。其中 12 段按名稱、線長及兩端位置比對臺北市資料，引用相符的斷面欄位。其他路段的斷面與所有洞口造型、縱坡皆為示意。</dd></div>
+<div class="facts"><dt>捷運設施</dt><dd>418 處出入口，包括北捷 390 處、機場捷運 22 處與三鶯線 6 處。另有北捷 148 處電梯座標。各設施的朝向依鄰近道路推估，模型尺寸與造型僅供辨識。收錄情形未必反映當日營運或無障礙通行狀態。</dd></div>
+</dl>
+<p class="em">各來源年份、測製方式及完整度不同。高差與斜距以重採樣地表概估，核心區另經整平。請勿用於施工放樣、淨高判斷、導航、結構設計、算量或法定日影分析。</p>
+</section>
+<section id="credits"><h2><span>03</span>圖資來源與授權</h2>
+<h3>松山機場、橋梁與近景</h3>
+<p>松山機場位置及跑道參考交通部民航局<a href="https://ais.caa.gov.tw/eaip/AIRAC%20AIP%20AMDT%2004-26_2026_10_01/eAIP/RC-AD%202%20RCSS%20%E8%87%BA%E5%8C%97-%E6%9D%BE%E5%B1%B1TAIPEI-SONGSHAN-en-GB.html">臺北飛航情報區飛航指南</a>、<a href="https://ais.caa.gov.tw/eaip/AIP%20AMDT%2001-24_2024_03_22/documents/Root/Taiwan_Rep/Charts/AD/AD%202%20RCSS/020-Appropriate%20TWY%20Center%20Line%20Points.pdf">滑行道參考點</a>與<a href="https://ais.caa.gov.tw/eaip/AIRAC%20AIP%20AMDT%2001-26_2026_03_19/documents/Root/Taiwan_Rep/Charts/AD/AD%202%20RCSS/010-Aerodrome%20Chart.pdf">機場圖</a>。機型、航廈立面、空橋接頭、後推與轉彎曲線為示意。請勿用於飛航及地面操作。</p>
+<p>跨河橋形體參照<a href="https://www.tylin.com.tw/ProjectPage?ID=09BD4BEAE05D7288A6AB0AF872B3C277">設計案例</a>、<a href="https://conf.ncree.org.tw/Upload/0-I0991201/Paper/10NCSE-0358.pdf">橋梁研究</a>、<a href="https://www.tylin.com.tw/ProjectPage?ID=09BD4BEAE05D728801AE49B8EBE69DA6">橋梁工程資料</a>、<a href="https://www.tylin.com.tw/ProjectPage?ID=D7AB4C3356DD3C56C299FEB3521B888F">工程案例</a>與<a href="https://newtaipei.travel/zh-tw/attractions/detail/110096">新北市觀光旅遊網</a>。空橋寬度參照<a href="https://www-ws.gov.taipei/Download.ashx?icon=.pdf&amp;n=5Lq66KGM5aSp5qmL5LiA6Ka96KGoLnBkZg%3D%3D&amp;u=LzAwMS9VcGxvYWQvMzQ2L3JlbGZpbGUvNTI0MDgvODE5NTEwNS9jNzIwZDkyMy05YWNmLTRjNWItODI3YS0xYTMwZGM5NzdmYmYucGRm">北市人行天橋一覽表</a>及<a href="https://www.filmassist.ntpc.gov.tw/scene/59">新北場景資料</a>。道路方向、燈號、匝道、橋塔及纜索細節含推估。少數交叉處及引道受舊圖資接縫影響，垂直間距可能失真。近景設備、陽台、窗格與外牆採程序建模，並非逐棟實測。</p>
+<h3>建物、道路、橋隧與地表</h3>
+<p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>。本版處理 <a href="https://download.geofabrik.de/asia/taiwan.html">Geofabrik 臺灣資料</a>的衍生向量，使用 <a href="https://github.com/hardjmc/tank-taipei-osm-data/tree/b7732e9676872ff22817be1e1bc8adc310c9ace8/data/taipei">臺北向量資料庫</a>及 <a href="https://github.com/typebrook/mapstew/tree/c3d387948e48adc38440062b33a19e1aca1b8b36/tiles/14">typebrook / mapstew 第 14 級圖磚</a>。後者為 2021 年 12 月版本，用於補足覆蓋區以外的街區與查找橋隧名稱，部分道路及建物可能已變更。</p>
+<p>圖資經座標轉換、裁切、合併、交界整理、屬性推估與分區封裝。本頁的 OpenStreetMap 衍生資料庫依 <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0（ODbL）</a>提供。轉用時請保留來源及授權資訊。原有核心地標、政府資料及第三方線上圖層各依其原授權使用。</p>
+<h3>政府開放資料</h3>
+<p>本場景使用以下機關提供的資料，依<a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a>釋出。資料經選取、轉換或比對，使用時請保留提供機關及資料集名稱。</p>
+<ul>
+<li>內政部<a href="https://data.gov.tw/dataset/35430">20 公尺網格數值地形模型資料</a>。使用 <a href="https://github.com/OsmHackTW/terrain-rgb/tree/eb3ecc4bddb2e28d1f4554ce5c62ef8f112c1bb6">OsmHackTW Terrain RGB</a> 轉製的第 12 級圖磚，原圖磚地面解析度約 35 公尺。修補局部缺值、平滑後以 45 公尺間距建立外圈網格。</li>
+<li>臺北大眾捷運股份有限公司<a href="https://data.gov.tw/dataset/128428">臺北捷運車站出入口座標</a>與<a href="https://data.taipei/dataset/detail?id=0a3bb422-9eb5-459b-a9d4-138456516183">出入口無障礙電梯、無障礙坡道 GPS 座標</a>，採 2026 年 11 月 7 日留存資料。</li>
+<li>桃園大眾捷運股份有限公司、新北大眾捷運股份有限公司，經交通部 <a href="https://tdx.transportdata.tw/">TDX 運輸資料流通服務</a>提供的捷運車站出入口資料。使用<a href="https://github.com/BillSavart/Taipei_MRT_Escalator_Map/tree/main/data-raw/tdx">2026 年 12 月 11 日留存資料</a>。</li>
+<li>臺北市政府工務局新建工程處<a href="https://data.taipei/dataset/detail?id=c493d546-420c-49f2-b992-af058252f293">臺北市隧道資訊</a>。場景以圖資線形比對官方資料，未以兩個洞口之間的直線取代隧道走向。</li>
+</ul>
+<h3>即時底圖與既有核心</h3>
+<p>2D 定位圖使用<a href="https://maps.nlsc.gov.tw/">內政部國土測繪中心</a>臺灣通用電子地圖（EMAP），3D 地表另可載入正射影像（PHOTO2）。兩者僅按目前視野線上顯示，未放入下載包。依<a href="https://maps.nlsc.gov.tw/pro/use_clause.jsp">國土測繪圖資服務雲使用條款</a>，公開顯示應註明來源，禁止大量下載。影像缺漏時，場景可沿用地形與地表配色。</p>
+<p>核心沿用臺北市政府都市發展局 2025 年 3D 建物、專案地標、臺北市 2021 年航測影像等資料。原有地形另採用 AWS Terrain Tiles。各底圖以畫面所示來源為準。Google Maps 連結僅開啟外部對照頁面，未將 Google 街景製成模型外牆。</p>
+<a href="../district-18/sources.html">查看 V1.8 核心及 8.5 公里周邊資料與下載 →</a>
+</section>
+<section id="download"><h2><span>04</span>逐檔下載</h2>
+<p>這裡列出 V1.9 的 25 個資料檔。組合外圈建物與道路時，請同時取得遠景建物與 16 個街區檔。橋隧另存於獨立檔案。捷運點位已整合在場景程式中，原始資料可從上方的政府資料集取得。</p>
+<div class="files main"><a class="asset" href="index.json" download><span>圖資索引</span><small>JSON · 15.4 KiB</small></a>
+<a class="asset" href="skyline-23d894c85.bin" download><span>遠景建物</span><small>BIN · 205.6 KiB</small></a>
+<a class="asset" href="crossings-70e9aa44c.bin" download><span>橋梁與隧道</span><small>BIN · 706.7 KiB</small></a></div>
+<h3>街區建物與道路</h3>
+<div class="files"><a class="asset" href="blocks-1-02ba3e89c.bin" download><span>街區 01</span><small>BIN · 315.0 KiB</small></a>
+<a class="asset" href="blocks-2-18877d06a.bin" download><span>街區 02</span><small>BIN · 374.3 KiB</small></a>
+<a class="asset" href="blocks-3-e6d60ac6b.bin" download><span>街區 03</span><small>BIN · 298.6 KiB</small></a>
+<a class="asset" href="blocks-4-bb7df4631.bin" download><span>街區 04</span><small>BIN · 151.6 KiB</small></a>
+<a class="asset" href="blocks-5-8ea3f4083.bin" download><span>街區 05</span><small>BIN · 219.8 KiB</small></a>
+<a class="asset" href="blocks-6-75dd82308.bin" download><span>街區 06</span><small>BIN · 161.7 KiB</small></a>
+<a class="asset" href="blocks-7-b5a0bf99f.bin" download><span>街區 07</span><small>BIN · 281.9 KiB</small></a>
+<a class="asset" href="blocks-8-194487d12.bin" download><span>街區 08</span><small>BIN · 221.3 KiB</small></a>
+<a class="asset" href="blocks-9-5a2e93633.bin" download><span>街區 09</span><small>BIN · 276.2 KiB</small></a>
+<a class="asset" href="blocks-10-d43d083b8.bin" download><span>街區 10</span><small>BIN · 250.8 KiB</small></a>
+<a class="asset" href="blocks-11-54272b766.bin" download><span>街區 11</span><small>BIN · 316.9 KiB</small></a>
+<a class="asset" href="blocks-12-1ba0ce25b.bin" download><span>街區 12</span><small>BIN · 357.3 KiB</small></a>
+<a class="asset" href="blocks-13-672e269af.bin" download><span>街區 13</span><small>BIN · 299.4 KiB</small></a>
+<a class="asset" href="blocks-14-a2a9a2ce8.bin" download><span>街區 14</span><small>BIN · 362.4 KiB</small></a>
+<a class="asset" href="blocks-15-14e2ba1ea.bin" download><span>街區 15</span><small>BIN · 375.6 KiB</small></a>
+<a class="asset" href="blocks-16-5120db001.bin" download><span>街區 16</span><small>BIN · 396.2 KiB</small></a></div>
+<h3>地形網格</h3>
+<div class="files"><a class="asset" href="height-1-42a84acc39.bin" download><span>地形 · 第 1 部分</span><small>BIN · 700.6 KiB</small></a>
+<a class="asset" href="height-2-e68ad330d9.bin" download><span>地形 · 第 2 部分</span><small>BIN · 703.0 KiB</small></a></div>
+<h3>地表配色</h3>
+<p class="muted">水域、綠地及部分河道共 30,174 個製圖用圖形，與建物、道路及山坡底色合成四張地表圖。PNG 不含線上航照或電子地圖。</p>
+<div class="files"><a class="asset" href="cover-0-0-672cfa8d0.png" download><span>地表 · 西北</span><small>PNG · 491.0 KiB</small></a>
+<a class="asset" href="cover-1-0-da17653b7.png" download><span>地表 · 東北</span><small>PNG · 337.7 KiB</small></a>
+<a class="asset" href="cover-0-1-6ca23f8dd.png" download><span>地表 · 西南</span><small>PNG · 463.3 KiB</small></a>
+<a class="asset" href="cover-1-1-98b760381.png" download><span>地表 · 東南</span><small>PNG · 291.3 KiB</small></a></div>
+</section>
+<section id="format"><h2><span>05</span>檔案格式與座標</h2>
+<p>所有 BIN 檔先以 gzip 解壓縮。JSON 與 PNG 可直接讀取。座標以南山 A21 為原點，X 向東、Z 向南，單位為公尺。</p>
+<details open><summary>經緯度與場景轉換</summary>
+<p>中心北緯 25.035555556°、東經 121.564722222°，記為 lat₀ 與 lon₀。經緯度以度輸入。此局部近似換算僅供場景定位。</p>
+<p><code>x = (lon − lon₀) × 111320 × cos(lat₀ × π / 180)</code><br><code>z = (lat₀ − lat) × 110775</code></p></details>
+<details><summary>遠景與街區向量</summary>
+<p>索引 <code>packs[].cells</code> 含各街區檔的圖磚中心。向量使用 little-endian，<code>u</code> 為無號整數，<code>i</code> 為有號整數，數字為位元數。</p>
+<ul>
+<li>檔頭為 ASCII <code>A218</code> 與 <code>u32</code> 圖磚數。每個圖磚的 <code>i16 x, i16 z</code> 是中心公尺座標，後接三個 <code>u32</code>，依序為建物數、道路數、地表圖形數。本批最後一欄為 0。所有建物記錄在前，道路記錄在後。</li>
+<li>點列 <code>pts</code> 先存 <code>u16</code> 點數，後接相同數量的 <code>i16 dx, i16 dz</code>。每點相對於圖磚中心，單位 0.1 公尺，各點無需累加。</li>
+<li>建物以 <code>u16 h, u8 meta, pts</code> 儲存，高度單位 0.1 公尺。<code>meta &amp; 3</code> 為 0、1、2 時，依序代表標註高度、樓層換算、推估。第 2 至 4 位為<a href="https://github.com/hardjmc/tank-taipei-osm-data/blob/b7732e9676872ff22817be1e1bc8adc310c9ace8/data/taipei/index.json">建物類別代碼</a>。</li>
+<li>道路以 <code>u8 kind, u8 width, u8 flags, pts</code> 儲存，路幅單位 0.5 公尺。<code>kind</code> 從 0 到 11 為幹道、主要道路、次要道路、第三級道路、未分級道路、住宅道路、服務道路、徒步區、人行道、小徑、階梯、自行車道。橋隧結構另見下方。</li>
+</ul></details>
+<details><summary>橋隧線形與設施屬性</summary>
+<p>解壓後為 UTF-8 JSON 陣列，<code>pts</code> 是場景公尺座標 <code>[x, z]</code> 的連續點列。<code>kind</code> 採道路分類，<code>width</code> 直接用公尺表示。<code>flags</code> 的遮罩 1 與 2 為橋梁與跨水，8 為隧道或地下道。<code>cityRef</code> 標示已比對的臺北市隧道編號。</p>
+<p><code>openStart</code> 和 <code>openEnd</code> 記錄端點銜接或範圍裁切。<code>lift</code> 為對應各平面節點的相對路面高差（公尺），<code>ramp</code> 標註匝道，<code>signalStart</code>、<code>signalEnd</code> 為模擬號誌位置，<code>pierSkip</code> 表示避開落墩的路段里程。交叉分層與坡度僅供視覺檢查。</p></details>
+<details><summary>外圈地形與地表影像</summary>
+<p>地形檔分別解壓，按索引 <code>row0</code> 由小到大串接。網格共 1,001 × 1,001 點，從 (−22,500, −22,500) 開始，每列向東、逐列向南，間距 45 公尺。每點為 <code>i16</code>，乘以 0.1 即相對於 9 公尺基準的高差。網格涵蓋邊界外的接合區。</p>
+<p>地表由四張 2,048 × 2,048 像素的 PNG 組成。依索引的 <code>x</code>、<code>z</code> 排成 2 × 2，西北角為 (0, 0)。</p></details>
+</section>
+</main>
+<footer><div class="wrap"><a href="../../">← 回到南山 A21 3D 場景</a><a href="#top">回頁首 ↑</a></div></footer>
+</body></html>
