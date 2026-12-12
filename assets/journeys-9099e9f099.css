@@ -1,0 +1,59 @@
+/* Route controls replace the right drawer while authoring. */
+#hud-root .west-menu{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}
+#hud-root .west-menu button,#hud-root .west-menu select{min-height:34px;color:#c5fbec;border:1px solid #75d2bd6b;background:#165151;font:600 12px/1.3 system-ui;border-radius:7px;cursor:pointer;text-align:center;min-width:0}
+#hud-root .west-menu button:hover,#hud-root .west-menu button.active{color:#0c3d39;background:#93f0d1}
+#hud-root .west-menu select{grid-column:1/-1;text-align:left;padding:5px 8px}
+#hud-root .hud-dock{max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:thin}
+#hud-root .hud-dock button{flex:none}
+#hud-root .journey{position:fixed;right:16px;top:16px;z-index:6;width:min(314px,calc(100vw - 24px));box-sizing:border-box;max-height:calc(100dvh - 108px);overflow:auto;overscroll-behavior:contain;pointer-events:auto;background:#0c2433f7;color:#e4f3f6;font:500 12px/1.48 system-ui,"Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums;padding:14px;border-radius:14px;border:1px solid #98c2cc55;box-shadow:0 6px 28px #04172038}
+#hud-root .journey :is(button,select){display:inline-flex;justify-content:center;align-items:center;min-height:32px;padding:4px 6px;border:1px solid #96c8d33d;background:#1e4050;color:#eef7fa;font:inherit;font-weight:600;border-radius:7px;cursor:pointer;touch-action:manipulation}
+#hud-root .journey button:hover{background:#286277}
+#hud-root .journey button:is([aria-pressed=true],[data-j=play]){color:#103933;background:#8cf2d3}
+#hud-root .journey button:disabled{opacity:.45;cursor:default}
+#hud-root .journey :is(input,button,select):focus-visible{outline:2px solid #a3f3df;outline-offset:1px}
+#hud-root .journey[hidden],#hud-root .journey [hidden],#hud-root .jr-small .jr-edit,#hud-root .jr-small .jr-caveat,#hud-root.jr-on :is(.hud-top-right,.hud-bottom-right,.air-console),#hud-root.hud-collapsed .journey{display:none!important}
+#hud-root .jr-row,#hud-root .jr-head,#hud-root .jr-data{display:flex;gap:5px;align-items:center}
+#hud-root .jr-row>*{flex:1;white-space:nowrap}
+#hud-root .jr-row .jr-list{flex:2.8;min-width:0;width:45%;text-overflow:ellipsis}
+#hud-root .jr-head{margin-bottom:8px}
+#hud-root .jr-head strong{font-size:16px;color:white}
+#hud-root .jr-head span{flex:1;color:#a8cdd9}
+#hud-root .jr-head button{padding-inline:8px;font-size:11px;background:transparent}
+#hud-root .jr-note{min-height:36px;margin:7px 0;color:#c9e6ee}
+#hud-root .jr-edit label{display:grid;grid-template-columns:32px 1fr 64px;gap:6px;align-items:center;margin:8px 0}
+#hud-root .jr-edit output{text-align:right}
+#hud-root .jr-data{justify-content:space-between;font-size:12px;color:#b7d7e0;margin-top:10px}
+#hud-root .jr-data b{color:#93f3d7}
+#hud-root .journey input{height:24px;accent-color:#57d6b8;width:100%;margin:0;min-width:0;cursor:pointer}
+#hud-root .jr-caveat{display:block;color:#bad2de;margin-top:8px;font-size:11px}
+canvas.jr-aim{cursor:crosshair!important}
+@media(min-width:980px) and (max-width:1210px){#hud-root .wb-readout{display:none}}
+@media(max-width:979px){
+ #hud-root .journey{top:10px;right:10px;max-height:calc(100dvh - 102px);padding:10px}
+ #hud-root.jr-on .metro-workbench{display:none}
+ #hud-root.jr-on .metro-locator{visibility:visible!important}
+}
+@media(max-width:630px){
+ #hud-root.jr-on .hud-top-left{display:none}
+ #hud-root .journey{left:10px;right:10px;width:auto;max-height:42dvh}
+ #hud-root .jr-edit label{margin:3px 0}
+ #hud-root .jr-note{min-height:0;margin:4px 0}
+ #hud-root .jr-head{margin-bottom:5px}
+ #hud-root.jr-on .ml-enlarged .ml-stage{height:27dvh}
+}
+@media(max-height:560px){#hud-root.jr-on .hud-top-left{display:none}#hud-root .journey{left:auto;right:8px;top:8px;width:min(300px,49vw);max-height:calc(100dvh - 96px)}#hud-root .journey :is(button,select){font-size:11px;padding-inline:4px}}
+
+
+#hud-root.jr-on:not(.hud-collapsed) .hud-capsule{display:none!important}
+#hud-root .jr-head strong{margin-right:5px}
+#hud-root .jr-head span{min-width:52px}
+@media(min-width:1020px) and (min-height:681px){
+ #hud-root:not(.area-view) .hud-top-right{max-height:max(95px,calc(100dvh - var(--jr-below,385px)))}
+ #hud-root .hud-bottom-right{max-height:49dvh}
+ #hud-root .hud-bottom-right:has(details[open]){overflow-y:auto;pointer-events:auto}
+ #hud-root .hud-bottom-right:has(details[open]) .landmark-card{display:none}
+}
+@media(min-width:980px) and (max-width:1210px){
+ #hud-root.jr-on .metro-workbench{width:calc(100vw - 665px);left:48.5%}
+}
+
