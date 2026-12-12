@@ -1,0 +1,58 @@
+/* Daylight controls | V1.7 */
+html,body,#app {background:#cbdfea}
+#hud-root:not(.hud-theme-night) {
+ --bg-glass:rgba(18,38,50,.865); --bg-glass-strong:rgba(16,38,51,.91);
+ --border-glass:rgba(236,251,255,.26); --text-muted:#c2d2dc;
+ --accent-cyan:#c0e6f3; --accent-emerald:#a2ead3
+}
+#hud-root:not(.hud-theme-night) .glass-panel {box-shadow:0 3px 18px #1a39442c; border-radius:13px}
+#hud-root:not(.hud-theme-night) .pulse-dot{background:#ffcf71;box-shadow:0 0 0 4px #ffcf7129}
+.brand-title{font-size:17px;letter-spacing:.04em}
+.mode-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:35px;font-size:13px}
+.mode-btn svg {fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; width:17px;height:17px}
+#hud-root:not(.hud-theme-night) .mode-btn.active {background:#ffdc8a; color:#24313c;box-shadow:none}
+#hud-root:not(.hud-theme-night) .dock-btn.active,#hud-root:not(.hud-theme-night) .chip-btn.active {background:#e3f4f2;color:#132e36;border-color:#d7f6f5}
+#hud-root:not(.hud-theme-night) .dock-btn.active kbd{background:#18383f14;color:#18383f}
+#hud-root:not(.hud-theme-night) .env-section.highlighted{background:none;border:0;border-radius:0;border-bottom:1px solid var(--border-glass);padding:0 0 11px}
+#hud-root:not(.hud-theme-night) .slider-row input{accent-color:#ffda88}
+#hud-root:not(.hud-theme-night) .card-desc,#hud-root:not(.hud-theme-night) .disclaimer-box summary{color:#d6e6ed}
+#hud-root:not(.hud-theme-night) .mini-time,#hud-root:not(.hud-theme-night) .chip-btn:not(.active),#hud-root:not(.hud-theme-night) .dock-btn:not(.active){background:#162e3ca6;color:#e8f0f3}
+#hud-root button:focus-visible,#hud-root select:focus-visible{outline:2px solid #ffdc8a;outline-offset:2px}
+#hud-root button:hover {filter:brightness(1.16)}
+.hud-top-left{width:284px;min-width:0}
+.hud-top-right{width:284px;max-height:calc(100dvh - 360px)}
+.env-row input,.env-row select{min-width:0;width:100%;color-scheme:dark}
+#hud-status{line-height:1.48;min-width:0}
+.drawer-header{flex-shrink:0}
+.disclaimer-box[open]{max-height:30dvh;overflow:auto}
+.hud-bottom-right:has(.disclaimer-box[open]) .landmark-card{display:none}
+.hud-bottom-right{width:304px}
+.hud-dock{gap:4px}
+.hud-capsule,.hud-dock,.hud-top-right{z-index:1}
+#hud-root .hud-attribution{display:block;left:16px;font-size:10px;bottom:3px;max-width:calc(100vw - 348px);border-radius:3px;color:#fff;background:#15293699;padding:2px 5px;line-height:1.35}
+#hud-root .hud-dock{bottom:26px}
+#hud-root.hud-collapsed .hud-attribution{max-width:calc(100vw - 32px)}
+@media(max-width:1019px),(max-height:630px){
+ .hud-bottom-right{display:none}
+ .hud-top-right{max-height:calc(100dvh - 186px)}
+ #hud-root .hud-dock,#hud-root .hud-attribution{max-width:calc(100vw - 32px)}
+}
+@media(max-width:767px){
+ .hud-top-left{top:10px;left:10px;width:calc(100vw - 142px);max-width:248px;padding:9px 11px}
+ .brand-title{font-size:14px}.brand-row{gap:8px}.brand-sub{font-size:10px}
+ .hud-capsule{top:10px;right:10px;min-height:36px;padding:6px 10px}
+ .hud-capsule kbd,.dock-btn kbd,.telemetry-right,.dock-sep,#btn-hide-hud{display:none}
+ .mode-switch{margin-top:6px;gap:2px}
+ .mode-btn{min-height:34px;padding:4px;font-size:12px;gap:4px;white-space:nowrap}
+ .hud-top-right{top:52px;right:10px;width:112px;max-height:calc(100dvh - 134px)}
+ .hud-top-right:has(.drawer-body:not(.collapsed)){top:52px;width:min(296px,calc(100vw - 20px));z-index:4;background:#122736f7}
+ .drawer-header{padding:5px 7px;letter-spacing:0}
+ .drawer-header span{font-size:0}.drawer-header span::after{content:"環境控制";font-size:12px}
+ .icon-btn{width:32px;height:32px}
+ #hud-root .hud-dock{flex-wrap:nowrap;width:max-content;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:thin;left:50%;transform:translateX(-50%)}
+ .dock-btn{min-height:36px}
+ #hud-root .hud-attribution{left:10px;font-size:9px;max-width:calc(100vw - 20px)}
+ .telemetry-bar{font-size:10px;margin-top:4px}
+}
+@media(max-width:380px){.mode-btn svg,.brand-sub{display:none}.hud-top-left{width:calc(100vw - 134px)}}
+@media(max-height:465px){.hud-top-right{max-height:calc(100dvh - 133px)}.hud-top-left{padding:7px 10px}.brand-sub{display:none}}
