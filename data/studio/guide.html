@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>南山 A21｜V3.0 操作與圖資說明</title>
+<style>body{max-width:780px;background:#f2f6f7;color:#1b3440;padding:1em 6vw 5em;margin:auto;font:16px/1.8 system-ui,"Microsoft JhengHei",sans-serif}h1{font-size:clamp(25px,5vw,37px);line-height:1.3;margin:14px 0}h2{font-size:21px;border-top:1px solid #c2d6dc;padding-top:18px;margin-top:32px}p,ul{margin:.55em 0}a{color:#076b72;text-underline-offset:4px}nav{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}nav a{background:#124c57;color:white;text-decoration:none;padding:6px 15px;border-radius:7px}header{padding:1.2em 0;color:#126861;letter-spacing:.08em}strong{color:#00534d}.note{background:#e2efef;padding:12px 19px;border-left:4px solid #058675}small{font-size:14px}li{margin-block:7px}kbd{border-radius:4px;background:white;padding:0 4px;border:1px solid #ccdbdf}</style></head><body>
+<header>南山 A21　/　大台北與桃園　/　V3.0</header>
+<h1>從月台看列車進站</h1>
+<p>進入主畫面後按「捷運」或 <kbd>J</kbd>，選擇路線與停靠站。下列連結會直接切換至指定車站。</p>
+<nav><a href="../../?rail=A.17">機捷 A18</a><a href="../../?rail=A.7">長庚醫院</a><a href="../../?rail=R.2">台北 101／世貿</a><a href="../../?rail=BR.12">松山機場</a></nav>
+<p class="note">這是依圖資製作的 3D 動態模擬。班次、月台、建築外觀、橋梁尺寸、飛機及車輛運行均含推估，僅供視覺化與配置討論。現場通行、施工及空域等判斷請依主管機關規定與實測成果。</p>
+<h2>列車和站體</h2>
+<ul><li>選「進站、開門、關門、發車」可跳至對應動作，或拖曳進度條逐格查看。列車停靠 20 秒，包含開關門與旅客上下車。反向可切換來車方向，端站依本場景收錄範圍折返。</li>
+<li>「月台候車」預設在進站前約 11 秒開始。長距離時鏡頭隨車移動，接近車站後回到月台。「駕駛前視」位於車首前方，選「自由旋轉」後可自由拖曳。</li>
+<li>「站體外觀」顯示完整屋頂。「俯瞰剖視」移除屋頂，並暫時隱藏周圍街區。進入地下段會自動隔離站體，遇既有建物遮擋也可勾選「隱藏周邊」。重新選「月台候車」會恢復屋頂。關閉控制台回到原視點。</li>
+<li>涵蓋 13 條展示路線及支線共 218 筆停站，含不同路線共站與重合區間。部分路線僅收錄場景內路段，站名以圖資為準，含規劃或尚待核對站點。沒有套用營運時刻表、即時列車位置或直達車越行規則。</li></ul>
+<p>水平位置由軌道線形與站點投影取得。為讓多節列車及月台門對位，車站附近採切線平順化。軌頂標高在站間內插，高架、地面、地下以地形加 14 m、加 0.7 m、減 15 m 作展示基準。站廳、車體、月台、動線及路段支承使用參數模型，未逐站取得竣工圖或實景掃描。局部仍可能與地面、既有建物或其他軌道重疊。</p>
+<p>機捷普通車採 4 節約 82 m。A18 著重營運月台動線，未重建所有預留設施。A8 示範雙島四軌，地下站呈現照明、站名牌、月台門及剖視。各線列車外型與編組為模擬。</p>
+<h2>路線、機場與效能</h2>
+<p>在主工具列按「路線」，選汽車或空拍機，依序在模型或小地圖加點。展開「途經點與剖面」，可從清單選點指定離開該點後的時速、停留秒數和空拍高度。空欄沿用全線設定。剖面圖青線為視點，褐線為地面，空拍高度於兩點間線性內插。可切換後方跟車或垂直俯視。</p>
+<p>本機路線保存在目前瀏覽器，與舊版相容。匯出 JSON 可重載設定，KML 用於查看路線。汽車依現有圖資算路，未驗證單行、轉向與全線紅綠燈。空拍未計算避障。松山與桃園機場沿用原有進場、起飛、滑行、停機和空橋動畫，增加示意行李拖車。</p>
+<p>「效能」可檢查近期幀時間、分區快取與背景作業。背景執行緒或持久快取不可用時，系統沿用前景運算或一般下載。全覽自動減少遠方網格，移動到新區域會重載近景。慢速裝置建議先切換「省電」。</p>
+<h2>橋路檢查與工程套疊</h2>
+<p>「檢查」對既有模型中橋面中心線的相交點做篩選，略過共平面、階梯及部分不適用項目。共 1,077 筆候選交點。間距採上層橋面相對高度減下層橋面相對高度，再扣除上層示意梁深。道路梁深依模型寬度 w 取 min(1.8, 0.56 + 0.06w) m，其他指定類型取 0.49 m。低於 2 m 的 31 筆優先列出，門檻可自行切換。部分為匝道接合，仍需人工辨識。</p>
+<p>例如搜尋「新濱一號橋」並定位，模型交點面差 0.973 m，扣除示意梁深 0.92 m 後剩 0.053 m，這代表圖資或模型可能需要複核。標記為可穿透顯示，非現場淨高測量。匯出的 CSV 包含中心線交點經緯度和圖元識別。</p>
+<p>「工程」支援 GLB、內嵌 glTF、ASCII DXF 的 LINE、LWPOLYLINE 直線段及 3DFACE、KML 的 LineString 和 LinearRing、LandXML 的 TIN 三角網。原生 Revit、IFC、SketchUp 請先轉為內嵌 GLB。單檔 120 MB 內。模型只留在目前分頁，定位參數可另存 JSON。</p>
+<p>預設以模型底面中心定位到視點地表。DXF 使用 X 向東、Y 向北、Z 向上。LandXML 點序為北、東、高。KML 經緯度定位，垂直方向依模型最低點對齊中心地表，未套用垂直基準轉換。以 m 為單位，mm 設比例 0.001，cm 設 0.01。可調整經緯度、東北偏移、離地、轉角及不透明度，水平剖切只影響所選模型。</p>
+<h2>圖資與參考</h2>
+<ul><li><a href="../taoyuan/sources.html">V2.0 大台北與桃園圖資、下載和授權</a>，含道路、建物、地形、機場和既有系統資料。</li>
+<li>軌跡、站點和模型交點含 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> 衍生資料，依 <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> 提供。軌道另參考 <a href="https://tdx.transportdata.tw/">交通部 TDX</a> 與臺鐵公開資料，參見 <a href="https://data.gov.tw/license">政府資料開放授權條款</a>。整理來源為 <a href="https://github.com/siriushsu/taiwan-rail-live/tree/main/data">軌島地理資料</a> 中的 trtc、tymc、ntdlrt、ntalrt、tra、thsr_track，取站名與平面點位，裁切至本場景並換算公尺。</li>
+<li><a download href="rail-6a3b30a19f.json">下載軌道線形與里程 JSON</a>　<a download href="audit-60a0ed68e8.json">下載橋路交點 JSON</a>。X 向東、Z 向南，原點 25.03555556° N、121.56472222° E，平面為網站局部近似換算。</li>
+<li>設計參考包括 <a href="https://www.tymetro.com.tw/tymetro-new/tw/_pages/travel-guide/introduce.html">桃園捷運列車介紹</a>、<a href="https://www.tymetro.com.tw/tymetro-new/tw/_pages/service/FAQ.php?page=19">高架與地下車站</a>、<a href="https://www.tymetro.com.tw/tymetro-new/tw/_pages/travel-guide/A18/A22">A18 乘車指南</a>、<a href="https://www.rb.gov.tw/public/files/artsinfo/1500644721-0.pdf">鐵道局機捷車站資料</a>、<a href="https://www.metro.taipei/cp.aspx?n=CCF30033E6ED8008&amp;s=405306CC7ACD137B">臺北捷運車輛</a>。</li></ul>
+<nav><a href="../../">進入 V3.0</a><a href="../../v20.html">回看 V2.0</a></nav></body></html>
