@@ -1,0 +1,33 @@
+/* Extended coverage, 4.25 km from the origin. */
+.district-heading,.district-info,.district-flags{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.district-heading{color:var(--text-main);font-size:12px;font-weight:700}
+.district-heading span+span,.district-info{font:11px/1.4 system-ui,sans-serif;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.district-links{display:grid;grid-template-columns:1fr 1.15fr;gap:5px}
+.district-flags{justify-content:flex-start;gap:17px}
+.wide-district .chip-btn{min-height:28px;padding:5px 2px}
+.district-links button{font-size:12px}
+.wide-district{padding-bottom:10px;border-bottom:1px solid var(--border-glass)}
+#hud-root .hud-attribution{pointer-events:auto}
+.hud-attribution a,.disclaimer-box a{color:inherit;text-underline-offset:2px}
+.hud-attribution a:hover,.disclaimer-box a:hover{color:#ffde95}
+#hud-root .hud-dock [data-preset="district"]{border-color:var(--accent-emerald)}
+#hud-root.area-view .hud-top-left .pulse-dot{background:#8ddfc1}
+#hud-root.area-view .landmark-card{display:none}
+#hud-root.area-view .hud-top-right{max-height:calc(100dvh - 148px)}
+#hud-root:not(.hud-theme-night) .district-links .chip-btn.active{background:#ffdc8a;border-color:#ffdc8a;color:#24313c}
+#hud-root .drawer-body{scrollbar-width:thin;scrollbar-color:#c6d5df50 transparent}
+@media(max-width:1300px){.hud-dock{gap:3px}.dock-btn{font-size:11px;padding:6px}}
+@media(max-width:1019px){
+ #hud-root .hud-dock{max-width:calc(100vw - 28px);width:max-content;flex-wrap:nowrap;overflow:auto}
+ #hud-root .hud-attribution span{display:none}
+ #hud-root .hud-dock [data-preset="district"]{order:-2}
+ #hud-root .hud-dock [data-preset="a21-hero"]{order:-1}
+}
+@media(max-width:767px){
+ #hud-root.area-view .hud-top-right{max-height:calc(100dvh - 134px)}
+ #hud-root .hud-attribution{font-size:10px}
+ .wide-district .chip-btn{min-height:36px}
+ .wide-district .chk{min-height:28px}
+}
+@media(max-height:500px){#hud-root.area-view .hud-top-right{max-height:calc(100dvh - 135px)}}
+

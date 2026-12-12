@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圖資來源與下載｜南山 A21 信義區 3D 場景 V1.8</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183442;background:#f1f5f4;font:16px/1.8 system-ui,"Microsoft JhengHei",sans-serif}header{background:#123745;color:white}main,header>div{max-width:850px;padding:32px 22px;margin:auto}header a,header p{color:#c1e6e1}header p{margin:.3em 0}h1{font-size:clamp(26px,5vw,38px);margin:.5em 0 0;letter-spacing:.03em}h2{font-size:21px;margin:.3em 0 .6em}p{margin:.6em 0 1em}section,details{background:#fff;border:1px solid #dae4e3;border-radius:14px;padding:clamp(16px,4vw,30px);margin-bottom:20px}summary{font-weight:700;cursor:pointer}a{color:#006657;text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}small{color:#4e666e}b,strong{font-variant-numeric:tabular-nums}ul{padding-left:1.2em}li{margin:.6em 0}code{font-size:.94em;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid #e6eeef;font-variant-numeric:tabular-nums}td:last-child,th:last-child{text-align:right}.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}.files a{display:grid;background:#ecf5f3;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600}.files a:hover{background:#d7ece8}.files small{font-weight:400}
+</style></head>
+<body>
+<header><div><a href="../../">← 返回南山 A21 3D 場景</a><h1>信義區及周邊圖資</h1>
+<p>V1.8　南山 A21 為中心，半徑 4.25 公里，東西與南北各跨 8.5 公里。</p></div></header>
+<main>
+<section><h2>場景範圍與精度</h2>
+<p>原本的核心建物範圍約為半徑 850 公尺。新版保留核心模型與地標，將建物與街道向外延伸至約 56.75 平方公里。按 <b>6</b> 可全覽，按 <b>4</b> 回到 A21 特寫。</p>
+<p>外圈按建物輪廓的重心選取，保留完整邊界，並排除 28 個與原模型重疊的輪廓。新建物高度的來源如下。</p>
+<table><thead><tr><th scope="col">高度來源</th><th scope="col">建物輪廓數</th></tr></thead><tbody>
+<tr><td>圖資直接標註高度</td><td>2,039</td></tr>
+<tr><td>依樓層數換算</td><td>10,510</td></tr>
+<tr><td>缺少高度及樓層，採推估值</td><td>15,835</td></tr>
+<tr><th scope="row">合計</th><td><b>28,384</b></td></tr></tbody></table>
+<p>另加入 <b>31,661</b> 段道路及步道、<b>5,022</b> 個水域與綠地圖形。道路依圖磚、交界與方向分段，同一條路可有多筆資料。人車及號誌模擬維持在核心區。</p>
+<small>外牆材質、開窗、樓高、路幅、橋面標高與植栽含模擬或推估。圖資可能有缺漏或時差，僅供場景檢視，不適用於測量、設計、算量或法定日影分析。</small></section>
+<section><h2>外圈向量資料與授權</h2>
+<p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>。原始資料取自 <a href="https://download.geofabrik.de/asia/taiwan.html">Geofabrik 臺灣資料</a>，經 <a href="https://github.com/hardjmc/tank-taipei-osm-data/tree/b7732e9676872ff22817be1e1bc8adc310c9ace8/data/taipei">臺北向量圖磚資料庫</a>轉製。本版重新投影、裁切、清理重疊、轉換部分水道並分區封裝。以下五個檔案組成完整的外圈衍生資料庫，依 <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0（ODbL）</a> 提供。</p>
+<div class="files"><a href="block-1-c2dfb22e9.bin" download>向量分區 1<small>14 個圖磚 · 434 KiB</small></a>
+<a href="block-2-7ed735806.bin" download>向量分區 2<small>14 個圖磚 · 443 KiB</small></a>
+<a href="block-3-e31b94362.bin" download>向量分區 3<small>15 個圖磚 · 457 KiB</small></a>
+<a href="block-4-5a188a3c1.bin" download>向量分區 4<small>22 個圖磚 · 457 KiB</small></a>
+<a href="block-5-bf29557d9.bin" download>向量分區 5<small>11 個圖磚 · 32 KiB</small></a><a href="manifest.json" download>資料清單<small>JSON · 座標及統計</small></a></div></section>
+<section><h2>地形與核心圖資</h2>
+<p>地形使用內政部<a href="https://data.gov.tw/dataset/35430">臺灣地區 20 公尺網格數值地形模型</a>，依<a href="https://data.gov.tw/license">政府資料開放授權條款第 1 版</a>使用。採用 <a href="https://github.com/OsmHackTW/terrain-rgb/tree/eb3ecc4bddb2e28d1f4554ce5c62ef8f112c1bb6">OsmHackTW Terrain RGB</a> 第 12 級圖磚，並於部分山坡銜接原場景的 <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a>。圖磚解析度約 35 公尺，經重採樣與平滑處理後以 15 公尺間距建網。核心區維持平面，向山區逐漸接合。</p>
+<p><a href="ground-46ac60044.bin" download>下載地形網格（BIN，約 706 KiB）</a></p>
+<p>核心建物沿用臺北市政府都市發展局 2025 年 3D 建物模型與專案地標。可選底圖含臺北市電子地圖、2021 年航測影像及其他線上圖層，來源依畫面標示，部分圖層載入受限時以 Esri 備援。底圖及原有模型各依其來源條款使用。</p></section>
+<details><summary>開發者資料格式與座標轉換</summary>
+<p>中心為北緯 25.035555556°、東經 121.564722222°，X 向東、Z 向南，單位公尺。中心經緯度記為 lon₀、lat₀。經緯度以度表示，餘弦使用弧度。</p>
+<p><code>x = (lon − lon₀) × 111320 × cos(lat₀ × π / 180)</code><br><code>z = (lat₀ − lat) × 110775</code></p>
+<p>所有整數以 little-endian 儲存，u、i 各代表無號與有號整數，數字表示位元數。向量檔以 ASCII <code>A218</code> 和 <code>u32</code> 圖磚數開頭。每個圖磚以 <code>i16 x, i16 z</code> 記錄中心公尺座標，接著是三個 <code>u32</code>，依序為建物、道路及地表圖形筆數。記錄依下列順序連續排列。</p>
+<ul>
+<li>點列 <code>pts</code> 由 <code>u16</code> 點數與相應數量的 <code>i16 dx, i16 dz</code> 組成。每點相對於圖磚中心，單位 0.1 公尺，座標無需累加。</li>
+<li>建物 <code>u16 h, u8 meta, pts</code>。高度 h 單位為 0.1 公尺。meta 的第 0–1 位分別以 0、1、2 表示高度標註、樓層換算、推估，第 2–4 位為<a href="https://github.com/hardjmc/tank-taipei-osm-data/blob/b7732e9676872ff22817be1e1bc8adc310c9ace8/data/taipei/index.json">上游建物類別</a>。</li>
+<li>道路 <code>u8 kind, u8 width, u8 flags, pts</code>。kind 由 0 至 11 依序為 trunk、primary、secondary、tertiary、unclassified、residential、service、pedestrian、footway、path、steps、cycleway。width 單位為 0.5 公尺。flags 的第 0、1、2 位分別表示橋梁、跨水、高架。</li>
+<li>地表圖形 <code>u8 kind, u16 rings</code> 後接 rings 組點列，第一組為外環，其餘為內環。kind 為 1、2、3 時依序代表水域、公園、綠地。</li>
+<li>獨立地形檔依南向逐列、東向逐點排列，為 601 × 601 個 <code>i16</code>，原點 (−4500, −4500)，間距 15 公尺。數值乘 0.1 即相對於中心參考高程 9 公尺的高差，場景另有平滑及市區整平處理。</li>
+</ul></details>
+<a href="../../">← 返回 3D 場景</a>
+</main></body></html>

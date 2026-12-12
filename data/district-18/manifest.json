@@ -1,0 +1,67 @@
+{
+  "center": [
+    25.035555555555558,
+    121.56472222222222
+  ],
+  "radius": 4250,
+  "core": 850,
+  "terrain": {
+    "n": 601,
+    "spacing_m": 15,
+    "x0": -4500,
+    "z0": -4500,
+    "datum_m": 9.0,
+    "scale": 0.1,
+    "filename": "ground-46ac60044.bin",
+    "origin": [
+      25.035555555555558,
+      121.56472222222222
+    ],
+    "peak": 347.1
+  },
+  "blocks": [
+    {
+      "filename": "block-1-c2dfb22e9.bin",
+      "bytes": 444334,
+      "tiles": 14
+    },
+    {
+      "filename": "block-2-7ed735806.bin",
+      "bytes": 452721,
+      "tiles": 14
+    },
+    {
+      "filename": "block-3-e31b94362.bin",
+      "bytes": 467843,
+      "tiles": 15
+    },
+    {
+      "filename": "block-4-5a188a3c1.bin",
+      "bytes": 467369,
+      "tiles": 22
+    },
+    {
+      "filename": "block-5-bf29557d9.bin",
+      "bytes": 32534,
+      "tiles": 11
+    }
+  ],
+  "stats": {
+    "buildings": 28384,
+    "estimated": 15835,
+    "by_levels": 10510,
+    "tagged_height": 2039,
+    "excluded_at_join": 28,
+    "road_fragments": 31661,
+    "road_m": 1180338,
+    "path_m": 775572,
+    "bridge_segments": 1361,
+    "areas": 5022
+  },
+  "bounds_m": [
+    -4280.2,
+    -4250.0,
+    4250.0,
+    4250.0
+  ]
+}
