@@ -104,10 +104,14 @@ window.installA21Nation=(api)=>{
  }
  globalThis.a21Nation={manager:m,terrain,transit,bRoot,state,goNation,go,tick(){
     try{
-     const now=performance.now();if(!first&&m.region?.ready){first=true;
+     const now=performance.now();if(!first&&m.running){first=true;
        const q=new URLSearchParams(location.search);
        if(q.get('bridge')==='danjiang'&&transit){stopOtherFlights();transit.focusBridge();nation.open=true}
-       else if(q.get('view')==='taiwan')goNation();
+       else if(q.get('view')==='taiwan'){
+         const lon=Number(q.get('x')),lat=Number(q.get('y'));
+         if(q.has('x')&&q.has('y')&&lon>=limits[0]&&lon<=limits[2]&&lat>=limits[1]&&lat<=limits[3])go({lon,lat});
+         else goNation();
+       }
      }
      controls.maxDistance=Math.max(controls.maxDistance,950000);
      controls.maxTargetRadius=Math.max(controls.maxTargetRadius,880000);
