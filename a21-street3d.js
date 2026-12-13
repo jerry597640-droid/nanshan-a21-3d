@@ -1,0 +1,312 @@
+/* Supplement original A21 study area with OpenMapTiles geometry on the same renderer.
+   Widths/deck heights and facility profiles are schematic, not engineering survey. */
+(()=>{
+'use strict';
+const names=new Set(['transportation','aeroway','park','landuse','poi']);
+const roadClasses={
+ motorway:[0,17],trunk:[1,13],primary:[2,11],secondary:[3,8.6],tertiary:[4,7.2],
+ minor:[5,5.9],service:[6,4],track:[7,3.6],path:[8,2.1],pedestrian:[8,3.1],raceway:[6,6]
+};
+const facilityClasses=new Map(Object.entries({park:0x718653,playground:0x92775e,pitch:0x658656,stadium:0x6c8b5b,sports_centre:0x768360,parking:0x888d92,platform:0xa5a9aa,apron:0x969b9b,pier:0x989a93}));
+const facilityPoints=new Map(Object.entries({bus_stop:0x6fa5c6,bus_station:0x4d96bb,subway_entrance:0x5b7eb8,charging_station:0x71a28a}));
+const M=Math, glost=()=>performance.now(), N=16384;
+function decode(raw){
+ const a=raw instanceof Uint8Array?raw:new Uint8Array(raw),dv=new DataView(a.buffer,a.byteOffset,a.byteLength),td=new TextDecoder;let p=0;
+ const varint=()=>{let n=0,k=1;for(let i=0;i<10&&p<a.length;i++){const b=a[p++];n+=(b&127)*k;if(b<128)return n;k*=128}throw Error('圖磚整數不完整')};
+ function fields(lo,hi,fn){
+  p=lo;
+  while(p<hi){const h=varint(),k=h>>>3,w=h&7;if(w===0){const v=varint();if(p>hi)throw Error('圖磚整數越界');fn(k,w,v,p)}
+   else{const l=w===2?varint():w===1?8:w===5?4:-1,u=p,e=u+l;if(l<0||e>hi)throw Error('圖磚欄位越界');fn(k,w,u,e);p=e}}
+ }
+ const str=(x,y)=>td.decode(a.subarray(x,y)),zz=v=>(v>>>1)^-(v&1),layers={};
+ fields(0,a.length,(k,w,l,h)=>{
+  if(k!==3||w!==2)return;
+  let name='',extent=4096;const features=[],keys=[],values=[];
+  fields(l,h,(k,w,u,e)=>{
+   if(k===1)name=str(u,e);
+   if(name&&!names.has(name))return;
+   if(k===2)features.push([u,e]);
+   if(k===3)keys.push(str(u,e));
+   if(k===4){let val;fields(u,e,(i,t,s,j)=>{if(t===0)val=i===6?zz(s):i===7?Boolean(s):s;else if(t===1)val=dv.getFloat64(s,true);else if(t===5)val=dv.getFloat32(s,true);else if(i===1)val=str(s,j)});values.push(val)}
+   if(k===5)extent=u;
+  });
+  if(!names.has(name)||!(extent>0&&extent<=1<<20))return;
+  const output=layers[name]={extent,items:[]};
+  for(const [begin,end] of features){
+   let geo=null,type=0;const prop=Object.create(null);
+   fields(begin,end,(k,w,u,e)=>{
+    if(k===2&&w===2){while(p<e){const name=keys[varint()],val=values[varint()];if(name)prop[name]=val}}
+    if(k===3)type=u;
+    if(k===4&&w===2)geo=[u,e]
+   });
+   if(!geo||!type)continue;
+   const c=prop.class||'',sc=prop.subclass||'';
+   if(name==='transportation'&&!(Object.hasOwn(roadClasses,c)||facilityClasses.has(c)||facilityClasses.has(sc)||c==='pier'||sc==='pier'))continue;
+   if(name==='landuse'&&!facilityClasses.has(c)&&!facilityClasses.has(sc))continue;
+   if(name==='poi'&&!facilityPoints.has(c)&&!facilityPoints.has(sc))continue;
+   p=geo[0];let x=0,y=0,ring,parts=[];
+   while(p<geo[1]){const h=varint(),k=h&7,n=h>>>3;if(k===7){ring=null;continue}if((k!==1&&k!==2)||n>250000)throw Error('圖磚幾何命令錯誤');
+    for(let i=0;i<n;i++){x+=zz(varint());y+=zz(varint());if(k===1||!ring){ring=[];parts.push(ring)}ring.push([x,y])}
+   }
+   if(parts.length)output.items.push({prop,type,parts});
+  }
+ });
+ return layers
+}
+function coords(lon,lat){return [N*(lon+180)/360,N/2*(1-M.asinh(M.tan(lat*M.PI/180))/M.PI)]}
+function project(api,t,x,z,e){
+ const lon=(t.tx+x/e)/N*360-180,lat=M.atan(M.sinh(M.PI*(1-2*(t.ty+z/e)/N)))*180/M.PI;
+ return api.geoToWorld(lon,lat)
+}
+function clipSeg(a,b,e){
+ let u=0,v=1;const dx=b[0]-a[0],dy=b[1]-a[1];
+ for(const [p,q] of [[-dx,a[0]],[dx,e-a[0]],[-dy,a[1]],[dy,e-a[1]]]){
+  if(!p){if(q<0)return null;continue}
+  const r=q/p;if(p<0){if(r>v)return null;u=M.max(u,r)}else{if(r<u)return null;v=M.min(v,r)}
+ }
+ if(v-u<1e-8)return null;
+ return [[a[0]+u*dx,a[1]+u*dy],[a[0]+v*dx,a[1]+v*dy]]
+}
+function clipRing(r,e){
+ for(const [axis,limit,sign] of [[0,0,1],[0,e,-1],[1,0,1],[1,e,-1]]){
+  const out=[];if(!r.length)return out;let a=r.at(-1),inc=(a[axis]-limit)*sign>=0;
+  for(const b of r){
+   const pick=(b[axis]-limit)*sign>=0;
+   if(inc!==pick){let t=(limit-a[axis])/(b[axis]-a[axis]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}
+   if(pick)out.push(b);a=b;inc=pick
+  }
+  r=out
+ }
+ return r.filter((x,i)=>M.hypot(x[0]-r[(i+r.length-1)%r.length][0],x[1]-r[(i+r.length-1)%r.length][1])>.00001)
+}
+function signed(r){let a=0;for(let i=0;i<r.length;i++){const p=r[i],b=r[(i+1)%r.length];a+=p[0]*b[1]-p[1]*b[0]}return a*.5}
+function airportModel(x,z,api){
+ // Preserve authored Songshan and Taoyuan airport scenes; their own strips, aprons and gates remain authoritative.
+ const [a,b]=api.geoToWorld(121.5527,25.0695),[c,d]=api.geoToWorld(121.232,25.080);
+ return M.hypot(x-a,z-b)<1650||M.hypot(x-c,z-d)<2700
+}
+function roadIndex(lines){
+ const map=new Map,s=48,at=(x,z)=>M.floor(x/s)+','+M.floor(z/s);
+ for(const line of lines){
+  const p=line.pts;if(!p?.length)continue;
+  const raised=!!(line.flags&7);
+  for(let j=1;j<p.length;j++){
+   const a=p[j-1],b=p[j],d=M.hypot(a[0]-b[0],a[1]-b[1]);if(d<.15||d>2500)continue;
+   const item={a,b,d,raised,w:line.width||3};
+   const minx=M.floor((M.min(a[0],b[0])-16)/s),maxx=M.floor((M.max(a[0],b[0])+16)/s),minz=M.floor((M.min(a[1],b[1])-16)/s),maxz=M.floor((M.max(a[1],b[1])+16)/s);
+   for(let x=minx;x<=maxx;x++)for(let z=minz;z<=maxz;z++){
+    const k=x+','+z;if(!map.has(k))map.set(k,[]);map.get(k).push(item)
+   }
+  }
+ }
+ return (a,b,raised,width)=>{
+  const dx=b[0]-a[0],dz=b[1]-a[1],d=M.hypot(dx,dz);if(d<.02)return true;
+  return [.17,.5,.83].every(t=>{
+   const x=a[0]+dx*t,z=a[1]+dz*t;
+   return (map.get(at(x,z))||[]).some(q=>{
+    if(raised!==q.raised)return false;
+    const X=q.b[0]-q.a[0],Z=q.b[1]-q.a[1];
+    if(M.abs(dx*X+dz*Z)<.92*d*q.d)return false;
+    const k=M.max(0,M.min(1,((x-q.a[0])*X+(z-q.a[1])*Z)/(q.d*q.d)));
+    return M.hypot(x-q.a[0]-k*X,z-q.a[1]-k*Z)<=M.min(5.8,M.max(1.7,Math.min(q.w,width)*.37))
+   })
+  })
+ }
+}
+function prepare(layers,t,api,hasOld,ground){
+ const roads=[],facilities=[],hidden={tunnels:0,duplicate:0,grade:0,outside:0};
+ const allowed=(x,z)=>api.insideLegacy?.(x,z)===true;
+ const cover=(x,z)=>allowed(x,z)&&Number.isFinite(ground(x,z));
+ for(const [name,layer] of Object.entries(layers)){
+  const {items,extent:e}=layer;
+  for(const item of items){
+   const p=item.prop,c=p.class||'',sub=p.subclass||'',structure=p.brunnel||'';
+   if(p.indoor===1||p.indoor==='yes'||Number(p.layer)<0||structure==='tunnel'){if(name==='transportation'||name==='aeroway')hidden.tunnels++;continue}
+   if(name==='poi'){
+    const tint=facilityPoints.get(sub)??facilityPoints.get(c);if(tint==null)continue;
+    for(const [v] of item.parts){if(!v||v[0]<0||v[0]>=e||v[1]<0||v[1]>=e)continue;
+     const [x,z]=project(api,t,...v,e);if(!cover(x,z))continue;
+     facilities.push({point:[x,z],name:String(p.name||''),type:facilityPoints.has(sub)?sub:c,tint})
+    }continue
+   }
+   if(item.type===2){
+    const road=name==='transportation'&&Object.hasOwn(roadClasses,c)?roadClasses[c]:null;
+    const facility=[c,sub].includes('platform')?'platform':[c,sub].includes('pier')?'pier':null;
+    const air=name==='aeroway'&&['runway','taxiway'].includes(c);
+    if(!road&&!air&&!facility)continue;
+    const kind=road?.[0]??(air?6:8),width=(p.ramp===1&&road?M.min(road[1],6.0):road?.[1])??(air?(c==='runway'?42:18):facility==='pier'?4.8:3.1);
+    const flags=structure==='bridge'?(Number(p.layer)>1?4:1):0;
+    for(const line of item.parts){
+     let cur=[];
+     const flush=()=>{if(cur.length>=2)roads.push({kind,width,flags,pts:cur,type:air?c:facility||'road'});cur=[]};
+     for(let k=1;k<line.length;k++){
+      const seg=clipSeg(line[k-1],line[k],e);if(!seg){flush();continue}
+      const [a,b]=seg.map(v=>project(api,t,...v,e));
+      const dx=b[0]-a[0],dz=b[1]-a[1],len=M.hypot(dx,dz);if(len<.05)continue;
+      const n=M.ceil(len/15);if(n>250){flush();continue}
+      for(let j=0;j<n;j++){
+       const A=[a[0]+dx*j/n,a[1]+dz*j/n],B=[a[0]+dx*(j+1)/n,a[1]+dz*(j+1)/n];
+       const x=(A[0]+B[0])*.5,z=(A[1]+B[1])*.5;
+       if(!allowed(x,z)||!allowed(...A)||!allowed(...B)||air&&airportModel(x,z,api)){hidden.outside++;flush();continue}
+       if(!cover(...A)||!cover(...B)||!cover(x,z)){hidden.grade++;flush();continue}
+       if(road&&hasOld(A,B,!!flags,width)){hidden.duplicate++;flush();continue}
+       if(!cur.length)cur.push(A);
+       else if(M.hypot(cur.at(-1)[0]-A[0],cur.at(-1)[1]-A[1])>.18){flush();cur.push(A)}
+       cur.push(B);
+      }
+     }flush()
+    }
+   }else if(item.type===3){
+    const type=facilityClasses.has(sub)?sub:facilityClasses.has(c)?c:name==='park'?'park':name==='aeroway'&&c==='apron'?'apron':'';
+    if(!type)continue;
+    let f=null;
+    for(const r of item.parts){
+     if(r.length<3)continue;const outer=signed(r)>0;
+     const clip=clipRing(r,e).map(v=>project(api,t,...v,e));
+     if(!outer){if(f&&clip.length>=3&&clip.every(v=>cover(...v)))f.holes.push(clip);continue}
+     f=null;if(clip.length<3||clip.length>300||!clip.every(v=>cover(...v)))continue;
+     const area=M.abs(signed(clip));if(area<8||area>260000)continue;
+     if(type==='apron'&&clip.some(v=>airportModel(...v,api)))continue;
+     f={ring:clip,holes:[],type,tint:facilityClasses.get(type)};facilities.push(f);
+    }
+   }
+  }
+ }
+ return {roads,facilities,hidden}
+}
+function install(api,{grade,openTiles}){
+ const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
+ if(!api.buildRoads||!api.insideLegacy||!api.triangulate)return null;
+ const root=new Group;root.name='原範圍｜3D 道路及設施補充';m.scene.add(root);
+ const rm=new MeshStandardMaterial({vertexColors:true,roughness:.92,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+ const fm=new MeshStandardMaterial({vertexColors:true,roughness:.88,side:2});
+ const roadBtn=document.getElementById('detail3d-roads'),facBtn=document.getElementById('detail3d-facilities'),text=document.getElementById('detail3d-status');
+ const store=new Map, q=new URLSearchParams(location.search);
+ let roads=q.has('detail3d'),facilities=roads,last=0,busy=0,rank=[],previousText='';
+ const releaseMesh=(o)=>{if(o){o.removeFromParent();o.geometry.dispose()}};
+ const roadToggle=()=>{roadBtn?.setAttribute('aria-pressed',String(roads));facBtn?.setAttribute('aria-pressed',String(facilities));last=0};
+ if(roadBtn)roadBtn.onclick=()=>{roads=!roads;roadToggle();update()};
+ if(facBtn)facBtn.onclick=()=>{facilities=!facilities;roadToggle();update()};
+ roadToggle();
+ const say=(s)=>{if(text&&s!==previousText){text.textContent=s;previousText=s}};
+ function sample(x,z){
+  if(!api.insideLegacy(x,z))return undefined;
+  const g=grade(x,z);
+  if(g&&!g.key.endsWith(':flat')&&Number.isFinite(g.y))return g.y;
+  if(m.region?.dem&&m.region.surface.visible&&m.region.root.visible){
+   const y=m.region.ground(x,z);if(Number.isFinite(y))return y
+  }
+  return undefined
+ }
+ function buildFacility(rows){
+  const pos=[],cols=[],idx=[],palette=new Map;
+  function col(hex){if(!palette.has(hex))palette.set(hex,[16,8,0].map(i=>(((hex>>i)&255)/255)**2.15));return palette.get(hex)}
+  function vert(x,y,z,t){const n=pos.length/3;pos.push(x,y,z);cols.push(...col(t));return n}
+  function quad(a,b,c,d,t){const i=[a,b,c,d].map(v=>vert(...v,t));idx.push(i[0],i[1],i[2],i[0],i[2],i[3])}
+  function box(x,z,y,w,l,depth,t){
+   const poly=[[x-w/2,z-l/2],[x+w/2,z-l/2],[x+w/2,z+l/2],[x-w/2,z+l/2]];
+   const h=(a,yy)=>[a[0],yy,a[1]];
+   quad(...poly.map(p=>h(p,y)),t);
+   for(let i=0;i<4;i++){const a=poly[i],b=poly[(i+1)%4];quad(h(a,y),h(b,y),h(b,y-depth),h(a,y-depth),t)}
+  }
+  for(const f of rows){
+   if(f.point){
+    const [x,z]=f.point,y=sample(x,z);if(!Number.isFinite(y))continue;
+    // Point-only locations get a small 3D marker, not an invented building envelope.
+    box(x,z,y+.18,1.1,1.1,.22,0x6a716d);box(x,z,y+2.45,.16,.16,2.5,0x7b8585);box(x,z,y+2.55,.68,.24,.58,f.tint);continue
+   }
+   const ring=f.ring,holes=f.holes,poly=[ring,...holes].flat(),edge=f.type==='park'||f.type==='pitch'?.21:.33;
+   const y=poly.map(([x,z])=>sample(x,z));
+   if(y.some(v=>!Number.isFinite(v)))continue;
+   const tri=api.triangulate(ring,holes);if(!tri.length)continue;
+   // Terrain-following subdivision prevents a wide park surface from becoming one flat plane.
+   function patch(a,b,c,n=0){
+    if(pos.length>660000)return;
+    const longest=M.max(M.hypot(a[0]-b[0],a[1]-b[1]),M.hypot(b[0]-c[0],b[1]-c[1]),M.hypot(c[0]-a[0],c[1]-a[1]));
+    if(n<5&&longest>24){const ab=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],bc=[(b[0]+c[0])*.5,(b[1]+c[1])*.5],ca=[(c[0]+a[0])*.5,(c[1]+a[1])*.5];
+     patch(a,ab,ca,n+1);patch(ab,b,bc,n+1);patch(ca,bc,c,n+1);patch(ab,bc,ca,n+1);return}
+    const heights=[a,b,c].map(v=>sample(...v));
+    if(heights.some(v=>!Number.isFinite(v)))return;
+    idx.push(...[a,b,c].map((v,i)=>vert(v[0],heights[i]+edge,v[1],f.tint)));
+   }
+   for(const [a,b,c] of tri)patch(poly[a],poly[b],poly[c]);
+   for(const r of [ring,...holes])for(let i=0;i<r.length;i++){
+    const a=r[i],b=r[(i+1)%r.length],dx=b[0]-a[0],dz=b[1]-a[1],n=M.min(140,M.max(1,M.ceil(M.hypot(dx,dz)/12)));
+    for(let j=0;j<n;j++){
+     const ax=a[0]+dx*j/n,az=a[1]+dz*j/n,bx=a[0]+dx*(j+1)/n,bz=a[1]+dz*(j+1)/n,ya=sample(ax,az),yb=sample(bx,bz);
+     if(!Number.isFinite(ya)||!Number.isFinite(yb))continue;
+     quad([ax,ya+edge,az],[bx,yb+edge,bz],[bx,yb-.12,bz],[ax,ya-.12,az],0x797b6e)
+    }
+   }
+  }
+  if(!idx.length)return null;
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(pos,3));g.setAttribute('color',new Float32BufferAttribute(cols,3));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+  return g
+ }
+ function legacyPaths(ix,iy){
+  const visible=[];
+  if(m.region?.root.visible&&m.region.road?.visible)for(const o of m.region.road.children)if(o.visible&&o.userData?.detailRoadPaths)visible.push(o);
+  if(m.district?.root.visible&&m.district.streets?.visible)for(const row of m.district.rows||[])if(row.road?.visible&&row.road.userData?.detailRoadPaths)visible.push(row.road);
+  const ids=ix+','+iy+'|'+visible.map(o=>o.id??(o.x+','+o.z)).join('|');
+  return {ids,index:()=>roadIndex(visible.flatMap(o=>o.userData?.detailRoadPaths||o.roads||[]))}
+ }
+ let previousLegacy='',matching=()=>false;
+ const mesh=(g,mat,name)=>{if(!g||!g.getAttribute('position')?.count)return;const o=new Mesh(g,mat);o.name=name;o.receiveShadow=true;o.matrixAutoUpdate=false;root.add(o);return o};
+ function refresh(rec,sig){
+  const parsed=prepare(rec.layers,rec,api,matching,sample),l=parsed.roads,f=parsed.facilities;
+  releaseMesh(rec.r);releaseMesh(rec.f);releaseMesh(rec.fl);rec.r=rec.f=rec.fl=null;
+  const rr=l.filter(o=>o.type==='road'),ff=l.filter(o=>o.type!=='road');
+  const h=(x,z)=>sample(x,z)??sample(rec.x,rec.z)??0;
+  if(rr.length)rec.r=mesh(api.buildRoads(rr,h),rm,'3D 道路與高架補線');
+  if(ff.length)rec.fl=mesh(api.buildRoads(ff,h),rm,'3D 設施｜碼頭、月台與滑行道');
+  if(f.length)rec.f=mesh(buildFacility(f),fm,'3D 設施｜場地、月台與站點');
+  rec.count={roads:l.filter(o=>o.type==='road').length,bridges:l.filter(o=>o.flags).length,facility:f.length+l.filter(o=>o.type!=='road').length,tunnels:parsed.hidden.tunnels,matched:parsed.hidden.duplicate,pendingGrade:parsed.hidden.grade};
+  rec.sig=sig;
+ }
+ async function request(t){
+  busy++;store.set(t.id,t);
+  try{
+   const tpl=await openTiles();const r=await fetch(tpl.replace('{z}','14').replace('{x}',t.tx).replace('{y}',t.ty),{credentials:'omit',signal:AbortSignal.timeout(16000)});
+   if(!r.ok)throw Error('圖磚 '+r.status);
+   const layers=decode(await r.arrayBuffer());if(store.get(t.id)===t)t.layers=layers;
+  }catch(e){t.retry=glost()+35000;console.warn('A21 street tile:',e.message)}
+  finally{busy--}
+ }
+ function update(){
+  const now=glost();if(now<last)return;last=now+460;
+  const target=m.controls.target,range=m.camera.position.distanceTo(target);
+  const active=(roads||facilities)&&range<6100&&api.insideLegacy(target.x,target.z)&&!m.studio?.rail?.isolated;
+  root.visible=!!active;
+  if(!active){if(roads||facilities)say('請拉近至原大台北＋桃園範圍；其他區域原有圖層保留。');else say('開啟圖層，再拉近看道路及設施。');return}
+  const [tx,ty]=coords(...api.worldToGeo(target.x,target.z)),ix=M.floor(tx),iy=M.floor(ty);
+  rank=[];
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+   const x=ix+a,y=iy+b,d=M.hypot(x+.5-tx,y+.5-ty);
+   if(d>1.28)continue;
+   const [X,Z]=project(api,{tx:x,ty:y},2048,2048,4096);
+   rank.push({id:x+'/'+y,tx:x,ty:y,d,x:X,z:Z})
+  }
+  rank.sort((a,b)=>a.d-b.d);rank=rank.slice(0,m.quality==='low'?4:7);
+  for(const [id,r] of store)if(!rank.some(k=>k.id===id)||r.retry&&now>r.retry){releaseMesh(r.r);releaseMesh(r.f);releaseMesh(r.fl);store.delete(id)}
+  for(const t of rank)if(busy<2&&!store.has(t.id))void request(t);
+  const old=legacyPaths(ix,iy);if(old.ids!==previousLegacy){matching=old.index();previousLegacy=old.ids}
+  let processed=false, total={roads:0,bridges:0,facility:0,tunnels:0,matched:0,pendingGrade:0},loaded=0,errors=0;
+  for(const rec of store.values()){
+   if(rec.retry){errors++;continue}if(!rec.layers)continue;
+   const points=[[0,0],[.3,.3],[.7,.7],[.3,.7],[.7,.3],[.5,.5]].map(([x,z])=>project(api,rec,x,z,1));
+   const sig=[old.ids,...points.map(([x,z])=>[grade(x,z)?.key??'',sample(x,z)?.toFixed(1)??''].join(':'))].join('|');
+   if(sig!==rec.sig&&!processed){
+    try{refresh(rec,sig);processed=true}catch(err){rec.retry=now+35000;console.warn('A21 3D 街區:',err.message)}
+   }
+   if(rec.r)rec.r.visible=roads;if(rec.f)rec.f.visible=facilities;if(rec.fl)rec.fl.visible=facilities;
+   if(!rec.count)continue;loaded++;
+   for(const k of Object.keys(total))total[k]+=rec.count[k];
+  }
+  lastStats={...total,loaded,errors,tileIds:[...store.values()].filter(o=>o.count).map(o=>o.id)};
+  say((loaded?('附近補充：'+total.roads+' 段道路（'+total.bridges+' 段高架）／'+total.facility+' 筆設施'):('等待附近圖資／貼地高程…'))+(total.matched?'｜沿用原道路 '+total.matched+' 段': '')+(errors?'｜'+errors+' 個圖磚暫未載入':''));
+ }
+ let lastStats={};
+ return {root,update,stats:()=>({...lastStats,roadsOn:roads,facilitiesOn:facilities,visible:root.visible})}
+}
+globalThis.A21Street3D={install,decode,prepare,roadIndex,clipSeg,clipRing,coords};
+})();
