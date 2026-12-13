@@ -9,11 +9,13 @@ const form=el('form'), inKey=el('key'), host=el('host'), status=el('status'), ea
 const TAIPEI={lat:25.0477,lng:121.5171,range:720,heading:0,tilt:55};
 const THREE_VER='0.185.0', TILES_VER='0.5.4';
 const esm='https://esm.sh/';
-let center=TAIPEI, serving=null, token=0, busy=false, modules=null;
+let center=TAIPEI, serving=null, token=0, busy=false, modules=null, explicitLink=false;
+const q=new URLSearchParams(location.search);
 const valid=c=>Number.isFinite(c.lat)&&Number.isFinite(c.lng)&&Math.abs(c.lat)<=90&&Math.abs(c.lng)<=180;
 function current(){
+ const p={...TAIPEI,lat:Number(q.get('y')),lng:Number(q.get('x'))};
+ if(explicitLink&&q.has('x')&&q.has('y')&&valid(p))return p;
  try{const c=globalThis.a21Nation?.comparisonCamera?.();if(c&&valid(c))return c}catch{}
- const q=new URLSearchParams(location.search),p={...TAIPEI,lat:Number(q.get('y')),lng:Number(q.get('x'))};
  return q.has('x')&&q.has('y')&&valid(p)?p:TAIPEI;
 }
 function earthURL(p){
@@ -105,8 +107,8 @@ function start({THREE,OrbitControls,DRACOLoader,TilesRenderer,GoogleCloudAuthPlu
 }
 launch.onclick=()=>{setCenter();if(!d.open)d.showModal();el('dismiss').focus()};
 el('dismiss').onclick=()=>d.close();
-el('take').onclick=()=>{setCenter();say(serving?'Google 3D 已對準原圖目前視角。':'已更新位置；也可直接開 Google Earth 對照。')};
-d.addEventListener('close',()=>{stop();inKey.value='';say('啟用前不會向 Google 載入圖磚。');launch.focus()});
+el('take').onclick=()=>{explicitLink=false;setCenter();say(serving?'Google 3D 已對準原圖目前視角。':'已更新位置；也可直接開 Google Earth 對照。')};
+d.addEventListener('close',()=>{explicitLink=false;stop();inKey.value='';say('啟用前不會向 Google 載入圖磚。');launch.focus()});
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(busy)return;
  const key=inKey.value.trim();
@@ -120,6 +122,5 @@ form.addEventListener('submit',async e=>{
  }catch{if(serial===token){stop();say('Three.js 無法啟用 Google 3D。請確認網路及瀏覽器 WebGL 支援；原圖仍可操作。',true)}}
  finally{if(serial===token){busy=false;el('load').disabled=false}}
 });
-const q=new URLSearchParams(location.search);
-if(q.get('google3d')==='1')launch.click();
+if(q.get('google3d')==='1'){explicitLink=true;launch.click();}
 })();
