@@ -4,9 +4,10 @@
  */
 (()=>{
 'use strict';
-const COLORS={R:0xdb454d,O:0xef942f,C:0x139c80};
-const LABELS={R:'捷運紅線',O:'捷運橘線',C:'環狀輕軌'};
+const COLORS={R:0xdb454d,O:0xef942f,C:0x139c80,T:0x259350};
+const LABELS={R:'捷運紅線',O:'捷運橘線',C:'環狀輕軌',T:'台中捷運綠線'};
 const stock={
+ tcm:{label:'台中捷運綠線 2 節電聯車',lengths:[22.17,22.17],width:2.98,height:3.78,trs:2,doors:5},
  metro:{label:'高雄捷運 3 節電聯車',lengths:[21.945,21.56,21.945],width:3.15,height:3.75,trs:2,doors:4},
  caf:{label:'CAF Urbos 3（5 車段）',lengths:[7.50,5.62,7.92,5.62,7.50],width:2.65,height:3.60,trs:3,doors:4},
  citadis:{label:'Alstom Citadis 305（5 車段）',lengths:[7.26,5.56,7.80,5.56,7.26],width:2.65,height:3.75,trs:3,doors:4}
@@ -17,11 +18,13 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
 const dxy=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const rise=t=>t==='e'?8.4:t==='u'?-12:0;
-function install(api,{go,grade}){
- const S=globalThis.A21KMRData, F=globalThis.A21KMRFacilities||{};if(!S?.R||!S?.O||!S?.C)return null;
+function install(api,{go,grade,system='kaohsiung'}){
+ const tc=system==='taichung', keys=tc?['T']:['R','O','C'];
+ const S=tc?globalThis.A21TCMData:globalThis.A21KMRData, F=(tc?globalThis.A21TCMFacilities:globalThis.A21KMRFacilities)||{};
+ if(!S||!keys.every(k=>S[k]))return null;
  const {manager:m,BufferGeometry,Float32BufferAttribute,Mesh,Group,MeshStandardMaterial,Vector3}=api;
  const root=new Group(),stationRoot=new Group(),trackRoot=new Group(),trainRoot=new Group(),cutRoot=new Group();
- root.name='高雄捷運與環狀輕軌 3D';stationRoot.name='實際站點的分級站體';trackRoot.name='有高程分級的近區軌道';trainRoot.name='依公開線形播放的示範列車';cutRoot.name='抬高剖視：非實際地面';
+ root.name=tc?'台中捷運綠線 3D':'高雄捷運與環狀輕軌 3D';stationRoot.name='實際站點的分級站體';trackRoot.name='有高程分級的近區軌道';trainRoot.name='依公開線形播放的示範列車';cutRoot.name='抬高剖視：非實際地面';
  root.add(stationRoot,trackRoot,trainRoot,cutRoot);m.scene.add(root);root.visible=false;
  const mats=new Map();
  const mat=(c)=>{const k=String(c);if(!mats.has(k))mats.set(k,new MeshStandardMaterial({color:c,side:2,roughness:.76,metalness:c===0xb6ccd1?.36:.08}));return mats.get(k)};
@@ -55,7 +58,7 @@ function install(api,{go,grade}){
   }
   return {face,box,wedge,loft,finish}
  }
- const paths={R:[],O:[],C:[]}, stations={R:[],O:[],C:[]},byId=new Map();
+ const paths=Object.fromEntries(keys.map(k=>[k,[]])), stations=Object.fromEntries(keys.map(k=>[k,[]])),byId=new Map();
  function path(coords){
   const a=coords.map(p=>api.geoToWorld(...p)).filter(v=>v.every(Number.isFinite)),p=[],s=[];
   for(const v of a){const l=p.length;if(l&&dxy(p[l-1],v)<.11)continue;s.push(l?s[l-1]+dxy(p[l-1],v):0);p.push(v)}
@@ -96,13 +99,13 @@ function install(api,{go,grade}){
   }
   return null
  }
- for(const k of ['R','O','C']){
+ for(const k of keys){
   paths[k]=(S[k].paths||[]).map(path).filter(p=>p.length>10);
   for(const p of paths[k])p.line=k;
   for(const row of S[k].stations||[]){
    const [id,name,lon,lat,typ,pair,codes]=row, [x,z]=api.geoToWorld(lon,lat);
    const near=paths[k].map(p=>({...projected(p,x,z),p})).sort((a,b)=>a.d-b.d)[0];
-   const type=k==='C'?(id==='C11'?'e':'g'):(typ&&typ!=='?'?typ:KNOWN[id]|| (k==='O'?'u':'?'));
+   const type=k==='T'?(typ==='g'?'g':'e'):k==='C'?(id==='C11'?'e':'g'):(typ&&typ!=='?'?typ:KNOWN[id]|| (k==='O'?'u':'?'));
    const st={id,name,lon,lat,k,type,pair,codes,x,z,near};
    if(near?.d<225){
     near.p.anchors.push({s:near.s,type});
@@ -127,7 +130,8 @@ function install(api,{go,grade}){
  function stationGeom(st,section=false,pairSide=0,measured=null,portalOnly=false){
   const kind=st.k, t=st.type, c=COLORS[kind],g=new Group(),b=builder(g);
   const deck=section?0:rise(t);
-  const compact=kind==='C',sides=['R17','R18','R20','RK1','O5','O13'].includes(st.id);
+  const compact=kind==='C',tcm=kind==='T',sides=tcm?!(F.island||[]).includes(st.id):['R17','R18','R20','RK1','O5','O13'].includes(st.id);
+   const tcShell=tcm?F.shells?.[st.id]?.[0]?.[8]:null;
   if(t==='u'&&!section){
    // Surface entrance design; no station hall or subway tracks exposed on street.
    const fancy=st.id==='R10'||st.id==='O5', central=st.id==='R9';
@@ -155,10 +159,10 @@ function install(api,{go,grade}){
 
    }
   }else{
-   const h=deck+(compact?.35:.94),width=measured?Math.min(measured[3],10):compact?3.55:5.1,l=measured?Math.min(measured[2],200):compact?49:(st.id==='R24'?200:82);
+   const h=deck+(compact?.35:.94),width=measured?Math.min(measured[3],10):compact?3.55:5.1,l=measured?Math.min(measured[2],200):compact?49:tcm?77:(st.id==='R24'?200:82);
    const lateral=compact&&!measured&&st.pair?.length!==2&&!['C22','C23'].includes(st.id)?4.75*(pairSide?-1:1):0;
    b.box(compact?0x969e9c:0x657784,0,deck-.15,lateral,l+.6,.29,compact?width+.5:13);
-   const pads=sides?[[-6.73,3.1],[6.73,3.1]]:[[lateral,width]];
+   const pads=sides?(tcm?[[-6.15,3.4],[6.15,3.4]]:[[-6.73,3.1],[6.73,3.1]]):[[lateral,width]];
    for(const [z,w] of pads){
     b.box(paving,0,h-.18,z,l,.36,w);
     if(sides)b.box(yellow,0,h+.022,z-Math.sign(z)*w*.46,l-.8,.045,.2);
@@ -171,12 +175,35 @@ function install(api,{go,grade}){
     b.box(paving,0,-3.67,6.73,l,.35,3.1);
     for(const z of [3.46,4.9])b.box(railColor,0,-3.75,z,85,.11,.12)
    }
-   const canopy=compact?(st.id==='C14'?21:15):st.id==='R24'?64:44,top=h+(compact?2.86:3.18);
+   const canopy=compact?(st.id==='C14'?21:15):tcm?62:st.id==='R24'?64:44,top=h+(compact?2.86:3.18);
    for(let x=-canopy/2+1;x<canopy/2;x+=compact?4.2:6.7)for(const zz of [-1,1])b.box(steel,x,(h+top)*.5,lateral+zz*width*.38,.14,top-h,.16);
    if(st.id==='C14'){
     const q=[];
     for(let i=0;i<=10;i++){const x=-canopy/2+canopy*i/10;q.push([[-0+x,top-.36,lateral-width*.61],[x,top+.48,lateral-width*.27],[x,top+.72,lateral],[x,top+.48,lateral+width*.27],[x,top-.36,lateral+width*.61]])}
     for(let j=1;j<q.length;j++)for(let i=0;i<4;i++)b.face(glass,q[j-1][i],q[j-1][i+1],q[j][i+1],q[j][i])
+   }else if(tcm){
+    // A long curved roof volume and transparent side screens mark the local station type.
+    for(const [z,w] of pads){
+     const W=w*.55+.65,n=64, skin=st.id==='110'?0x98aeb3:0xbfcac7, rows=[];
+     for(let i=0;i<=n;i++){
+      const x=-canopy/2+canopy*i/n,h0=top+.48*Math.sin(i/n*Math.PI);
+      rows.push([[x,h0-.29,z-W],[x,h0+.46,z-W*.62],[x,h0+.69,z],[x,h0+.46,z+W*.62],[x,h0-.29,z+W]]);
+     }
+     if(!tcShell)for(let i=1;i<rows.length;i++)for(let j=0;j<4;j++)b.face(skin,rows[i-1][j],rows[i-1][j+1],rows[i][j+1],rows[i][j]);
+     for(const zz of [-1,1]){
+      b.box(glass,0,h+1.08,z+zz*w*.48,canopy*.91,1.2,.075);
+      b.box(0x398961,0,h+.48,z+zz*w*.51,canopy*.95,.16,.067);
+     }
+     b.box(0x536f75,2,h+1.04,z,canopy*.79,2.05,.10);
+     for(let j=-3;j<=3;j++)b.box(glass,j*canopy/9,h+1.07,z+.065,4.3,1.90,.06);
+    }
+    if(tcShell?.length>=3&&api.triangulate){
+     const angle=st.yaw??0,C=Math.cos(angle),S=Math.sin(angle);
+     const body=tcShell.map(ll=>{const [x,z]=api.geoToWorld(...ll),a=x-st.x,d=z-st.z;return [a*C-d*S,a*S+d*C]});
+     const edge=top+.73, rim=body.map(([x,z])=>[x,edge,z]);
+     for(const [a,c,d] of api.triangulate(body))b.face(st.id==='110'?0xaebcbd:0xc5cecd,rim[a],rim[c],rim[d],rim[a]);
+     for(let i=0;i<rim.length;i++){const a=rim[i],d=rim[(i+1)%rim.length],u=[a[0],a[1]-.48,a[2]],v=[d[0],d[1]-.48,d[2]];b.face(0x697f82,a,d,v,u);}
+    }
    }else b.box(section?0x7d9bab:white,0,top,lateral,canopy,.19,width+.68);
    for(const x of [-5,3]){
     b.box(wood,x,h+.5,lateral+.7,2.1,.12,.49);
@@ -186,8 +213,25 @@ function install(api,{go,grade}){
    makeSign(b,10,h+2.10,lateral+.86,c);
    if(t==='e'&&!section){
     for(let x=-30;x<=30;x+=20)b.box(0x888e8e,x,deck*.5,0,1.65,deck,2.0);
-    if(!compact)b.box(glass,3,deck+2.5,0,32,2.5,10);
+    if(tcm){
+     b.box(0x9eaeb0,0,deck-1.03,0,l*.75,.49,14.4);
+     b.box(glass,6,deck-2.2,0,24,2.04,12.6);
+     const z=st.id==='110'?11.8:9.8;
+     b.box(glass,11,deck-1.5,z,5.4,2.5,4.1);
+     b.box(0x8b9ea2,11,deck-2.9,z*.63,4.7,.33,z);
+     // Service elevator envelopes are generic; a sourced separate entrance may be rendered below.
+     b.box(glass,14,deck*.55,z,2.15,deck+1,2.22);
+     for(let j=0;j<24;j++)b.box(0xb9c2bd,7+j*.29,.13+j*deck/27,z+1.2,.27,.145,1.57);
+    }else if(!compact)b.box(glass,3,deck+2.5,0,32,2.5,10);
     for(const z of compact?[1]:[-1,1])b.box(steel,13,deck*.5,z*(compact?5:7),4.4,deck+1.1,3.4)
+   }
+   if(tcm&&['103A','119'].includes(st.id)){
+    const long=st.id==='119'?65:52;
+    b.box(0x64828a,7,4.7,0,long,.35,13.1);
+    b.box(glass,7,5.6,0,long,2.0,11.9);b.box(0xc5d0cd,7,6.7,0,long+1,.28,13);
+    if(st.id==='119'){
+     for(const z of [-1,1]){b.box(glass,21,5.15,z*11.6,5.2,2.05,13.2);b.box(white,21,6.24,z*11.6,5.4,.22,13.6)}
+    }else for(const z of [-1,1])b.box(glass,-6,3.55,z*8.4,3.4,1.9,6.1);
    }
    if(st.id==='R24'){
     b.box(glass,5,5.2,0,41,2.5,12.7);
@@ -215,7 +259,7 @@ function install(api,{go,grade}){
   b.finish();return g
  }
  function makeStock(id,color){
-  const g=new Group(),mod=stock[id],mrt=id==='metro',stripe=mrt?0x18376a:0x78ad78;
+  const g=new Group(),mod=stock[id],tcm=id==='tcm',mrt=id==='metro'||tcm,stripe=tcm?0x2f8d5b:mrt?0x18376a:0x78ad78;
   const units=[],length=mod.lengths.reduce((a,b)=>a+b),h=mod.height,w=mod.width;
   let front=length*.5;
   for(const [i,L] of mod.lengths.entries()){
@@ -223,20 +267,25 @@ function install(api,{go,grade}){
    const wl=w*.5,cap=1.15,end=L*.5-.12;
    const s=(x,y0,y1,z)=>[[x,y0,-z*.83],[x,y0+.18,-z],[x,y1-.4,-z],[x,y1,-z*.67],[x,y1,z*.67],[x,y1-.4,z],[x,y0+.18,z],[x,y0,z*.83]];
    const outer=[
-     s(-end,.63,tail?h-.39:h,tail?wl*.84:wl),s(-end+(tail?cap:.22),.62,h,wl),
-     s(end-(lead?cap:.22),.62,h,wl),s(end,.63,lead?h-.39:h,lead?wl*.84:wl)
+     s(-end,.63,tail?h-(tcm?.61:.39):h,tail?wl*.84:wl),s(-end+(tail?(tcm?1.62:cap):.22),.62,h,wl),
+     s(end-(lead?(tcm?1.62:cap):.22),.62,h,wl),s(end,.63,lead?h-(tcm?.61:.39):h,lead?wl*.84:wl)
    ];
    b.loft(white,outer,true);
-   const doors=mrt?4:([1,3].includes(i)?1:([0,4].includes(i)?1:0));
+   const doors=mrt?mod.doors:([1,3].includes(i)?1:([0,4].includes(i)?1:0));
    for(const side of [-1,1]){
     b.box(stripe,0,1.17,side*(wl+.012),L-(lead||tail?.93:.26),.21,.02);
+    if(tcm){
+     b.box(0xecd256,0,1.35,side*(wl+.028),L-2.1,.055,.018);
+     b.box(0x29353e,0,2.43,side*(wl+.014),L-2.8,.88,.017);
+     b.box(stripe,0,3.27,side*(wl+.014),L-2.55,.125,.02);
+    }
     for(let j=0;j<Math.max(1,Math.floor((L-1.5)/1.75));j++){
      const count=Math.max(1,Math.floor((L-1.5)/1.75)),x=-L*.5+1.16+(j+.5)*(L-2.32)/count;
      b.box(cab,x,2.21,side*(wl+.021),Math.min(1.36,(L-2.32)/count*.79),.68,.025);
     }
     for(let j=0;j<doors;j++){
      const x=doors===1?(i===0?-.5:i===4?.5:0):-L*.5+2.36+j*(L-4.72)/(doors-1);
-     b.box(0xc4d0d2,x,1.72,side*(wl+.033),mrt?1.31:1.22,2.08,.043);
+     b.box(0xc4d0d2,x,1.72,side*(wl+.033),tcm?1.50:mrt?1.31:1.22,tcm?1.875:2.08,.043);
      for(const q of [-1,1])b.box(cab,x+q*.29,2.11,side*(wl+.060),.46,.72,.018);
      b.box(0x697d84,x,1.60,side*(wl+.06),.025,1.82,.012)
     }
@@ -252,7 +301,11 @@ function install(api,{go,grade}){
     b.box(black,x,.29,0,1.13,.48,w*.74);
     for(const z of [-1,1])b.box(0x18242b,x,.28,z*w*.35,.65,.53,.16);
    }}
-   if(i%2===0)b.box(steel,-L*.12,h+.085,0,Math.min(3.35,L*.48),.17,w*.48);
+   if(tcm){
+    b.box(0x333e43,0,h-.059,0,L-2.7,.13,w*.57);
+    for(const s of [-1,1])b.box(steel,s*L*.215,h+.13,0,2.56,.26,w*.49);
+    for(const x of [-L*.33,L*.33])b.box(dark,x,.11,w*.48,.38,.19,.35);
+   }else if(i%2===0)b.box(steel,-L*.12,h+.085,0,Math.min(3.35,L*.48),.17,w*.48);
    if(!mrt&&i===2)b.box(dark,0,h+.13,0,.81,.26,.7);
    if(!lead)b.box(dark,-end,.2+h*.49,0,.48,h*.57,w*.72);
    if(!tail)b.box(dark,end,.2+h*.49,0,.48,h*.57,w*.72);
@@ -268,8 +321,8 @@ function install(api,{go,grade}){
   }
   const train=makeStock(id,COLORS[k]);train.userData.line=k;trainModels[k]=train;trainRoot.add(train);return train
  }
- const $=id=>document.getElementById('khm-'+id),pick=$('place'),status=$('status'),brief=$('brief');
- let selected=byId.get('C12')||stations.C[0],line='C',stockID='citadis',enabled=false,showStations=true,showTrains=true,showTrack=true,section=false,playing=true;
+ const $=id=>document.getElementById((tc?'tcm-':'khm-')+id),pick=$('place'),status=$('status'),brief=$('brief');
+ let selected=byId.get(tc?'110':'C12')||stations[keys[0]][0],line=keys.at(-1),stockID='citadis',enabled=false,showStations=true,showTrains=true,showTrack=true,section=false,playing=true;
  let sectionBuilt=null,scene=0,updated=0,tag='',was='',viewActive=false,elapsed=0,lastTime=0;
  const liveGroups=new Map(),madeTrack=new Map();
  function repaint(){
@@ -291,7 +344,12 @@ function install(api,{go,grade}){
   if(selected!==st){section=false;elapsed=0;}
   selected=st;line=st.k;enabled=true;updated=0;
   if(pick)pick.value=st.id;
-  if(move)go({lon:st.lon,lat:st.lat,height:st.k==='C'?72:156,approach:st.k==='C'?[.68,.75]:[.75,.82]});
+  if(move){
+   const u=st.near?sample(st.near.p,st.near.s):null;
+   const approach=tc&&u?[-u.dx*.24+u.dz*.09,-u.dz*.24-u.dx*.09]:st.k==='C'?[.68,.75]:[.75,.82];
+   const height=tc?(st.id==='110'?275:190):st.k==='C'?72:156;
+   go({lon:st.lon,lat:st.lat,height,approach});
+  }
   repaint()
  }
  function sectionMode(){
@@ -302,7 +360,7 @@ function install(api,{go,grade}){
  }
  function buildSelect(){
   if(!pick)return;
-  for(const k of ['R','O','C']){
+  for(const k of keys){
    const group=document.createElement('optgroup');group.label=LABELS[k];
    for(const s of stations[k]){const item=document.createElement('option');item.value=s.id;item.textContent=s.id+' '+s.name;group.append(item)}
    pick.append(group)
@@ -319,21 +377,40 @@ function install(api,{go,grade}){
  if($('play'))$('play').onclick=play;if($('qp'))$('qp').onclick=play;
  if($('section'))$('section').onclick=sectionMode;if($('qs'))$('qs').onclick=sectionMode;
  if($('stock'))$('stock').onchange=()=>{stockID=$('stock').value;elapsed=0};
+ const trainView=()=>{
+   if(!selected?.near)return;
+   enabled=true;showStations=false;showTrains=true;showTrack=true;elapsed=0;
+   const t=sample(selected.near.p,selected.near.s);
+   go({lon:selected.lon,lat:selected.lat,height:selected.id==='110'?244:142,approach:[-t.dx*.31+t.dz*.12,-t.dz*.31-t.dx*.12]});
+   repaint();
+ };
+ if($('follow'))$('follow').onclick=trainView;if($('qfollow'))$('qfollow').onclick=trainView;
  if($('qmenu'))$('qmenu').onclick=()=>{document.getElementById('native-national-panel').open=true;$('panel').open=true};
  function focus(id,cut){
-  if(!byId.has(id))id='C12';
+  if(!byId.has(id))id=tc?'110':'C12';
   choose(byId.get(id));if(cut&&selected.type==='u'&&!section)sectionMode();
+  if(tc&&cut)trainView();
  }
  function free(g){g.traverse(o=>o.geometry?.dispose());g.removeFromParent()}
  function installStation(s,ll,i=0,measured=null,portalOnly=false,portal=null){
-  const [x,z]=api.geoToWorld(...ll),g=stationGeom(portal?{...s,portal}:s,false,i,measured,portalOnly);
+  const [x,z]=api.geoToWorld(...ll),g=tc&&portalOnly?makeTCExit(s,portal):stationGeom(portal?{...s,portal}:s,false,i,measured,portalOnly);
   g.position.set(x,0,z);g.rotation.y=measured?(measured[4]-90)*Math.PI/-180:(s.yaw??0);
   g.name=s.id+' '+s.name+(portalOnly?' 出入口':i?'（另一行向）':'');g.userData={st:s,base:[x,z]};
   stationRoot.add(g);return g
  }
+ function makeTCExit(s,portal){
+  const g=new Group(),b=builder(g),c=COLORS.T;
+  b.box(paving,0,.12,0,5.0,.24,3.5);b.box(glass,0,2.48,0,5.0,.22,3.5);
+  for(const i of [-1,1])for(const q of [-1,1])b.box(steel,i*2.17,1.23,q*1.52,.14,2.46,.15);
+  for(let j=0;j<8;j++)b.box(0xa4b7b5,-1+j*.28,.15+j*.11,0,.28,.12,1.7);
+  if(portal?.lift){b.box(glass,.5,1.67,-2.26,1.65,3.35,1.65);b.box(steel,.5,3.44,-2.26,1.77,.19,1.77)}
+  if(portal?.escalator)for(const z of [-.82,.83])b.box(steel,.52,.69,1.1+z*.26,2.8,.08,.10);
+  makeSign(b,-2.3,1.93,1.57,c);b.finish();return g
+ }
  function makeStation(s){
   const exits=F.exits?.[s.codes=== 'R10/O5'?'O5,R10':s.id]||F.exits?.[s.id];
   const existing=F.platforms?.[s.id]||[], origin=[s.lon,s.lat];
+  if(tc){const g=[installStation(s,origin)];for(const [i,[num,x,z,lift,escalator]] of (exits||[]).entries()){const e=installStation(s,[x,z],i,null,true,{lift,escalator});e.userData.exit=num;g.push(e)}return g;}
   if(s.type==='u'&&exits?.length)return exits.map(([num,x,z,lift,escalator],i)=>{const g=installStation(s,[x,z],i,null,true,{lift,escalator});g.userData.exit=num;g.userData.lift=!!lift;g.userData.escalator=!!escalator;return g});
   if(existing.length&&s.k==='C')return existing.map((q,i)=>installStation(s,q.slice(0,2),i,q));
   if(s.id==='R24'&&existing[0])return [installStation(s,existing[0].slice(0,2),0,existing[0])];
@@ -358,15 +435,19 @@ function install(api,{go,grade}){
   }
  }
  function railPatch(p,center){
-  const g=new Group(),p1=[],p2=[],p3=[],p4=[],b=builder(g),pairs=[p1,p2,p3,p4];let s0=Math.max(0,center-890),s1=Math.min(p.length,center+890);
-  const clear=()=>{for(const x of pairs){if(x.length>1)spine(g,x,railColor,.071);x.length=0}};
+  const g=new Group(),p1=[],p2=[],p3=[],p4=[],b=builder(g),pairs=line==='T'?[p1,p2,p3,p4,[],[]]:[p1,p2,p3,p4];let s0=Math.max(0,center-890),s1=Math.min(p.length,center+890);
+  const clear=()=>{for(const [i,x] of pairs.entries()){if(x.length>1)spine(g,x,i>=4?0xb39b76:railColor,i>=4?.093:.071);x.length=0}};
   for(let s=s0,i=0;s<=s1+1;s+=7,i++){
    const r=sample(p,s),{x,z,dx,dz}=r,l=trackLevel(p,s),y=surface(x,z);
    if(l==null||l<-.1||y==null){clear();continue;}
    const k=COLORS[line];if(i%9===0&&l>3)b.box(0x9b9f9d,x,y+l*.5,z,.95,l,1.4);
-   const across=line==='C'?[-2.25,-.82,.82,2.25]:[-4.8975,-3.4625,3.4625,4.8975];
-   across.forEach((w,q)=>pairs[q].push([x-dz*w,y+l+.10,z+dx*w,dx,dz]));
-   if(i%3===0)b.box(k,x,y+l+.04,z,.45,.025,1.2)
+   const across=line==='C'?[-2.25,-.82,.82,2.25]:line==='T'?[-4.8975,-3.4625,3.4625,4.8975,-5.12,5.12]:[-4.8975,-3.4625,3.4625,4.8975];
+   across.forEach((w,q)=>pairs[q].push([x-dz*w,y+l+(q>=4?.26:.10),z+dx*w,dx,dz]));
+   if(i%3===0)b.box(k,x,y+l+.04,z,.45,.025,1.2);
+   if(line==='T'&&i%2===0){ // guarded third-rail schematic; no roof pantograph
+    const side=5.13;const third=[-side,side];
+    for(const w of third)b.box(0x8c8583,x-dz*w,y+l+.26,z+dx*w,.36,.18,.36);
+   }
   }clear();
   return b.finish()
  }
@@ -382,10 +463,11 @@ function install(api,{go,grade}){
    const key=line==='C'?((d%len)+len)%len:clamp(d,0,len);
    const r=sample(p,key),a=sample(p,clamp(key-Math.max(1,L*.36),0,len)),b=sample(p,clamp(key+Math.max(1,L*.36),0,len));
    const aLen=Math.hypot(b.x-a.x,b.z-a.z)||1,rx=(b.x-a.x)/aLen,rz=(b.z-a.z)/aLen;
-   const l=trackLevel(p,key),h=surface(r.x,r.z),side=line==='C'?1.50:4.18;
+   const l=trackLevel(p,key),side=line==='C'?1.50:4.18;
+   const x=r.x-rz*side*dir,z=r.z+rx*side*dir,h=surface(x,z);
    car.visible=(sectionY!=null&&Math.abs(key-selected.near.s)<=65)||(l!=null&&l>=0&&Number.isFinite(h)&&sectionY==null);
    if(car.visible){
-    car.position.set(r.x-rz*side*dir,sectionY??(h+l+.07),r.z+rx*side*dir);
+    car.position.set(x,sectionY??(h+l+.07),z);
     car.rotation.y=Math.atan2(-rz*dir,rx*dir)
    }
   }
@@ -408,7 +490,7 @@ function install(api,{go,grade}){
    else if(!section&&sectionBuilt){free(sectionBuilt);sectionBuilt=null;scene=0;}
   }
   for(const [k,o] of Object.entries(trainModels))if(k!==line)o.visible=false;
-  const stockName=line==='C'?stockID:'metro';
+  const stockName=line==='T'?'tcm':line==='C'?stockID:'metro';
   const classLabel=selected.type==='u'?'地下':selected.type==='e'?'高架':selected.type==='g'?'地面':'高程待核';
   let stage=selected.type==='u'&&!section?'地下列車不出現在地面；可開啟地下剖面':'等候貼地高程';
   if(n&&showTrains&&h!=null&&n.d<225){
@@ -428,12 +510,24 @@ function install(api,{go,grade}){
    if(selected.type==='u'&&!section)stage='地下車廂不出現在地面；可開地下剖面';
   }else if(trainModels[line])trainModels[line].visible=false;
   const stExits=F.exits?.[selected.codes==='R10/O5'?'O5,R10':selected.id];
-  let sub=section?'地下剖面抬高展示，非實際地面高度':DETAIL[selected.id]||'以公開站點建立標準化站體，非逐站竣工模型';
-  if(stExits?.length&&!section)sub+='｜'+stExits.length+' 個有座標的出口；電梯與電扶梯依官網圖示作示意';
+  let sub=section?'地下剖面抬高展示，非實際地面高度':(tc?F.details?.[selected.id]:DETAIL[selected.id])||'以公開站點建立標準化站體，非逐站竣工模型';
+  if(stExits?.length&&!section)sub+='｜'+stExits.length+' 個'+(tc?'有公開點位的街面出口':'有座標的出口；電梯與電扶梯依官網圖示作示意');
+  const fl=tc?F.levels?.[selected.id]:null;
+  if(fl)sub+='｜官方樓層：月台 '+fl[0]+'F'+(fl[1]?'／穿堂 '+fl[1]+'F':'')+(fl[2]?'／穿越層 '+fl[2]+'F':'');
+  if(tc&&F.counts?.[selected.id])sub+='｜官網列 '+F.counts[selected.id]+' 個出入口或轉乘通道';
+  if(tc&&$('ref')){
+    const u=F.refs?.[selected.id];
+    if(u&&$('ref').href!==u)$('ref').href=u;
+    $('ref').hidden=!u;
+  }
   show(selected.id+' '+selected.name+'｜'+classLabel+'｜'+stage+'｜'+stock[stockName].label,sub);
  }
  repaint();
- return {root,paths,stations,byId,stationRoot,trainRoot,trackRoot,cutRoot,focus,update,stock,inspect:()=>({enabled,section,line,station:selected?.id,playing,showStations,showTrains,showTrack,visible:root.visible})}
+ function replacementCodes(){
+  if(!tc||!root.visible)return [];
+  return [...liveGroups].filter(([id,a])=>a[0]?.visible&&F.shells?.[id]).map(a=>a[0]).sort();
+ }
+ return {root,paths,stations,byId,replacementCodes,stationRoot,trainRoot,trackRoot,cutRoot,focus,update,stock,inspect:()=>({enabled,section,line,station:selected?.id,playing,showStations,showTrains,showTrack,visible:root.visible})}
 }
 function maskBuilding(row,worldToGeo,activeId){
  const rows=globalThis.A21KMRFacilities?.replaced;if(!rows?.length)return false;
@@ -445,5 +539,11 @@ function maskBuilding(row,worldToGeo,activeId){
    row.pts?.length===n&&Math.abs((row.rawHeight??0)-h)<.1&&
    Math.hypot((x-lon)*103000,(z-lat)*111000)<2.8&&(!bad||row.area>30000&&row.area<35000));
 }
-globalThis.A21KMR={install,stock,maskBuilding};
+function maskTC(row,worldToGeo,keys){
+ const audited=globalThis.A21TCMFacilities?.shells;if(!audited||!keys?.length)return false;
+ const [x,z]=worldToGeo(row.x,row.z);if(x<120.61||x>120.72||z<24.10||z>24.198)return false;
+ return keys.some(id=>audited[id]?.some(([a,b,area,n,w,l,h,min])=>Math.hypot((a-x)*101500,(b-z)*110775)<2.3&&
+  Math.abs(row.area-area)<(area*.014+2)&&row.pts?.length===n&&Math.abs((row.rawHeight??0)-h)<.21&&Math.abs((row.baseH??0)-min)<.21));
+}
+globalThis.A21KMR={install,stock,maskBuilding,maskTC};
 })();

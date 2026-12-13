@@ -50,7 +50,7 @@ window.installA21Nation=(api)=>{
  function signature(b){
    const r=b.gradeProbes??(b.gradeProbes=b.rows.filter((_,i)=>i%Math.max(1,Math.floor(b.rows.length/24))===0).slice(0,28));
    const terrainEpoch=b.added?':'+(terrain?.stats?.().surfaceRevision??0):'';
-   return r.map(yKey).join('|')+terrainEpoch+(b.kmrAudit?'|'+activeKmrStation():'')
+   return r.map(yKey).join('|')+terrainEpoch+(b.kmrAudit?'|'+activeKmrStation():'')+(b.tcmAudit?'|'+(tcm?.replacementCodes()||[]).join(','):'')
  }
  function removeMeshes(b){nearDetails?.unregister(b.key);for(const o of b.meshes||[]){o.removeFromParent();o.geometry.dispose()}b.meshes=[]}
  function remove(b){removeMeshes(b);tiles.delete(b.key)}
@@ -81,6 +81,7 @@ window.installA21Nation=(api)=>{
      return current
    });
    b.count=b.rows.length;b.added=b.rows.some(r=>extentAt(r.x,r.z));
+   b.tcmAudit=b.ty>=7056&&b.ty<=7061&&b.tx>=13680&&b.tx<=13686;
    b.kmrAudit=b.ty>=7132&&b.ty<=7134&&b.tx>=13665&&b.tx<=13668;
    rebuild(b);
   }catch(e){b.retry=performance.now()+35000;console.warn('A21 national building tile',e.message)}
@@ -98,8 +99,10 @@ window.installA21Nation=(api)=>{
     // In the new area never extrude across an unloaded / flat DEM tile.
     // Once real terrain is visible, every footprint and courtyard vertex uses that same surface.
     const metro=b.kmrAudit?activeKmrStation():'';
+    const taichung=b.tcmAudit?tcm?.replacementCodes()||[]:[];
     const ready=b.rows.filter(row=>{
       if(b.kmrAudit&&globalThis.A21KMR?.maskBuilding?.(row,api.worldToGeo,metro))return false;
+      if(taichung.length&&globalThis.A21KMR?.maskTC?.(row,api.worldToGeo,taichung))return false;
       if(!extentAt(row.x,row.z))return true;
       if(!reliable(row.x,row.z))return false;
       return [row.pts,...(row.holes||[])].every(r=>r.every(v=>reliable(v[0],v[1])));
@@ -199,6 +202,7 @@ window.installA21Nation=(api)=>{
  const fuxing=window.A21Fuxing?.install?.(api,{go,grade})||null;
  const dagang=window.A21Dagang?.install?.(api,{go})||null;
  const kmr=window.A21KMR?.install?.(api,{go,grade})||null;
+ const tcm=window.A21KMR?.install?.(api,{go,grade,system:"taichung"})||null;
  const street3d=window.A21Street3D?.install?.(api,{grade,scope,openTiles:prepareTiles,officialRailOn:()=>transit?.state?.rail===true||!!kmr?.root.visible,omitAuthoredRoad:dagang?.omitRoad})||null;
  const detailPlaces=Object.freeze({
    taipei:{lon:121.5171,lat:25.0477,height:430},keelung:{lon:121.7398,lat:25.1295,height:430},
@@ -233,7 +237,7 @@ window.installA21Nation=(api)=>{
   pendingZoom=(x,z)=>legacyKL()&&inKL(x,z)?m.region.ground(x,z):region(x,z)?(grade(x,z)?.y??old(x,z)):old(x,z);
   m.terrain.heightAt=pendingZoom
  }
- globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,dagang,kmr,street3d,scope,nearDetails,bRoot,state,goNation,go,tick(){
+ globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,dagang,kmr,tcm,street3d,scope,nearDetails,bRoot,state,goNation,go,tick(){
     try{
      const now=performance.now();if(!first&&m.running){first=true;
        const q=new URLSearchParams(location.search);
@@ -244,6 +248,7 @@ window.installA21Nation=(api)=>{
        else if(q.has('ships')&&ships){ships.open(q.get('ships'))}
        else if(q.has('keelung')&&keelung){keelung.focus(q.get('keelung'))}
        else if(q.has('taipei')&&taipei){taipei.focus(q.get('taipei'))}
+       else if(q.has('tcmetro')&&tcm){tcm.focus(q.get('tcmetro').toUpperCase(),q.get('view')==='train');}
        else if(q.has('khmetro')&&kmr){kmr.focus(q.get('khmetro').toUpperCase(),q.get('view')==='section')}
        else if(q.get('bridge')==='dagang'&&dagang){dagang.focus(q.get('view'));if(q.get('demo')==='open')dagang.to(1)}
        else if(q.get('bridge')==='danjiang'&&transit){stopOtherFlights();transit.focusBridge();nation.open=true}
@@ -259,7 +264,7 @@ window.installA21Nation=(api)=>{
      const newBase=region(target.x,target.z)||distance>24000;
      if(newBase!==showBase){showBase=newBase;terrain?.setBaseVisible?.(showBase)}
      terrain?.setLegacyKeelung?.(legacyKL());terrain?.update?.();transit?.update?.();audit?.update?.();taipei?.update?.();keelung?.update?.();ships?.update?.();fuxing?.update?.();
-     dagang?.update?.();kmr?.update?.();transit?.localRailOverride?.(!!kmr?.root.visible);street3d?.update?.();updateNearDetails();
+     dagang?.update?.();kmr?.update?.();tcm?.update?.();transit?.localRailOverride?.(!!kmr?.root.visible||!!tcm?.root.visible);street3d?.update?.();updateNearDetails();
      if(now<poll)return;poll=now+520;attachHeight();updateBuildings();
      const [lon,lat]=api.worldToGeo(controls.target.x,controls.target.z),n=[...tiles.values()].reduce((n,t)=>n+(t.count||0),0),shown=[...tiles.values()].reduce((n,t)=>n+(t.modelCount||0),0);
      const info=Math.hypot(controls.target.x,controls.target.z)<21000?'保留 A21／台北原場景':'全台串流 '+lat.toFixed(3)+'°N '+lon.toFixed(3)+'°E';
