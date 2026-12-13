@@ -1,0 +1,2000 @@
+{
+  "version": 8,
+  "name": "Taiwan roads (Esri vector tiles)",
+  "sources": {
+    "esri": {
+      "type": "vector",
+      "url": "https://basemaps.arcgis.com/arcgis/rest/services/World_Basemap_v2/VectorTileServer"
+    }
+  },
+  "layers": [
+    {
+      "id": "Road tunnel/4WD/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          10
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 13,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/4WD/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          10
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 13,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road tunnel/Service/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          8
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 13,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/Service/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          8
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 13,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road tunnel/Local/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          7
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 12,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/Local/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          7
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 12,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road tunnel/Minor/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          5
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/Minor/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          5
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road tunnel/Minor, ramp or traffic circle/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          6
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 10,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/Minor, ramp or traffic circle/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          6
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 10,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road tunnel/Major/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          3
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              2.35
+            ],
+            [
+              13,
+              3.4
+            ],
+            [
+              17,
+              4.9
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/Major/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          3
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              1.25
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.8
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road tunnel/Major, ramp or traffic circle/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          4
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              2.35
+            ],
+            [
+              13,
+              3.4
+            ],
+            [
+              17,
+              4.9
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/Major, ramp or traffic circle/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          4
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              1.25
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.8
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road tunnel/Highway/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          1
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.9000000000000001
+            ],
+            [
+              8,
+              2.8
+            ],
+            [
+              13,
+              4.4
+            ],
+            [
+              17,
+              6.300000000000001
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/Highway/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          1
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.8
+            ],
+            [
+              8,
+              1.7
+            ],
+            [
+              13,
+              3.3
+            ],
+            [
+              17,
+              5.2
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road tunnel/Freeway Motorway/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          0
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.9000000000000001
+            ],
+            [
+              8,
+              2.8
+            ],
+            [
+              13,
+              4.4
+            ],
+            [
+              17,
+              6.300000000000001
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/Freeway Motorway/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          0
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.8
+            ],
+            [
+              8,
+              1.7
+            ],
+            [
+              13,
+              3.3
+            ],
+            [
+              17,
+              5.2
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road tunnel/Freeway Motorway Highway, ramp or traffic circle/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          2
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.9000000000000001
+            ],
+            [
+              8,
+              2.8
+            ],
+            [
+              13,
+              4.4
+            ],
+            [
+              17,
+              6.300000000000001
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road tunnel/Freeway Motorway Highway, ramp or traffic circle/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road tunnel",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          2
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#badffa",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.8
+            ],
+            [
+              8,
+              1.7
+            ],
+            [
+              13,
+              3.3
+            ],
+            [
+              17,
+              5.2
+            ]
+          ]
+        },
+        "line-opacity": 0.77,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "Road/4WD/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          10
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 13,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/4WD/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          10
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 13,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#d0dce6",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "Road/Service/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          8
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 13,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/Service/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          8
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 13,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#d0dce6",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "Road/Local/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          7
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 12,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/Local/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          7
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 12,
+      "layout": {
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#d0dce6",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "Road/Minor/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          5
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/Minor/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          5
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#d0dce6",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "Road/Minor, ramp or traffic circle/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          6
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 10,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              1.85
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/Minor, ramp or traffic circle/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          6
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 10,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#d0dce6",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              0.75
+            ],
+            [
+              13,
+              1.2
+            ],
+            [
+              17,
+              2.4
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "Road/Major/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          3
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 8,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              2.35
+            ],
+            [
+              13,
+              3.4
+            ],
+            [
+              17,
+              4.9
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/Major/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          3
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 8,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#fff4bb",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              1.25
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.8
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "Road/Major, ramp or traffic circle/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          4
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.6
+            ],
+            [
+              8,
+              2.35
+            ],
+            [
+              13,
+              3.4
+            ],
+            [
+              17,
+              4.9
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/Major, ramp or traffic circle/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          4
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#fff4bb",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.5
+            ],
+            [
+              8,
+              1.25
+            ],
+            [
+              13,
+              2.3
+            ],
+            [
+              17,
+              3.8
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "Road/Highway/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          1
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 6,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.9000000000000001
+            ],
+            [
+              8,
+              2.8
+            ],
+            [
+              13,
+              4.4
+            ],
+            [
+              17,
+              6.300000000000001
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/Highway/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          1
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 6,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffbe69",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.8
+            ],
+            [
+              8,
+              1.7
+            ],
+            [
+              13,
+              3.3
+            ],
+            [
+              17,
+              5.2
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "Road/Freeway Motorway/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          0
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 4,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.9000000000000001
+            ],
+            [
+              8,
+              2.8
+            ],
+            [
+              13,
+              4.4
+            ],
+            [
+              17,
+              6.300000000000001
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/Freeway Motorway/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          0
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 4,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffbe69",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.8
+            ],
+            [
+              8,
+              1.7
+            ],
+            [
+              13,
+              3.3
+            ],
+            [
+              17,
+              5.2
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "Road/Freeway Motorway Highway, ramp or traffic circle/line/outline",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          2
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#233749",
+        "line-opacity": 0.9,
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              1.9000000000000001
+            ],
+            [
+              8,
+              2.8
+            ],
+            [
+              13,
+              4.4
+            ],
+            [
+              17,
+              6.300000000000001
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "Road/Freeway Motorway Highway, ramp or traffic circle/line",
+      "type": "line",
+      "source": "esri",
+      "source-layer": "Road",
+      "filter": [
+        "all",
+        [
+          "==",
+          "_symbol",
+          2
+        ],
+        [
+          "!in",
+          "Viz",
+          3
+        ]
+      ],
+      "minzoom": 9,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffbe69",
+        "line-width": {
+          "base": 1.1,
+          "stops": [
+            [
+              4,
+              0.8
+            ],
+            [
+              8,
+              1.7
+            ],
+            [
+              13,
+              3.3
+            ],
+            [
+              17,
+              5.2
+            ]
+          ]
+        },
+        "line-opacity": 0.95
+      }
+    }
+  ]
+}

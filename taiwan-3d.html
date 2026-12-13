@@ -2,10 +2,10 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>全台 3D 數值模型｜官方分棟比較</title>
 <link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/light/main.css">
-<style>
+<style>.tw-legend:not([hidden]){display:grid;gap:2px;margin:4px 0}.tw-legend span{display:flex;align-items:center;gap:.35rem;font-size:.75rem}.tw-legend b{height:3px;width:18px;display:block}.tw-mini-label{font-size:.82rem}
 *{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);color:#edf6fb;background:#142837;font:15px system-ui,sans-serif}header{display:flex;gap:.65rem 1rem;align-items:center;flex-wrap:wrap;padding:.6rem 1rem}h1{margin:0;font-size:1.15rem}a{color:#bde9ff}main{display:grid;grid-template-columns:minmax(280px,320px) minmax(0,1fr);min-height:0}aside{overflow:auto;background:#1d3545;padding:.8rem 1rem;overscroll-behavior:contain}#map{min-width:0;min-height:0;background:#304b5d}label,summary{font-weight:650}summary{cursor:pointer}.row{display:flex;gap:.4rem}.row>*{flex:1}select,button{width:100%;min-height:42px;margin:.3rem 0;padding:.35rem .5rem;border:1px solid #a0c1d1;border-radius:8px;font:inherit}button{cursor:pointer;color:#102f43;background:#cbecfc}button[aria-pressed="true"]{background:#ffdb87;color:#3b280e}p{line-height:1.5;margin:.5rem 0}small{display:block;line-height:1.45}#status{color:#caefd5}.warning{color:#ffdb95!important}#point{min-height:2.25em;font-variant-numeric:tabular-nums}#build{font-variant-numeric:tabular-nums}details{margin:.7rem 0}#model-note{color:#c4ddeb}#build:not(:empty){padding:.55rem .65rem;border:1px solid #7898aa;border-radius:7px;background:#142a39;white-space:pre-line;word-break:break-word}#mode-controls button:disabled{color:#e1ecf3;background:#375266;cursor:default}#locator{display:grid;grid-template-columns:1fr 1fr;column-gap:.4rem}#locator label{min-width:0;font-size:.85rem}#locator input{width:100%;min-height:39px;margin-top:.2rem;border:1px solid #99b4c5;border-radius:6px;padding:.3rem .5rem;font:inherit}#locator button{grid-column:span 2}#share-point{display:none}#share-point[href]{display:inline}#loc-note{margin:.3rem 0;color:#ffdb95}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffdb87;outline-offset:2px}
 @media(max-width:720px){header{padding:.5rem .75rem}h1{font-size:1rem}main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}aside{max-height:43dvh;padding:.5rem .7rem}#point{min-height:0}#status{margin:.25rem 0}}
-</style></head><body>
+#transport-panel{padding:.45rem .55rem;border:1px solid #668aa0;border-radius:8px;background:#193344}#transport-panel button{font-size:.86rem}#transport-pick:not(:empty){margin:.4rem 0;color:#ffe4a6}#transport-sources a{margin-right:.15rem}main{position:relative}#map-credit{position:absolute;bottom:1.35rem;right:.4rem;background:#182d3cf2;padding:.22rem .4rem;border-radius:4px;font-size:11px;z-index:5}</style></head><body>
 <header><a href="./" target="_top">← A21 主場景</a><a href="./taipei-buildings.html" target="_top">台北沿線細部 3D</a><h1>全台 3D 數值模型</h1></header>
 <main><aside aria-label="全台圖層及定位">
 <label for="county">地區定位</label><select id="county"><option value="all">全台總覽｜本島及主要離島</option></select>
@@ -15,7 +15,13 @@
 </div>
 <div class="row" id="mode-controls" aria-label="建物模型比較">
 <button id="regular" type="button" aria-pressed="true">整合版</button><button id="detail" type="button" aria-pressed="false">官方分棟版</button>
-</div><small id="model-note"></small>
+</div><small id="model-note"></small><details id="transport-panel"><summary>道路・捷運・港口・淡江大橋</summary>
+<div id="transport-controls" class="row" aria-label="交通圖層"><button id="roads-switch" type="button" aria-pressed="false">道路</button><button id="rail-switch" type="button" aria-pressed="false">捷運／輕軌</button><button id="ports-switch" type="button" aria-pressed="false">港口</button></div>
+<div id="road-legend" class="tw-legend" hidden></div><label for="port-focus" class="tw-mini-label">快速定位港口</label><select id="port-focus"><option value="">選擇商港或港區</option></select>
+<button id="bridge-focus" type="button">定位：淡江大橋</button><button id="bridge-switch" type="button" aria-pressed="false">顯示淡江大橋</button>
+<small id="transport-status" role="status" aria-live="polite">交通圖層按需載入。</small>
+<small id="transport-pick" role="status" aria-live="polite"></small>
+<small id="transport-sources"></small></details>
 <p id="status" role="status" aria-live="polite">正在載入 3D 圖台…</p>
 <p id="point" role="status" aria-live="polite">點地圖可讀經緯度和地形高程。</p>
 <small id="build" aria-live="polite"></small>
@@ -29,7 +35,8 @@
 <details><summary>圖資來源與精度</summary><p>全台地形：<a href="https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer" target="_blank" rel="noopener">Esri World Elevation</a> 網路高程服務（網格高程為正高，單位公尺），解析度依資料區域。僅供視覺與概略高程查閱，不是內政部 20 公尺 DTM 原始檔，也不是工程測量成果。</p>
 <p>建物：<a href="https://www.nlsc.gov.tw/cp.aspx?n=16733" target="_blank" rel="noopener">內政部國土測繪中心</a> 22 縣市 I3S 圖層，選縣市後串流。建物年代、外觀與完整性依來源；已核對 13 縣市可連線分棟版。整合版與分棟版可能有不同年代或覆蓋；分棟版是國土測繪中心的另一組模型，不代表已逐棟複核或有實景。點中有圖資的建物才會顯示資料，沒有高度就標示未提供。台北市民大道官方實景仍可在台北沿線頁切換。</p>
 <p>衛星底圖：Esri World Imagery，供定位。Google Earth 僅另開對照，不使用其資料重建或貼圖。未涵蓋的個別海島或建物不代表現地沒有建物。</p></details>
-</aside><div id="map" aria-label="臺灣 3D 地形及建物"></div></main>
+</aside><div id="map" aria-label="臺灣 3D 地形及建物"></div><a id="map-credit" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></main>
+<script src="./transport-bridge.js"></script><script src="./transport-roads-ports.js"></script><script src="./transport-view.js"></script>
 <script>
 (() => {
 const groups=[
@@ -151,7 +158,9 @@ sdk.onload=()=>{
      by('point').textContent=coords+(Number.isFinite(z)&&z>-9999?'｜地面高程約 '+z.toFixed(1)+' m'+(Number.isFinite(q)&&q>0?'（取樣約 '+Math.round(q)+' m）':''):'｜來源未提供此點高程')
    }catch(e){if(n===clickGen)by('point').textContent=coords+'｜本次無法取得高程'}
  });
- view.when(()=>{ready=true;window.tw3d={view,get scene(){return active},get region(){return menu.value},get mode(){return mode},elev};change(false)},()=>text('無法初始化 3D。請確認瀏覽器已開啟硬體加速，或用 Google Earth 對照。',true));
+ view.when(()=>{ready=true;
+ if(window.TaiwanTransport)window.TaiwanTransport({map,view,Camera,focusEarth:(x,y)=>{comparisonPoint=[x,y];linkPoint(x,y);controls()},focusArea:(id,x,y)=>{if(!Object.hasOwn(sites,String(id)))return;if(menu.value!==String(id))mode='regular';menu.value=String(id);focus=[x,y];comparisonPoint=[x,y];linkPoint(x,y);change(true)}});
+ window.tw3d={view,get scene(){return active},get region(){return menu.value},get mode(){return mode},elev};change(false)},()=>text('無法初始化 3D。請確認瀏覽器已開啟硬體加速，或用 Google Earth 對照。',true));
  },slow)
 };
 document.head.appendChild(sdk);

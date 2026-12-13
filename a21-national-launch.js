@@ -1,0 +1,24 @@
+/* Hooks a hash-pinned static A21 renderer without repacking the legacy bundle. */
+const source=new URL('./assets/a21-studio-91f46dec9c.js',location.href);
+const expected='91f46dec9c4ca254ed7df7a8713e8be3fc7127581bb8e8d166998657722d81d1';
+const hook='n.setQuality(i.getQuality(),"initial");try{const s=await i.init();';
+const add='n.setQuality(i.getQuality(),"initial");try{globalThis.installA21Nation?.({manager:i,Group:lt,BufferGeometry:it,Float32BufferAttribute:ze,Vector3:A,Mesh:rt,MeshBasicMaterial:Et,MeshStandardMaterial:Ie,Line:Os,LineSegments:cl,LineBasicMaterial:ss,CylinderGeometry:Kn,SphereGeometry:Gs,TextureLoader:tv,SRGBColorSpace:"srgb",geoToWorld:(lon,lat)=>[(lon-qo)*jo,(Fr-lat)*Yo],worldToGeo:studioCoords,decodeBuildings:studioFootprints,buildGeometry:districtBuildings});}catch(err){console.warn("National A21 extension failed",err)}try{const s=await i.init();';
+const loop='this.updateDistrictView(),this.district.update';
+let objectUrl;
+try{
+ const response=await fetch(source);
+ if(!response.ok)throw Error('A21 asset '+response.status);
+ const bin=await response.arrayBuffer();
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bin)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(hash!==expected)throw Error('A21 source changed: native extension disabled to protect original');
+ let code=new TextDecoder().decode(bin);
+ if(code.split(hook).length!==2||code.split(loop).length!==2)throw Error('A21 integration anchor changed');
+ code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop);
+ objectUrl=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+}catch(err){
+ console.warn(err);
+ const tip=document.getElementById('native-status');
+ if(tip)tip.textContent='全台擴展未能啟動；原 A21 場景仍可使用。';
+}
+await import(objectUrl||source.href);
+if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);

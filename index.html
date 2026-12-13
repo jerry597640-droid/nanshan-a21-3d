@@ -5,8 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#172f3e">
     <title>南山 A21（綠環塔）｜大台北＋桃園 3D 實境操作平台 · V3.2 建築實景對照</title>
-    <script>if(new URLSearchParams(location.search).get('view')==='taiwan')document.documentElement.classList.add('taiwan-active');</script>
-    <script type="module">if(!document.documentElement.classList.contains('taiwan-active'))import('./assets/a21-studio-91f46dec9c.js');</script>
+    <script type="application/json" src="./assets/a21-studio-91f46dec9c.js"></script>
+    <script src="./transport-bridge.js" defer></script>
+    <script src="./transport-roads-ports.js" defer></script>
+    <script src="./a21-national-terrain.js" defer></script>
+    <script src="./a21-national-transport.js" defer></script>
+    <script src="./a21-national.js" defer></script>
+    <script type="module" src="./a21-national-launch.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
     <link rel="stylesheet" href="./assets/area-02ff80aae0.css">
@@ -14,25 +19,42 @@
     <link rel="stylesheet" href="./assets/journeys-9099e9f099.css">
     <link rel="stylesheet" href="./assets/a21-studio-bbb73ebd6d.css">
   <style>#model-data-nav{position:fixed;z-index:1200;bottom:max(.7rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;max-width:96vw;gap:.4rem}#model-data-nav a{padding:.62rem .7rem;border:1px solid #b6e3f7;border-radius:.65rem;background:#19394d;color:#f3fbff;font:600 13px system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 2px 10px #0006}#model-data-nav a:focus-visible{outline:3px solid #ffd171;outline-offset:2px}</style>
-  <style>#taiwan-shell{display:none}.taiwan-active #app,.taiwan-active #model-data-nav{display:none}.taiwan-active #taiwan-shell{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:#142837;z-index:2400}.taiwan-active #taiwan-shell p{margin:0;padding:.37rem .7rem;border-bottom:1px solid #5b8196;color:#f0f7fb;font:600 13px system-ui,sans-serif}.taiwan-active #taiwan-shell a{color:#bde9ff}.taiwan-active #taiwan-frame{display:block;border:0;width:100%;height:100%}</style>
-  </head>
+
+  <style>
+#model-data-nav{align-items:flex-end}
+#native-national-panel{position:relative}
+#native-national-panel summary,#model-data-nav a{cursor:pointer;font:650 13px system-ui,sans-serif}
+#native-national-panel summary{list-style:none;padding:.62rem .7rem;border:1px solid #b6e3f7;border-radius:.65rem;background:#19394d;color:#f3fbff;white-space:nowrap;box-shadow:0 2px 10px #0006}
+#native-national-panel summary::-webkit-details-marker{display:none}
+.nation-panel{position:absolute;bottom:calc(100% + 8px);left:0;width:min(340px,87vw);padding:.65rem;background:#142937f5;border:1px solid #8ab3cb;border-radius:.7rem;color:#ecf5fb;font:14px system-ui,sans-serif;box-shadow:0 5px 20px #0007}
+.nation-panel .nation-buttons{display:flex;flex-wrap:wrap;gap:4px}.nation-panel button,.nation-panel select{min-height:36px;color:#102c3e;background:#d2edf8;border:1px solid #8daec1;border-radius:6px;padding:4px 7px;font:600 13px system-ui,sans-serif}.nation-panel select{width:100%;margin:.35rem 0}.nation-panel button[aria-pressed=true]{background:#ffdb8a;color:#362614}.nation-panel button:focus-visible,.nation-panel select:focus-visible,#native-national-panel summary:focus-visible{outline:3px solid #ffd171;outline-offset:2px}.nation-panel small{font-size:11px}.nation-panel a{color:#b6e4ff!important;font-size:11px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+@media(max-width:480px){.nation-panel{left:50%;transform:translateX(-39%)}}
+</style></head>
   <body>
     <div id="app">
       <div id="canvas-container"></div>
       <div id="label-container"></div>
       <div id="hud-root"></div>
     </div>
-    <nav id="model-data-nav" aria-label="官方 3D 圖台"><a href="./?view=taiwan">切換：全台 3D 建物</a><a id="official-taipei-entry" href="./taipei-buildings.html">台北沿線官方 3D</a></nav>
-    <section id="taiwan-shell" aria-label="全台 3D 建物模式">
-      <p><a href="./">← 回原 A21 場景</a>　｜　全台 22 縣市 3D 建物　<a href="./taiwan-3d.html" target="_blank" rel="noopener">另開全台圖台 ↗</a></p>
-      <iframe id="taiwan-frame" title="全台 3D 建物及地形"></iframe>
-    </section>
-    <script>
-      if(document.documentElement.classList.contains('taiwan-active')){
-        const url=new URL('./taiwan-3d.html',location.href), query=new URLSearchParams(location.search);
-        for (const key of ['county','model','layer','x','y']) if(query.has(key)) url.searchParams.set(key,query.get(key));
-        document.getElementById('taiwan-frame').src=url.href;
-      }
-    </script>
+    <nav id="model-data-nav" aria-label="原地圖全台擴展">
+      <details id="native-national-panel">
+        <summary>全台 3D 地圖</summary>
+        <div class="nation-panel">
+          <div class="nation-buttons"><button id="native-overview" type="button">拉遠看全台</button><button id="native-bridge" type="button">淡江大橋</button><button id="native-earth" type="button">Google Earth 對照</button></div>
+          <select id="native-counties" aria-label="22 縣市快速定位">
+            <option value="">22 縣市快速定位</option>
+            <optgroup label="北部"><option value="121.5171,25.0477">臺北市・台北車站</option><option value="121.4638,25.0143">新北市・板橋</option><option value="121.7469,25.1320">基隆市・基隆港</option><option value="121.3133,24.9890">桃園市・桃園站</option><option value="120.9717,24.8016">新竹市・新竹站</option><option value="121.0130,24.8342">新竹縣・竹北</option><option value="121.7578,24.7547">宜蘭縣・宜蘭站</option></optgroup>
+            <optgroup label="中部"><option value="120.8228,24.5702">苗栗縣・苗栗站</option><option value="120.6849,24.1371">臺中市・台中站</option><option value="120.5387,24.0814">彰化縣・彰化站</option><option value="120.9670,23.9665">南投縣・埔里</option><option value="120.5412,23.7118">雲林縣・斗六站</option></optgroup>
+            <optgroup label="南部"><option value="120.4410,23.4791">嘉義市・嘉義站</option><option value="120.2920,23.4590">嘉義縣・太保</option><option value="120.2129,22.9972">臺南市・台南站</option><option value="120.3023,22.6398">高雄市・高雄站</option><option value="120.4862,22.6692">屏東縣・屏東站</option></optgroup>
+            <optgroup label="東部"><option value="121.6010,23.9922">花蓮縣・花蓮站</option><option value="121.1485,22.7535">臺東縣・台東市區</option></optgroup>
+            <optgroup label="離島"><option value="119.5652,23.5675">澎湖縣・馬公</option><option value="118.3173,24.4340">金門縣・金城</option><option value="119.9510,26.1548">連江縣・南竿</option></optgroup>
+          </select>
+          <div class="nation-buttons"><button id="native-buildings" type="button" aria-pressed="true">外區建物</button><button id="native-roads" type="button" aria-pressed="false">交通底圖</button><button id="native-rail" type="button" aria-pressed="false">捷運輕軌</button><button id="native-ports" type="button" aria-pressed="false">港口</button></div>
+          <small id="native-status">原地圖載入中…</small><br>
+          <small><a href="./taiwan-3d.html" target="_blank" rel="noopener">官方分棟／交通圖層來源</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>
+        </div>
+      </details>
+      <a href="./taipei-buildings.html">台北沿線官方圖層</a>
+    </nav>
   </body>
 </html>
