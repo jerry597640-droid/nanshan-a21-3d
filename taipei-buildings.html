@@ -36,14 +36,14 @@ function coverage(){const p=points[place.value], inMesh=inside(p);$('mesh').disa
 coverage();
 if(typeof window.require!=='function'){setStatus('3D 瀏覽元件未載入。請重新整理，或先用 Google Earth 對照。',true);return}
 timer=setTimeout(()=>setStatus('3D 瀏覽元件載入較久。請確認網路，也可先用 Google Earth 對照。',true),18000);
-require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers/IntegratedMeshLayer','esri/layers/TileLayer','esri/Basemap'],
- (Map,SceneView,SceneLayer,IntegratedMeshLayer,TileLayer,Basemap)=>{
+require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers/IntegratedMeshLayer','esri/layers/TileLayer','esri/Basemap','esri/Camera'],
+ (Map,SceneView,SceneLayer,IntegratedMeshLayer,TileLayer,Basemap,Camera)=>{
  clearTimeout(timer);
  const base=new Basemap({title:'Esri World Imagery',baseLayers:[new TileLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer'})]});
  const lod=new SceneLayer({url:src.lod,title:'臺北市 114 年建物白模'});
  const mesh=new IntegratedMeshLayer({url:src.mesh,title:'市民大道沿線實景網格',visible:false});
  const layers={lod,mesh}, map=new Map({basemap:base,layers:[lod,mesh]});
- function camera(){const [x,y,z]=points[place.value];return {position:{longitude:x,latitude:y-z*Math.tan(52*Math.PI/180)/111195,z,spatialReference:{wkid:4326}},heading:0,tilt:52}}
+ function camera(){const [x,y,z]=points[place.value];return new Camera({position:{longitude:x,latitude:y-z*Math.tan(52*Math.PI/180)/111195,z,spatialReference:{wkid:4326}},heading:0,tilt:52})}
  const view=new SceneView({container:'map',map,camera:camera(),viewingMode:'global',qualityProfile:'medium',environment:{atmosphereEnabled:true,starsEnabled:false}});
  let desired=inside(points[place.value])&&/^mesh/.test(place.value)?'mesh':'lod';
  function buttons(mode){for(const k of ['lod','mesh'])$(k).setAttribute('aria-pressed',String(k===mode))}
@@ -53,7 +53,7 @@ require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers
   if(mode==='mesh'&&!inMesh)return switchLayer('lod',move);
   buttons(mode); setStatus('正在載入 '+layer.title+'…');let limit;
   try{
-   if(move)await view.goTo(camera(),{animate:false});
+   if(move)view.camera=camera();
    await Promise.race([layer.load(),new Promise((_,reject)=>{limit=setTimeout(()=>reject(new Error('timeout')),18000)})]);
    clearTimeout(limit);if(id!==epoch)return;
    layers.lod.visible=mode==='lod';layers.mesh.visible=mode==='mesh';
@@ -61,7 +61,7 @@ require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers
    setStatus(layer.title+'｜圖層已連線，移動視角時仍會串流補載。');
    window.a21Official={view,layers,active:mode,layerView:lv};
   }catch(e){
-   clearTimeout(limit);if(id!==epoch)return;
+   console.warn('Taipei 3D layer unavailable:',mode,e);clearTimeout(limit);if(id!==epoch)return;
    if(mode==='mesh'){await switchLayer('lod',false);if(desired==='lod'&&id+1===epoch)setStatus('實景網格未能載入，已切回白模。',true)}
    else setStatus('官方白模暫時無法載入。請重新整理，或用 Google Earth 對照。',true);
   }
