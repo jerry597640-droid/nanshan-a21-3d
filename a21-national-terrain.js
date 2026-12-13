@@ -46,7 +46,7 @@
     const {manager,Group,BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMaterial,TextureLoader,SRGBColorSpace,geoToWorld,worldToGeo}=api;
     const root=new Group();root.name='臺灣全境數值地形與交通參考';manager.scene.add(root);
     const cache=new Map(), inFlight=new Set();
-    let disposed=false, lastGate=0, selected=[], queued=[], roads=false, baseVisible=true, running=0, roadQueue=0, seenAt=0, displayZ=-1;
+    let disposed=false, lastGate=0, selected=[], queued=[], roads=false, baseVisible=true, running=0, roadQueue=0, seenAt=0, displayZ=-1,surfaceRevision=0;
     const kl=api.legacyKeelungBounds;
     const klCoverage={value:0}, klTest=(x,z)=>kl&&x>=kl[0]&&x<=kl[2]&&z>=kl[1]&&z<=kl[3];
     function clipLegacy(mat){
@@ -113,7 +113,7 @@
       const requestedZ=selected[0].z;
       const loaded=selected.filter(t=>cache.get(t.key)?.mesh);
       if(loaded.length>=Math.min(3,selected.length)||displayZ<0&&loaded.length){
-        displayZ=requestedZ;
+        displayZ=requestedZ;surfaceRevision++;
       }
       const selectedKeys=new Set(selected.map(t=>t.key));
       for(const rec of cache.values())if(rec.mesh){
@@ -142,7 +142,7 @@
           const dem=a.status==='fulfilled'?a.value:null, tex=b.status==='fulfilled'?b.value:null;
           if(disposed||cache.get(rec.key)!==rec){tex?.dispose();return}
           if(!dem&&!tex){rec.retry=time()+45000;return}
-          rec.dem=dem;
+          rec.dem=dem;if(dem)surfaceRevision++;
           const mat=new MeshBasicMaterial({map:tex,color:tex?0xffffff:0x556a55,fog:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
           clipLegacy(mat);const m=rec.mesh=new Mesh(geometry(rec,dem),mat);m.name='臺灣視覺地形 '+tile.key;m.visible=false;root.add(m);apply();
         }).finally(()=>{rec.pending=false;running--;pump()});
@@ -197,7 +197,7 @@
     function setRoads(on){roads=!!on;lastGate=0;apply();update()}
     function setBaseVisible(on){if(baseVisible===!!on)return;baseVisible=!!on;apply()}
     function dispose(){disposed=true;for(const c of inFlight)c.abort();for(const r of [...cache.values()])release(r);root.removeFromParent?.()}
-    return {root,sources,bounds,update,heightAt,surfaceAt,setLegacyKeelung,setRoads,setBaseVisible,dispose,stats:()=>({cached:cache.size,pending:running,active:[...cache.values()].filter(r=>r.mesh?.visible).length,dem:[...cache.values()].filter(r=>r.dem).length,roads,zoom:displayZ})}
+    return {root,sources,bounds,update,heightAt,surfaceAt,setLegacyKeelung,setRoads,setBaseVisible,dispose,stats:()=>({cached:cache.size,pending:running,active:[...cache.values()].filter(r=>r.mesh?.visible).length,dem:[...cache.values()].filter(r=>r.dem).length,roads,zoom:displayZ,surfaceRevision})}
   }
   install.internals={decode,plan,xy,ll,inside,bounds,sample};
   globalThis.installA21NationTerrain=install;

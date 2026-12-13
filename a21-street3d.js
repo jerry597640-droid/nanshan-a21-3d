@@ -115,13 +115,13 @@ function roadIndex(lines){
 }
 function prepare(layers,t,api,hasOld,ground){
  const roads=[],facilities=[],hidden={tunnels:0,duplicate:0,grade:0,outside:0};
- const allowed=(x,z)=>api.insideLegacy?.(x,z)===true;
+ const allowed=(x,z)=>(api.inDetailScope||api.insideLegacy)?.(x,z)===true;
  const cover=(x,z)=>allowed(x,z)&&Number.isFinite(ground(x,z));
  for(const [name,layer] of Object.entries(layers)){
   const {items,extent:e}=layer;
   for(const item of items){
    const p=item.prop,c=p.class||'',sub=p.subclass||'',structure=p.brunnel||'';
-   if(p.indoor===1||p.indoor==='yes'||Number(p.layer)<0||structure==='tunnel'){if(name==='transportation'||name==='aeroway')hidden.tunnels++;continue}
+   if(p.indoor===1||p.indoor===true||p.indoor==='yes'||Number(p.layer)<0||Number(p.level)<0||structure==='tunnel'){if(name==='transportation'||name==='aeroway')hidden.tunnels++;continue}
    if(name==='poi'){
     const tint=facilityPoints.get(sub)??facilityPoints.get(c);if(tint==null)continue;
     for(const [v] of item.parts){if(!v||v[0]<0||v[0]>=e||v[1]<0||v[1]>=e)continue;
@@ -174,10 +174,35 @@ function prepare(layers,t,api,hasOld,ground){
  }
  return {roads,facilities,hidden}
 }
-function install(api,{grade,openTiles}){
+// Exact an open exterior up to index rotation and orientation (2 cm display
+// precision). Keep the courtyard-bearing record only when it is the sole detailed
+// shell of the same height/base. Do not merge parts, different heights or conflicting holes.
+function dedupCourts(rows,eligible){
+ const seen=new Map();
+ const rotation=a=>{
+  let at=0;
+  for(let i=1;i<a.length;i++)if(a[i]<a[at])at=i;
+  return a.slice(at).concat(a.slice(0,at)).join(';');
+ };
+ for(const b of rows){
+  if(!eligible(b)||!b.pts?.length)continue;
+  const x=b.pts.map(([x,z])=>Math.round(x*50)+','+Math.round(z*50)),a=rotation(x),z=rotation([...x].reverse());
+  const k=(b.baseH||0)+'|'+(b.rawHeight??'')+'|'+b.h+'|'+(a<z?a:z);
+  if(!seen.has(k))seen.set(k,[]);
+  seen.get(k).push(b);
+ }
+ const drop=new Set();
+ for(const group of seen.values()){
+  if(group.length<2||group.filter(x=>x.holes?.length).length!==1)continue;
+  for(const b of group)if(!b.holes?.length)drop.add(b);
+ }
+ return rows.filter(x=>!drop.has(x))
+}
+function install(api,{grade,scope,openTiles}){
  const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
  if(!api.buildRoads||!api.insideLegacy||!api.triangulate)return null;
- const root=new Group;root.name='原範圍｜3D 道路及設施補充';m.scene.add(root);
+ const detailAPI={...api,inDetailScope:scope?.contains||api.insideLegacy};
+ const root=new Group;root.name='北部細節｜3D 道路及設施補充';m.scene.add(root);
  const rm=new MeshStandardMaterial({vertexColors:true,roughness:.92,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  const fm=new MeshStandardMaterial({vertexColors:true,roughness:.88,side:2});
  const roadBtn=document.getElementById('detail3d-roads'),facBtn=document.getElementById('detail3d-facilities'),text=document.getElementById('detail3d-status');
@@ -190,10 +215,9 @@ function install(api,{grade,openTiles}){
  roadToggle();
  const say=(s)=>{if(text&&s!==previousText){text.textContent=s;previousText=s}};
  function sample(x,z){
-  if(!api.insideLegacy(x,z))return undefined;
   const g=grade(x,z);
   if(g&&!g.key.endsWith(':flat')&&Number.isFinite(g.y))return g.y;
-  if(m.region?.dem&&m.region.surface.visible&&m.region.root.visible){
+  if(api.insideLegacy(x,z)&&m.region?.dem&&m.region.surface.visible&&m.region.root.visible){
    const y=m.region.ground(x,z);if(Number.isFinite(y))return y
   }
   return undefined
@@ -251,16 +275,24 @@ function install(api,{grade,openTiles}){
   return {ids,index:()=>roadIndex(visible.flatMap(o=>o.userData?.detailRoadPaths||o.roads||[]))}
  }
  let previousLegacy='',matching=()=>false;
- const mesh=(g,mat,name)=>{if(!g||!g.getAttribute('position')?.count)return;const o=new Mesh(g,mat);o.name=name;o.receiveShadow=true;o.matrixAutoUpdate=false;root.add(o);return o};
+ const mesh=(g,mat,name)=>{if(!g||!g.getAttribute('position')?.count)return;if(!Number.isFinite(g.boundingSphere?.radius)){g.dispose();return;}const o=new Mesh(g,mat);o.name=name;o.receiveShadow=true;o.matrixAutoUpdate=false;root.add(o);return o};
  function refresh(rec,sig){
-  const parsed=prepare(rec.layers,rec,api,matching,sample),l=parsed.roads,f=parsed.facilities;
+  const parsed=prepare(rec.layers,rec,detailAPI,matching,sample),l=parsed.roads,f=parsed.facilities;
   releaseMesh(rec.r);releaseMesh(rec.f);releaseMesh(rec.fl);rec.r=rec.f=rec.fl=null;
   const rr=l.filter(o=>o.type==='road'),ff=l.filter(o=>o.type!=='road');
-  const h=(x,z)=>sample(x,z)??sample(rec.x,rec.z)??0;
+  // Centre lines were preflighted; for a strip edge just over the visible DEM
+  // border, use the immediately adjacent sampled surface, never a distant tile centre.
+  const h=(x,z)=>{
+    const y=sample(x,z);if(Number.isFinite(y))return y;
+    for(const d of [2,4,8,14,22])for(const [dx,dz] of [[d,0],[-d,0],[0,d],[0,-d],[d,d],[d,-d],[-d,d],[-d,-d]]){
+      const q=sample(x+dx,z+dz);if(Number.isFinite(q))return q
+    }
+    return NaN
+  };
   if(rr.length)rec.r=mesh(api.buildRoads(rr,h),rm,'3D 道路與高架補線');
   if(ff.length)rec.fl=mesh(api.buildRoads(ff,h),rm,'3D 設施｜碼頭、月台與滑行道');
   if(f.length)rec.f=mesh(buildFacility(f),fm,'3D 設施｜場地、月台與站點');
-  rec.count={roads:l.filter(o=>o.type==='road').length,bridges:l.filter(o=>o.flags).length,facility:f.length+l.filter(o=>o.type!=='road').length,tunnels:parsed.hidden.tunnels,matched:parsed.hidden.duplicate,pendingGrade:parsed.hidden.grade};
+  rec.count={roads:rec.r?rr.length:0,bridges:rec.r?rr.filter(o=>o.flags).length:0,facility:(rec.f?f.length:0)+(rec.fl?ff.length:0),tunnels:parsed.hidden.tunnels,matched:parsed.hidden.duplicate,pendingGrade:parsed.hidden.grade};
   rec.sig=sig;
  }
  async function request(t){
@@ -275,9 +307,9 @@ function install(api,{grade,openTiles}){
  function update(){
   const now=glost();if(now<last)return;last=now+460;
   const target=m.controls.target,range=m.camera.position.distanceTo(target);
-  const active=(roads||facilities)&&range<6100&&api.insideLegacy(target.x,target.z)&&!m.studio?.rail?.isolated;
+  const active=(roads||facilities)&&range<6100&&detailAPI.inDetailScope(target.x,target.z)&&!m.studio?.rail?.isolated;
   root.visible=!!active;
-  if(!active){if(roads||facilities)say('請拉近至原大台北＋桃園範圍；其他區域原有圖層保留。');else say('開啟圖層，再拉近看道路及設施。');return}
+  if(!active){if(roads||facilities)say('請拉近至大台北原區、桃園、基隆或新竹市／縣；其他區域原圖層保留。');else say('開啟圖層，再拉近看道路及設施。');return}
   const [tx,ty]=coords(...api.worldToGeo(target.x,target.z)),ix=M.floor(tx),iy=M.floor(ty);
   rank=[];
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
@@ -290,23 +322,33 @@ function install(api,{grade,openTiles}){
   for(const [id,r] of store)if(!rank.some(k=>k.id===id)||r.retry&&now>r.retry){releaseMesh(r.r);releaseMesh(r.f);releaseMesh(r.fl);store.delete(id)}
   for(const t of rank)if(busy<2&&!store.has(t.id))void request(t);
   const old=legacyPaths(ix,iy);if(old.ids!==previousLegacy){matching=old.index();previousLegacy=old.ids}
-  let processed=false, total={roads:0,bridges:0,facility:0,tunnels:0,matched:0,pendingGrade:0},loaded=0,errors=0;
-  for(const rec of store.values()){
+  const revision=m.nationalTerrain?.stats?.().surfaceRevision??0;
+  const ordered=rank.map(k=>store.get(k.id)).filter(Boolean);
+  const signatures=new Map();
+  for(const r of ordered){
+   if(r.retry||!r.layers)continue;
+   const points=[[0,0],[.3,.3],[.7,.7],[.3,.7],[.7,.3],[.5,.5]].map(([x,z])=>project(api,r,x,z,1));
+   const keys=points.map(([x,z])=>grade(x,z)?.key??'');
+   const native=keys.some(k=>k&&!k.startsWith('regional')&&!k.startsWith('keelung-regional'));
+   signatures.set(r,[old.ids,native?revision:0,...keys,...points.map(([x,z])=>sample(x,z)?.toFixed(1)??'')].join('|'));
+  }
+  // New tiles nearest to the camera are never starved by old tiles refreshing
+  // their coverage as the user crosses a district or terrain LOD boundary.
+  const changed=ordered.find(r=>signatures.has(r)&&r.sig===undefined)||
+    ordered.find(r=>signatures.has(r)&&signatures.get(r)!==r.sig);
+  if(changed)try{refresh(changed,signatures.get(changed))}catch(err){changed.retry=now+35000;console.warn('A21 3D 街區:',err.message)}
+  let total={roads:0,bridges:0,facility:0,tunnels:0,matched:0,pendingGrade:0},loaded=0,errors=0;
+  for(const rec of ordered){
    if(rec.retry){errors++;continue}if(!rec.layers)continue;
-   const points=[[0,0],[.3,.3],[.7,.7],[.3,.7],[.7,.3],[.5,.5]].map(([x,z])=>project(api,rec,x,z,1));
-   const sig=[old.ids,...points.map(([x,z])=>[grade(x,z)?.key??'',sample(x,z)?.toFixed(1)??''].join(':'))].join('|');
-   if(sig!==rec.sig&&!processed){
-    try{refresh(rec,sig);processed=true}catch(err){rec.retry=now+35000;console.warn('A21 3D 街區:',err.message)}
-   }
    if(rec.r)rec.r.visible=roads;if(rec.f)rec.f.visible=facilities;if(rec.fl)rec.fl.visible=facilities;
    if(!rec.count)continue;loaded++;
    for(const k of Object.keys(total))total[k]+=rec.count[k];
   }
   lastStats={...total,loaded,errors,tileIds:[...store.values()].filter(o=>o.count).map(o=>o.id)};
-  say((loaded?('附近補充：'+total.roads+' 段道路（'+total.bridges+' 段高架）／'+total.facility+' 筆設施'):('等待附近圖資／貼地高程…'))+(total.matched?'｜沿用原道路 '+total.matched+' 段': '')+(errors?'｜'+errors+' 個圖磚暫未載入':''));
+  say((loaded?((scope?.name(target.x,target.z)||'')+'｜附近補充：'+total.roads+' 段道路（'+total.bridges+' 段高架）／'+total.facility+' 筆設施'):('等待附近圖資／貼地高程…'))+(total.matched?'｜沿用原道路 '+total.matched+' 段': '')+(errors?'｜'+errors+' 個圖磚暫未載入':''));
  }
  let lastStats={};
  return {root,update,stats:()=>({...lastStats,roadsOn:roads,facilitiesOn:facilities,visible:root.visible})}
 }
-globalThis.A21Street3D={install,decode,prepare,roadIndex,clipSeg,clipRing,coords};
+globalThis.A21Street3D={install,decode,prepare,roadIndex,clipSeg,clipRing,coords,dedupCourts};
 })();
