@@ -7,6 +7,9 @@ const loop='this.updateDistrictView(),this.district.update';
 const decoder='function studioFootprints(raw,tx,ty){', regionGuard='if(!inRegion(x,z)||Math.hypot(x,z)<1080)continue;';
 const footprintFeed='const selected=surveySelect(pts,this.mass),buildings=selected.add;';
 const rowMarker='owner={x,z,h,colour,area,baseH:min||0,meta:(style<<2)+(determined?0:2),pts:project()};';
+const blockMarker='tiles.push({x,z,buildings,roads,areas});';
+const massMark='o.updateMatrix();mesh.setMatrixAt(slot,o.matrix);';
+const massDetail='const buildings=part.complex.map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));';
 let objectUrl;
 try{
  const response=await fetch(source);
@@ -15,8 +18,11 @@ try{
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bin)),x=>x.toString(16).padStart(2,'0')).join('');
  if(hash!==expected)throw Error('A21 source changed: native extension disabled to protect original');
  let code=new TextDecoder().decode(bin);
- if([hook,loop,decoder,regionGuard,rowMarker,footprintFeed].some(x=>code.split(x).length!==2))throw Error('A21 integration anchor changed');
- code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop).replace(decoder,'function studioFootprints(raw,tx,ty,allTaiwan=false){').replace(regionGuard,'if((!allTaiwan&&!inRegion(x,z))||Math.hypot(x,z)<1080)continue;').replace(rowMarker,rowMarker+'if(allTaiwan)owner.rawHeight=height;').replace(footprintFeed,'const selected=surveySelect(pts.filter(row=>!globalThis.A21CountyAudit?.omitAboveGround?.(row,cell.x,cell.y,studioCoords)),this.mass),buildings=selected.add;');
+ if([hook,loop,decoder,regionGuard,rowMarker,footprintFeed,blockMarker,massMark,massDetail].some(x=>code.split(x).length!==2))throw Error('A21 integration anchor changed');
+ code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop).replace(decoder,'function studioFootprints(raw,tx,ty,allTaiwan=false){').replace(regionGuard,'if((!allTaiwan&&!inRegion(x,z))||Math.hypot(x,z)<1080)continue;').replace(rowMarker,rowMarker+'if(allTaiwan)owner.rawHeight=height;').replace(footprintFeed,'const selected=surveySelect(pts.filter(row=>!globalThis.A21CountyAudit?.omitAboveGround?.(row,cell.x,cell.y,studioCoords)&&!globalThis.A21TaipeiDetail?.skipLive?.(row,cell.x,cell.y)),this.mass),buildings=selected.add;');
+ code=code.replace(blockMarker,'const loadedTile={x,z,buildings,roads,areas}; globalThis.A21TaipeiDetail?.filterDistrict?.(loadedTile); tiles.push(loadedTile);')
+ .replace(massMark,'rec.skip=globalThis.A21TaipeiDetail?.skipMass?.(mode,x,z,i);if(rec.skip)o.scale.setScalar(.0001);'+massMark)
+ .replace(massDetail,'const buildings=part.complex.filter(r=>!r.skip).map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));if(!buildings.length)return;');
  objectUrl=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
 }catch(err){
  console.warn(err);

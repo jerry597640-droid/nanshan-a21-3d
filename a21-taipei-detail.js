@@ -1,0 +1,190 @@
+/* Close-view landmarks, rendered in the original A21 scene. OSM outlines, visual geometry. */
+(()=>{
+const D=window.A21TaipeiData;if(!D)return;
+const masses=new Set(D.mass.map(a=>a.join(',')));
+const cells=new Map(),tiles=new Map();
+for(const row of D.district){const k=row.slice(0,2).join(',');if(!cells.has(k))cells.set(k,[]);cells.get(k).push(row)}
+for(const row of D.tile){if(!tiles.has(row[0]))tiles.set(row[0],[]);tiles.get(row[0]).push(row)}
+let active=false;
+function install(api,go){
+ const m=api.manager, root=new api.Group(), select=document.getElementById('a21-tp-select'), card=document.getElementById('a21-tp-card'), button=document.getElementById('a21-tp-outline');
+ if(!select||!card||!button)return null;
+ const objects=[],paths=new api.Group(),data=new Map(D.sites.map(a=>[a.id,a]));
+ root.name='臺北沿線｜細部模型';root.visible=false;m.scene.add(root);root.add(paths);
+ const palettes={
+  gate:[0x8e8980,0x9d5140,0x413e3b,0xb7a581,0x40322b,0x904b3a],
+  post:[0xcbbd9e,0xe4dac0,0x8c8c83,0xf2e6cb,0x415156,0xaaa28c],
+  moca:[0x90594d,0xaa6150,0x494643,0xd4b99c,0x464246,0x9b7563],
+  spot:[0xddd9cb,0xebeadf,0x685652,0xfff7e5,0x536260,0xc5baa1],
+  warehouse:[0xb1a28a,0xb39a80,0x655751,0xc7b9a2,0x534742,0x918471],
+ };
+ let current=null,last=0,outline=true;
+ function MeshGroup(a){
+  const g=new api.Group();g.name=a.name;g.position.set(a.origin[0],0,a.origin[1]);g.visible=false;root.add(g);
+  const [u,v,l,b,r,t]=a.frame,w=r-l,d=t-b;
+  const style=a.style,pal=palettes[style],ring=a.outline.slice(0,-1).map(p=>api.geoToWorld(...p).map((q,k)=>q-a.origin[k]));
+  const buckets=Array.from({length:pal.length},()=>[]);
+  const triang=(a,b,c,k)=>buckets[k].push(...a,...b,...c);
+  const quad=(a,b,c,d,k)=>{triang(a,b,c,k);triang(a,c,d,k)};
+  const at=(x,y,z)=>[u*x-v*z,y,v*x+u*z];
+  function prism(A,B,C,E,H,Y,k){
+    const q=[[A,B],[C,B],[C,E],[A,E]];
+    for(let i=0;i<4;i++){const [x,z]=q[i],[j,w]=q[(i+1)%4];quad(at(x,Y,z),at(j,Y,w),at(j,H,w),at(x,H,z),k)}
+    quad(...q.map(([x,z])=>at(x,H,z)),k)
+  }
+  function band(y,h,k){
+   for(const [i,[x,z]] of ring.entries()){
+    const [X,Z]=ring[(i+1)%ring.length];quad([x,y,z],[X,y,Z],[X,y+h,Z],[x,y+h,z],k)
+   }
+  }
+  if(style==='gate'){
+   const mid=(l+r)/2, archR=w*.145, x0=mid-archR,x1=mid+archR, bottom=2.35, cap=4.95;
+   band(-.28,.46,0);
+   prism(l,b,x0,t,cap,0,0);prism(x1,b,r,t,cap,0,0);
+   const n=24,arch=q=>bottom+Math.sqrt(Math.max(0,archR*archR-(q-mid)**2))*.76;
+   for(let i=0;i<n;i++){
+    const x=x0+(x1-x0)*i/n,X=x0+(x1-x0)*(i+1)/n;
+    for(const z of [b,t]){
+     quad(at(x,arch(x),z),at(X,arch(X),z),at(X,cap,z),at(x,cap,z),0);
+     const dd=z===b?-.018:.018;
+     quad(at(x,arch(x),z+dd),at(X,arch(X),z+dd),at(X,arch(X)+.23,z+dd),at(x,arch(x)+.23,z+dd),3)
+    }
+    quad(at(x,arch(x),b),at(X,arch(X),b),at(X,arch(X),t),at(x,arch(x),t),4)
+   }
+   for(const y of [1.1,2.15,4.55]){
+    for(const [A,C] of y>4?[[l,r]]:[[l,x0],[x1,r]])for(const z of [b-.024,t+.024])
+     quad(at(A,y,z),at(C,y,z),at(C,y+.027,z),at(A,y+.027,z),4)
+   }
+   const u0=l+w*.12,u1=r-w*.12,v0=b+d*.12,v1=t-d*.12;
+   prism(l,b,r,t,5.15,4.92,0);prism(u0,v0,u1,v1,a.h,5.12,1);
+   function level(A,B,C,E,y){return [at(A,y,B),at(C,y,B),at(C,y,E),at(A,y,E)]}
+   const loops=[level(l-.25,b-.25,r+.25,t+.25,a.h-.05),level(u0,v0,u1,v1,a.h+.46),level(l+w*.23,b+d*.24,r-w*.23,t-d*.24,a.h+1.9),level(l+w*.265,b+d*.46,r-w*.265,t-d*.46,a.top-.24)];
+   for(let j=1;j<loops.length;j++)for(let i=0;i<4;i++)quad(loops[j-1][i],loops[j-1][(i+1)%4],loops[j][(i+1)%4],loops[j][i],2);
+   quad(...loops.at(-1),2);prism(l+w*.25,b+d*.49,r-w*.25,t-d*.49,a.top,a.top-.31,5);
+   for(const z of [v0-.02,v1+.02]){
+    for(const q of [-.21,0,.21]){
+     const x=mid+w*q,h=q===0?.67:.72;
+     quad(at(x-.33,6.45,z),at(x+.33,6.45,z),at(x+.33,6.45+h,z),at(x-.33,6.45+h,z),4);
+    }
+   }
+  }else{
+   const orient=ring.reduce((s,[x,z],i)=>{const [X,Z]=ring[(i+1)%ring.length];return s+x*Z-X*z},0)<0?-1:1;
+   band(-.5,1.08,0);band(.58,a.h-.58,1);
+   const project=([X,Z],y)=>[X,y,Z];
+   const shift=p=>[p[0]-a.origin[0],p[1]-a.origin[1]];
+   const exposed=new Map();
+   for(let i=0;i<a.roof.length;i+=9){
+    const tri=[0,3,6].map(j=>{const x=i+j;return project(shift([a.roof[x],a.roof[x+1]]),a.roof[x+2])});
+    const normal=(tri[1][2]-tri[0][2])*(tri[2][0]-tri[0][0])-(tri[1][0]-tri[0][0])*(tri[2][2]-tri[0][2]);
+    triang(tri[0],tri[normal>=0?1:2],tri[normal>=0?2:1],2);
+    for(let j=0;j<3;j++){
+     const one=tri[j],two=tri[(j+1)%3],k=[one,two].map(p=>p.map(n=>n.toFixed(3)).join(',')).sort().join(':');
+     if(exposed.has(k))exposed.delete(k);else exposed.set(k,[one,two]);
+    }
+   }
+   for(const [a1,b1] of exposed.values()){
+    if(Math.max(a1[1],b1[1])<=a.h+.015)continue;
+    quad([a1[0],a.h,a1[2]],[b1[0],a.h,b1[2]],b1,a1,1)
+   }
+   for(const [i,[x,z]] of ring.entries()){
+    const [X,Z]=ring[(i+1)%ring.length],len=Math.hypot(X-x,Z-z);
+    if(len<2.9)continue;
+    const dx=(X-x)/len,dz=(Z-z)/len,ex=dz*orient,ez=-dx*orient;
+    const p=(s,y,o=.05)=>[x+dx*s+ex*o,y,z+dz*s+ez*o];
+    const rect=(s,y,w,h,k,o=.05)=>quad(p(s,y,o),p(s+w,y,o),p(s+w,y+h,o),p(s,y+h,o),k);
+    for(const h of style==='post'?[.65,6.1,10.8,15.25,18.95]:style==='warehouse'?[.65,4.15]:[.65,a.h*.51,a.h-.23])
+      rect(0,h,len,.18,3,.19);
+    if(len<4.6)continue;
+    const step=style==='warehouse'?7:style==='post'?4.8:style==='moca'?4.4:3.6;
+    const count=Math.max(1,Math.round(len/step));
+    const bay=len/count;
+    const floors=style==='post'?[2,7.1,11.8,16.1]:style==='warehouse'?[1.5]:[1.45,4.5];
+    for(const [j,y] of floors.entries())for(let k=0;k<count;k++){
+     const mid=bay*(k+.5),w=Math.min(bay*.57,style==='post'?2.3:1.62),h=style==='post'?(j===0?2.8:1.85):1.59;
+     if((style==='post'&&j===0)||(style==='moca'&&j===0)||style==='warehouse'){
+      const sill=y,head=y+h-w*.5;
+      rect(mid-w*.5,sill,w,head-sill,3,.06);rect(mid-w*.43,sill+.09,w*.86,head-sill-.09,4,.095);
+      for(let f=0;f<12;f++){
+       const arc=(v,R,o)=>p(mid+Math.cos(v)*R,head+Math.sin(v)*R,o),a=f*Math.PI/12,b=(f+1)*Math.PI/12;
+       triang(p(mid,head,.07),arc(a,w*.5,.07),arc(b,w*.5,.07),3);
+       triang(p(mid,head,.11),arc(a,w*.43,.11),arc(b,w*.43,.11),4)
+      }
+     }else{rect(mid-w*.58,y-.12,w*1.16,h+.24,3,.055);rect(mid-w*.5,y,w,h,4,.09)}
+     rect(mid-.045,y,.09,h*.72,5,.13);
+     if(style==='moca'||style==='spot')rect(mid-w*.62,y-.19,w*1.24,.105,3,.15)
+    }
+    if(style==='spot'&&len>5&&ez>.5){
+     rect(0,3.25,len,.3,3,.67);
+     for(let k=0;k<=count;k++){const q=.24+(len-.48)*k/count;quad(p(q-.16,.59,.66),p(q+.16,.59,.66),p(q+.16,3.42,.66),p(q-.16,3.42,.66),3)}
+    }
+   }
+  }
+  let meshes=0;
+  for(const [i,verts] of buckets.entries()){
+   if(!verts.length)continue;
+   if(!verts.every(Number.isFinite))throw Error(a.id+' invalid model');
+   const gg=new api.BufferGeometry();gg.setAttribute('position',new api.Float32BufferAttribute(verts,3));gg.computeVertexNormals();gg.computeBoundingSphere();
+   const mat=new api.MeshStandardMaterial({color:pal[i],side:2,roughness:i===4?.65:.88,metalness:i===4?.11:0});
+   const mm=new api.Mesh(gg,mat);mm.receiveShadow=true;g.add(mm);meshes++
+  }
+  if(!meshes)throw Error(a.id+' empty model');
+  return g
+ }
+ try{
+   for(const a of data.values())if(a.style!=='keep')objects.push({a,g:MeshGroup(a)});
+ }catch(e){root.removeFromParent();console.warn('Taipei detail failed; original buildings retained',e);return null}
+ active=true;
+ for(const a of data.values())select.add(new Option(a.name,a.id));
+ function outlineOf(a){
+  for(const v of [...paths.children]){paths.remove(v);v.geometry.dispose();v.material.dispose()}
+  if(!a)return;
+  const g=new api.BufferGeometry(),y=(m.region.ground?.(...a.origin)||0)+.6;
+  g.setAttribute('position',new api.Float32BufferAttribute(a.outline.flatMap(ll=>{const [x,z]=api.geoToWorld(...ll);return[x,y,z]}),3));
+  const mat=new api.LineBasicMaterial({color:0x53f5e4,depthTest:false,depthWrite:false,fog:false,transparent:true,opacity:.96});
+  const line=new api.Line(g,mat);line.renderOrder=190;paths.add(line)
+ }
+ function focus(id){
+  current=data.get(id)||null;card.replaceChildren();outlineOf(current);
+  if(!current)return false;
+  select.value=id;select.closest('details').open=true;document.getElementById('native-national-panel').open=true;
+  const a=current;
+  const b=document.createElement('b');b.textContent=a.name;card.append(b);
+  const label=document.createElement('div');label.textContent=a.note;card.append(label);
+  for(const [n,url] of [['地標資料',a.ref],['公開輪廓 OSM','https://www.openstreetmap.org/way/'+a.osm],['Google Earth 同點','https://earth.google.com/web/@'+a.ll[1]+','+a.ll[0]+',0a,260d,35y,0h,42t,0r']]){
+   const link=document.createElement('a');link.textContent=n;link.href=url;link.target='_blank';link.rel='noopener noreferrer';card.append(link)
+  }
+  go({lon:a.ll[0],lat:a.ll[1],height:a.style==='gate'?75:a.style==='spot'?100:a.style==='warehouse'?145:a.style==='post'?155:250});
+  if(m.region.ready)outlineOf(a);
+  return true
+ }
+ select.onchange=()=>focus(select.value);
+ button.onclick=()=>{outline=!outline;paths.visible=outline;button.setAttribute('aria-pressed',String(outline))};
+ function update(){
+  const now=performance.now();if(now<last)return;last=now+340;
+  if(!m.region?.ready)return;
+  const p=m.controls.target,range=m.camera.position.distanceTo(p);
+  const on=m.region.urban?.visible!==false&&m.district.blocks?.visible!==false&&range<64000;
+  root.visible=on;
+  if(!on)return;
+  for(const {a,g} of objects){
+   const [x,z]=a.origin;g.position.y=m.region.ground?.(x,z)||0;
+   g.visible=Math.hypot(p.x-x,p.z-z)<35000;
+  }
+  if(current&&paths.children[0]){
+   const a=paths.children[0].geometry.attributes.position;
+   const y=(m.region.ground?.(...current.origin)||0)+.6;
+   if(Math.abs(y-a.getY(0))>.1){for(let i=0;i<a.count;i++)a.setY(i,y);a.needsUpdate=true;paths.children[0].geometry.computeBoundingSphere()}
+  }
+ }
+ return {focus,update,root,objects,paths};
+}
+window.A21TaipeiDetail={
+ install,
+ skipMass:(mode,x,z,i)=>active&&masses.has([mode,x,z,i].join(',')),
+ filterDistrict:(tile)=>{if(!active)return false;const found=cells.get(tile.x+','+tile.z);if(!found)return false;
+  const a=tile.buildings,b=a.filter((p,i)=>!found.some(v=>i===v[2]&&p.pts.length===v[4]&&Math.abs(p.pts[0][0]-v[5])<.1&&Math.abs(p.pts[0][1]-v[6])<.1));
+  tile.buildings=b;return a.length!==b.length;
+ },
+ skipLive:(row,x,y)=>active&&tiles.get(x+'/'+y)?.some(v=>Math.abs(row.x-v[1])<1.3&&Math.abs(row.z-v[2])<1.3&&Math.abs(row.area-v[3])<8&&row.h===v[4])||false
+};
+})();
