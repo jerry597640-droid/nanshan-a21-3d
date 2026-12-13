@@ -15,16 +15,23 @@
  function maskLive(r,x,y){
   return ready&&D.masks.live.some(q=>+q[0]===x&&+q[1]===y&&Math.abs(q[2]-r.x)<1.2&&Math.abs(q[3]-r.z)<1.2&&Math.abs(q[4]-r.area)<9&&Math.abs(q[5]-r.h)<.015)
  }
+ const review={
+  harbor:{change:'將轉角船窗改成帶淺色窗框的分組；把圓塔下方與主屋面接合，保留圓塔頂部的獨立輪廓。',limit:'米白面材分格、圓窗位置與高度為示意，未取得現況測繪。',link:['文資外觀說明','https://nchdb.boch.gov.tw/assets/overview/historicalBuilding/20030120000003']},
+  shipping:{change:'校正朝港街面為暖白牆與深色窗框；補牛眼窗、拱窗框與窗楣，不復建戰時毀損的尖塔。',limit:'只將已確認的窗型用於街面代表位置；窗數、開口分間及色票非測繪。',link:['館方外觀照片','https://ymculture.org.tw/simg/report/74040b763edf3c1d.pdf#page=2']},
+  civic:{change:'前棟黃色調十三溝面磚與後棟改用不同材質；補舊市役所街角的入口雨庇與柱子。',limit:'雨庇尺寸、磚的顏色和分格近似；前、後棟 15、22 m 仍是圖資換算。',link:['市府文化局建築與材質紀錄','https://tcmb.culture.tw/zh-tw/detail?id=302559&indexCode=Culture_Place']},
+  temple:{change:'補足前後殿屋頂側面、分出金赭瓦與彩色脊飾，並把入口灰石底座與紅柱分開。',limit:'雙殿起翹與脊飾做辨識用示意，未逐件重建剪黏，也未將攤位當永久建物。',link:['區公所奠濟宮照片','https://www.klra.klcg.gov.tw/tw/klra/913-95821.html']},
+  tower:{change:'區分橘色骨架、玻璃核心與磚紅色網板；使高架廊道板底連續，不再只有一張面。',limit:'市府標示約 64 m、全廊道約 87 m；設計者另列 47.27 m，基準差異未核實。只建公開路徑中可對位的部分，未補畫不確定的末段。',link:['設計者作品與現況照片','https://www.twarchitect.org.tw/works/%E5%9F%BA%E9%9A%86%E5%B1%B1%E6%B5%B7%E5%9F%8E%E5%86%8D%E9%80%A0%E4%B8%B2%E8%81%AF%E8%A8%88%E7%95%AB%EF%BC%88%E5%9F%BA%E9%9A%86%E5%A1%94%EF%BC%89/']}
+ };
  const palette={
-  harbor:[0x777c79,0xd4d1bc,0x88877f,0xe4ddc7,0x444e50,0x929289,0xa5b1af,0xc1bda5],
-  shipping:[0x77716a,0x88705d,0x6d7374,0xc0b6a5,0x3a4748,0x604d3f,0x8f9595,0xa39382],
-  civic:[0x79796e,0xbaa078,0x878376,0xbaa587,0x3c4647,0x76624b,0x938e7e,0x957d60],
-  temple:[0x897366,0xa65040,0xb8793f,0xe2a75c,0x432e2c,0xb33629,0x62937d,0xbc8142],
-  tower:[0x7e827f,0xc46c21,0x5d6668,0xd78030,0x566266,0x3f4649,0x8da4a8,0xae551e]
+  harbor:[0x88918d,0xe0ded5,0x88877f,0xe8e5db,0x37454b,0x929289,0xa5b1af,0xc1bda5],
+  shipping:[0x8a8881,0xdfd8c9,0x737578,0xf1e9d9,0x344144,0x665747,0x8f9595,0xa39382],
+  civic:[0x79796e,0xc3aa74,0x878376,0xd7c7a4,0x3c4647,0x76624b,0xb9b8ad,0xa68d60,0xb9b8ad],
+  temple:[0x9e9990,0x986151,0xc18b37,0xdfab49,0x432e2c,0x962c23,0x3e7865,0xd09b43],
+  tower:[0x7e827f,0xd56c20,0x545a5a,0xdf7833,0x799396,0x3f4649,0x8da4a8,0x9c422b]
  };
  function builder(api,a){
   const group=new api.Group();group.name=a.name;group.position.set(a.origin[0],0,a.origin[1]);group.visible=false;
-  const [u,v,L,B,R,T]=a.frame,H=a.h,kind=a.kind, pts=Array.from({length:8},()=>[]);
+  const [u,v,L,B,R,T]=a.frame,H=a.h,kind=a.kind, pts=Array.from({length:palette[kind].length},()=>[]), tileUV=[];
   const xyz=(s,y,t)=>[s*u-t*v,y,s*v+t*u];
   const tri=(a,b,c,m)=>pts[m].push(...a,...b,...c);
   const face=(a,b,c,d,m)=>{tri(a,b,c,m);tri(a,c,d,m)};
@@ -33,6 +40,16 @@
    for(let i=0;i<4;i++){const [x,z]=rr[i],[X,Z]=rr[(i+1)%4];
     face(xyz(x,y0,z),xyz(X,y0,Z),xyz(X,y1,Z),xyz(x,y1,z),m)}
    face(...rr.map(([x,z])=>xyz(x,y1,z)),m)
+  }
+  function tiled(P,l,r,y,t){
+    face(P(l,y),P(r,y),P(r,t),P(l,t),1);
+    tileUV.push(l,y,r,y,r,t,l,y,r,t,l,t)
+  }
+  function oval(P,s,y,rx,ry,mat,o){
+    for(let n=0;n<20;n++){
+     const a=n*Math.PI/10,b=(n+1)*Math.PI/10;
+     tri(P(s,y,o),P(s+rx*Math.cos(a),y+ry*Math.sin(a),o),P(s+rx*Math.cos(b),y+ry*Math.sin(b),o),mat)
+    }
   }
   function roof(p,y,m){
    for(let i=0;i<p.tri.length;i+=6){
@@ -63,7 +80,12 @@
   if(kind==='tower'){
    const l=L+1.3,r=R-1.7,b=B+.28,t=T-.28,center=(L+R)/2,s=(T+B)/2;
    box(L,B,R,T,-.55,2.9,0);
-   box(center-4.0,b+.65,center+4.0,t-.42,2.9,51.5,4);
+   box(center-2.95,b+.65,center+2.95,t-.42,2.9,51.5,4);
+   // Thin screen over the stair volume, not a replacement for the glass core.
+   for(const x of [center-4.25,center+4.13]){
+    for(let y=3.2;y<51;y+=1.2)box(x,b+.30,x+.12,t-.30,y,y+.12,7);
+    for(let z=b+.30;z<t-.25;z+=.22)box(x,z,x+.10,z+.057,3.2,51.45,7)
+   }
    for(let side of [b,t]){
     for(const x of [l,center-3.68,center+3.68,r])box(x-.20,side-.20,x+.20,side+.20,2.8,54.7,1);
     for(let y=6;y<51;y+=5.4){
@@ -86,7 +108,11 @@
     const nx=(Z-z)/d,nz=(x-X)/d;
     const pt=(t,s,y)=>[x+t*(X-x)+s*nx,y,z+t*(Z-z)+s*nz];
     const width=2.05;
-    face(pt(0,-width,51.95),pt(1,-width,51.95),pt(1,width,51.95),pt(0,width,51.95),2);
+    const deck=[[-width,51.95],[width,51.95],[width,51.57],[-width,51.57]];
+    for(let e=0;e<4;e++){
+      const [s,y]=deck[e],[S,Y]=deck[(e+1)%4];
+      face(pt(0,s,y),pt(1,s,y),pt(1,S,Y),pt(0,S,Y),e%2===0?2:1)
+    }
     for(const s of [-width,width]){
      rod(pt(0,s,51.5),pt(1,s,51.5),.24,1);rod(pt(0,s,53.45),pt(1,s,53.45),.115,3);
      const n=Math.max(1,Math.round(d/2.9));
@@ -98,7 +124,8 @@
    }
   }else{
    for(const part of a.parts){
-    const h=part.height,wall=kind==='temple'?5.65:h-.46;
+    const h=part.height,wall=kind==='temple'?5.54:h-.46,raised=kind==='harbor'&&h>a.h;
+    const heritage=kind==='civic'&&h<20,tile=kind==='harbor'||heritage;
     roof(part,wall,2);
     for(const [ri,ring] of part.rings.entries()){
      const n=ring.length-1, direction=ring.slice(0,n).reduce((a,[x,z],i)=>{const [X,Z]=ring[i+1];return a+x*Z-X*z},0)<0?-1:1;
@@ -108,9 +135,30 @@
       const P=(s,y,o=0)=>[x+s*dx+o*ex,y,z+s*dz+o*ez];
       const strip=(l,r,y,t,c,o=0)=>face(P(l,y,o),P(r,y,o),P(r,t,o),P(l,t,o),c);
       const pl=kind==='temple'?.42:kind==='civic'?1.0:1.2;
-      strip(0,d,-.7,pl,0);strip(0,d,pl,wall,1);
+      if(!raised)strip(0,d,-.7,pl,0);
+      const base=raised?a.h-.48:pl;
+      if(tile)tiled(P,0,d,base,wall);else strip(0,d,base,wall,kind==='civic'?8:1);
       if(kind==='temple'){strip(0,d,5.26,5.73,3,.15);continue}
       strip(0,d,wall-.70,wall+.38,3,.10);
+      if(raised){
+       if(i%3===0)strip(d*.18,d*.82,base+.78,wall-1.02,4,.11);
+       continue
+      }
+      if(kind==='shipping'&&!ri&&(i===1||i===6||i===21)&&d>4){
+       const n=Math.max(1,Math.round(d/6.5));
+       for(let j=0;j<n;j++){
+        const c=(j+.5)*d/n;
+        oval(P,c,wall-1.6,.56,.52,3,.12);oval(P,c,wall-1.6,.40,.36,4,.16);
+       }
+      }
+      if(heritage&&!ri&&i===2&&d>8){
+       const c=d*.60,w=Math.min(3.65,d*.34);
+       strip(c-w*.65,c+w*.65,.14,3.68,4,.09);
+       face(P(c-w,3.84,.06),P(c+w,3.84,.06),P(c+w,3.84,2.65),P(c-w,3.84,2.65),3);
+       face(P(c-w,3.84,2.65),P(c+w,3.84,2.65),P(c+w,4.21,2.65),P(c-w,4.21,2.65),6);
+       face(P(c-w,4.21,.06),P(c+w,4.21,.06),P(c+w,4.21,2.65),P(c-w,4.21,2.65),3);
+       for(const x of [c-w+.25,c+w-.25])rod(P(x,.15,2.37),P(x,3.83,2.37),.19,6);
+      }
       const floors=kind==='harbor'?[2.2,6.5,10.5,14.3,17.8]:kind==='shipping'?[1.1,5.2,9.2,12.5]:h>20?[1.8,5,8.5,12,15.4,18.7]:[1.72,4.70,8.16,11.35];
       for(const [fi,y] of floors.entries()){
        if(y+2.65>wall)continue;
@@ -119,11 +167,10 @@
        const count=Math.max(1,Math.round(d/(kind==='harbor'?3.6:kind==='civic'?3.15:3.7))),step=d/count;
        for(let j=0;j<count;j++){
         const c=(j+.5)*step,ww=Math.min(step*(kind==='harbor'?.70:.57),kind==='shipping'?2.6:2.7);
-        const ar=kind==='shipping'&&(fi===0||fi===1);
+        const ar=kind==='shipping'&&(fi===0||fi===1)&&d>2.3;
         if(ar){arc(P,c,y-.15,ww+.25,2.75,3,.14);arc(P,c,y-.07,ww,2.53,4,.18)}
-        else if(kind==='harbor'&&fi===0&&d<8.4&&d>3.5){
-         for(let k=0;k<14;k++){const ang=k*2*Math.PI/14,ang2=(k+1)*2*Math.PI/14,r=.46;
-           tri(P(c,y+1.05,.17),P(c+Math.cos(ang)*r,y+1.05+Math.sin(ang)*r,.17),P(c+Math.cos(ang2)*r,y+1.05+Math.sin(ang2)*r,.17),4)}
+        else if(kind==='harbor'&&fi===0&&(i===2||i===3||i===8||i===9||i===10)){
+         oval(P,c,y+1.0,.49,.55,3,.10);oval(P,c,y+1.0,.38,.43,4,.15);
         }else{
          const hh=kind==='civic'?1.67:1.58;
          strip(c-ww*.57,c+ww*.57,y-.13,y+hh+.10,3,.085);
@@ -147,16 +194,28 @@
      };
      for(let side of [-1,1]){
       for(let i=0;i<N;i++)for(let j=0;j<Q;j++)face(v(i,j,side),v(i+1,j,side),v(i+1,j+1,side),v(i,j+1,side),j%2===0?2:7);
-      for(let i=0;i<N;i++)rod(v(i,Q,side),v(i+1,Q,side),.095,3)
+      for(let i=0;i<N;i++)rod(v(i,Q,side),v(i+1,Q,side),.095,3);
+      for(const k of [0,N])for(let j=0;j<Q;j++){
+       const a=v(k,j,side),b=v(k,j+1,side);
+       face(a,b,[b[0],5.40,b[2]],[a[0],5.40,a[2]],1);
+      }
+      for(let i=1;i<N;i+=2)for(let j=0;j<Q;j++)rod(v(i,j,side),v(i,j+1,side),.045,3)
+
      }
-     for(let i=0;i<N;i++)rod(v(i,0,1),v(i+1,0,1),.19,3);
+     for(let i=0;i<N;i++)rod(v(i,0,1),v(i+1,0,1),.15,i%3===0?6:3);
+     for(const k of [4,9,14]){
+      const a=v(k,0,1),b=v(k+1,0,1),p=[(a[0]+b[0])/2,Math.max(a[1],b[1])+(k===9?.56:.38),(a[2]+b[2])/2];
+      tri(a,b,p,k===9?3:6);rod(a,p,.056,5);rod(p,b,.056,5)
+     }
      for(const d of [-1,1]){
        const q=v(d===-1?1:N-1,0,1),r=v(d===-1?0:N,0,1);r[1]+=.44;
        rod(q,r,.16,6)
      }
     }
     hall(-9.0,8.1,8.32,1);hall(8.2,9.0,10.61,.94);
-    for(let j of [-.76,-.3,.3,.76]){
+    box(L-.62,s-span*.85,L+1.23,s+span*.85,-.30,.34,0);
+   box(L-.88,s-span*.75,L+.10,s+span*.75,-.30,.13,0);
+   for(let j of [-.76,-.3,.3,.76]){
      const z=s+j*span;box(L+.37,z-.23,L+.88,z+.23,.35,5.41,5)
     }
     box(L+.27,s-2.12,L+.56,s+2.12,1.0,4.14,4);
@@ -168,7 +227,25 @@
    if(!array.every(Number.isFinite)||array.length%9)throw Error(a.id+' invalid geometry');
    const geo=new api.BufferGeometry();geo.setAttribute('position',new api.Float32BufferAttribute(array,3));geo.computeVertexNormals();geo.computeBoundingSphere();
    const mat=new api.MeshStandardMaterial({color:palette[kind][i],roughness:i===4?.53:i===3?.78:.9,side:2,...(kind==='tower'&&i===4?{transparent:true,opacity:.80,depthWrite:false}:{})});
-   const mesh=new api.Mesh(geo,mat);mesh.receiveShadow=true;group.add(mesh)
+   if(i===1&&(kind==='harbor'||kind==='civic')){
+    geo.setAttribute('uv',new api.Float32BufferAttribute(tileUV,2));
+    mat.onBeforeCompile=shader=>{
+      shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 keelungWallUv;').replace('#include <uv_vertex>','#include <uv_vertex>\nkeelungWallUv = uv;');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 keelungWallUv;')
+        .replace('#include <color_fragment>',`#include <color_fragment>
+          vec2 units = keelungWallUv / vec2(${kind==='civic'?'.234,.076':'.34,.115'});
+          units.x += mod(floor(units.y),2.0)*0.5;
+          vec2 loc = fract(units), wid = max(fwidth(units),vec2(.0001));
+          float joints = max(1.0-smoothstep(0.023,0.023+wid.x,min(loc.x,1.0-loc.x)),1.0-smoothstep(0.032,0.032+wid.y,min(loc.y,1.0-loc.y)));
+          float randomTone=fract(sin(dot(floor(units),vec2(18.13,79.36)))*9384.193);
+          float closeView=1.0-smoothstep(.16,.55,max(wid.x,wid.y));
+          float detail = ${kind==='civic'?'(-.10*cos(loc.x*81.6814))*max(0.0,1.0-26.0*wid.x)':'0.0'};
+          diffuseColor.rgb *= 1.0 + closeView*(${kind==='civic'?'.23':'.085'}*(randomTone-.5)-.12*joints+detail);
+        `);
+    };
+    mat.customProgramCacheKey=()=>kind==='civic'?'kl2-grooved-tile':'kl2-cream-tile';
+   }
+   const mesh=new api.Mesh(geo,mat);mesh.name=kind+'-surface-'+i;mesh.receiveShadow=true;group.add(mesh)
   }
   return group
  }
@@ -199,14 +276,30 @@
    if(!current&&id!=='central')return false;
    select.value=id;select.closest('details').open=true;document.getElementById('native-national-panel').open=true;
    if(!current){
-     card.textContent='第一批 5 棟細部模型。可逐棟定位，近看材質、屋頂與公開輪廓。';
+     const overview=document.createElement('div');
+     overview.textContent='五座地標已分別複查。點選建物可看修正內容、資料來源與尚未量測的部分。';
+     const nav=document.createElement('div');nav.className='nation-buttons';nav.id='kl-review-list';
+     for(const c of cases.values()){
+      const b=document.createElement('button');b.type='button';b.textContent=c.name;b.onclick=()=>focus(c.id);nav.append(b)
+     }
+     card.append(overview,nav);
      go({lon:121.74305,lat:25.131, height:1050,approach:[.19,1.04]});return true
    }
    const a=current,title=document.createElement('b'),p=document.createElement('div');title.textContent=a.name;p.textContent=a.note;card.append(title,p);
-   for(const [label,url] of [['官方資料',a.src],['公開輪廓','https://www.openstreetmap.org/'+a.osm],...(id==='tower'?[['公開步道路線','https://www.openstreetmap.org/way/1116886272']]:[]),['Google Earth 同點','https://earth.google.com/web/@'+a.ll[1]+','+a.ll[0]+',0a,340d,35y,0h,42t,0r']]){
+   const detail=review[id],fix=document.createElement('div'),limit=document.createElement('small');
+   fix.className='kl-review-change';fix.textContent='本次修正：'+detail.change;
+   limit.className='kl-review-limit';limit.textContent='資料限制：'+detail.limit;card.append(fix,limit);
+   for(const [label,url] of [['官方資料',a.src],detail.link,['公開輪廓','https://www.openstreetmap.org/'+a.osm],...(id==='tower'?[['公開步道路線','https://www.openstreetmap.org/way/1116886272']]:[]),['Google Earth 同點','https://earth.google.com/web/@'+a.ll[1]+','+a.ll[0]+',0a,340d,35y,0h,42t,0r']]){
     const l=document.createElement('a');l.textContent=label;l.href=url;l.target='_blank';l.rel='noopener noreferrer';card.append(l)
    }
-   go({lon:a.ll[0],lat:a.ll[1],height:id==='tower'?194:id==='temple'?53:id==='shipping'?103:128,approach:a.angle});
+   const nav=document.createElement('div');nav.className='nation-buttons';const ids=[...cases.keys()],i=ids.indexOf(id);
+   for(const [label,key] of [['上一棟',ids[i-1]],['基隆一覽','central'],['下一棟',ids[i+1]]]){
+    const button=document.createElement('button');button.type='button';button.textContent=label;button.disabled=key===undefined;
+    if(key!==undefined)button.onclick=()=>{focus(key);select.focus({preventScroll:true})};
+    nav.append(button)
+   }
+   card.append(nav);
+   go({lon:a.ll[0],lat:a.ll[1],height:id==='tower'?154:id==='temple'?40:id==='shipping'?64:94,approach:a.angle});
    return true
   }
   select.onchange=()=>focus(select.value);
