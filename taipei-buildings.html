@@ -16,7 +16,6 @@
 <p><a id="earth" target="_blank" rel="noopener noreferrer" href="https://earth.google.com/web/@25.04772,121.51711,0a,850d,35y,0h,45t,0r">在 Google Earth 開啟同一位置 ↗</a></p>
 <details><summary>圖資來源與限制</summary><small><a href="https://uddtp.gitbook.io/tpgis/ch6/6.2" target="_blank" rel="noopener noreferrer">臺北市都發局 I3S</a>：114 年建物白模及市民大道沿線航測網格，直接串流。白模不是實際立面；實景網格覆蓋有限，範圍內亦可能有缺口或年代差。Google Earth 僅另開對照，本站不擷取其資料。僅供視覺查閱，不作現況測量或工程設計依據。<br><a href="https://historygis.udd.gov.taipei/" target="_blank" rel="noopener noreferrer">開啟臺北市官方歷史圖資圖台 ↗</a></small></details>
 </aside><div id="map" aria-label="官方 3D 圖台"></div></main>
-<script src="https://js.arcgis.com/4.34/"></script>
 <script>
 (() => {
 const bases='https://www.historygis.udd.gov.taipei/arcgis/rest/services/Hosted/';
@@ -33,10 +32,11 @@ let epoch=0,timer=0;
 function inside([x,y]){return x>=bounds[0]&&x<=bounds[2]&&y>=bounds[1]&&y<=bounds[3]}
 function setStatus(t,b=false){status.textContent=t;status.classList.toggle('err',b)}
 function coverage(){const p=points[place.value], inMesh=inside(p);$('mesh').disabled=!inMesh;$('coverage').textContent=inMesh?'此定位點在市府實景網格的外框內，可比較實景與白模；外框內不保證每處都有網格。':'此定位點在市府實景外框外，使用 114 年建物白模；不以模擬貼圖冒充實景。';$('earth').href='https://earth.google.com/web/@'+p[1]+','+p[0]+',0a,'+Math.round(p[2]*1.45)+'d,35y,0h,45t,0r';return inMesh}
-coverage();
-if(typeof window.require!=='function'){setStatus('3D 瀏覽元件未載入。請重新整理，或先用 Google Earth 對照。',true);return}
+coverage();place.addEventListener('change',coverage);
 timer=setTimeout(()=>setStatus('3D 瀏覽元件載入較久，仍在連線。可先用 Google Earth 對照。'),18000);
-require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers/IntegratedMeshLayer','esri/layers/TileLayer','esri/Basemap','esri/Camera'],
+function boot(){
+ if(typeof window.require!=='function'){clearTimeout(timer);setStatus('3D 瀏覽元件未載入。請重新整理，或先用 Google Earth 對照。',true);return}
+ require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers/IntegratedMeshLayer','esri/layers/TileLayer','esri/Basemap','esri/Camera'],
  (Map,SceneView,SceneLayer,IntegratedMeshLayer,TileLayer,Basemap,Camera)=>{
  clearTimeout(timer);
  const base=new Basemap({title:'Esri World Imagery',baseLayers:[new TileLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer'})]});
@@ -71,5 +71,7 @@ require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers
  const initLimit=setTimeout(()=>{if(!view.ready)setStatus('3D 初始化較久，請確認網路與瀏覽器的硬體加速設定。',true)},25000);
  view.when(()=>{clearTimeout(initLimit);switchLayer(desired,false)},()=>{clearTimeout(initLimit);setStatus('無法啟動 3D。請確認瀏覽器已開啟硬體加速，或用 Google Earth 對照。',true)});
  },()=>{clearTimeout(timer);setStatus('3D 瀏覽元件未載入。請重新整理，或先用 Google Earth 對照。',true)});
+}
+const sdk=document.createElement('script');sdk.src='https://js.arcgis.com/4.34/';sdk.async=true;sdk.onload=boot;sdk.onerror=()=>{clearTimeout(timer);setStatus('3D 瀏覽元件未載入。請重新整理，或先用 Google Earth 對照。',true)};document.head.appendChild(sdk);
 })();
 </script></body></html>
