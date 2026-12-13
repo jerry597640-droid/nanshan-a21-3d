@@ -17,7 +17,7 @@
 <p id="point" role="status" aria-live="polite">點地圖可讀經緯度和地形高程。</p>
 <small id="build"></small>
 <p><a id="earth" target="_blank" rel="noopener noreferrer">在 Google Earth 開啟同一位置 ↗</a></p>
-<details><summary>圖資來源與精度</summary><p>全台地形：<a href="https://www.arcgis.com/home/item.html?id=58a541efc59545e6b7137f961d7de883" target="_blank" rel="noopener">Esri World Elevation</a> 網路高程服務，解析度依資料區域。僅供視覺與概略高程查閱，不是內政部 20 公尺 DTM 原始檔，也不是工程測量成果。</p>
+<details><summary>圖資來源與精度</summary><p>全台地形：<a href="https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer" target="_blank" rel="noopener">Esri World Elevation</a> 網路高程服務（網格高程為正高，單位公尺），解析度依資料區域。僅供視覺與概略高程查閱，不是內政部 20 公尺 DTM 原始檔，也不是工程測量成果。</p>
 <p>建物：<a href="https://www.nlsc.gov.tw/cp.aspx?n=16733" target="_blank" rel="noopener">內政部國土測繪中心</a> 22 縣市 I3S 圖層，選縣市後串流。建物年代、外觀與完整性依來源；示意質感不等於實景，不推算缺漏建物。台北市民大道官方實景仍可在台北沿線頁切換。</p>
 <p>衛星底圖：Esri World Imagery，供定位。Google Earth 僅另開對照，不使用其資料重建或貼圖。未涵蓋的個別海島或建物不代表現地沒有建物。</p></details>
 </aside><div id="map" aria-label="臺灣 3D 地形及建物"></div></main>
@@ -44,7 +44,7 @@ function text(t,warning=false){status.textContent=t;status.classList.toggle('war
 function controls(){
  for(const id of ['terrain','buildings'])by(id).setAttribute('aria-pressed',String(showBuildings===(id==='buildings')));
  const p=sites[menu.value], lon=p?.[3]??120.5,lat=p?.[4]??24.1;
- by('earth').href='https://earth.google.com/web/@'+lat+','+lon+',0a,'+(p?Math.round(p[5]*1.6):650000)+'d,35y,0h,'+(p?45:0)+'t,0r'
+ by('earth').href='https://earth.google.com/web/@'+lat+','+lon+',0a,'+(p?Math.round(p[5]*1.6):820000)+'d,35y,0h,'+(p?45:0)+'t,0r'
 }
 controls();
 let change=()=>controls();
@@ -67,7 +67,7 @@ sdk.onload=()=>{
  const imagery=new TileLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer'});
  const map=new Map({ground,basemap:new Basemap({title:'Esri World Imagery',baseLayers:[imagery]})});
  function camera(){
-   const p=sites[menu.value], z=p?.[5]??610000, tilt=p?48:0;
+   const p=sites[menu.value], z=p?.[5]??820000, tilt=p?48:0;
    return new Camera({position:{longitude:p?.[3]??120.25,latitude:(p?.[4]??24.05)-(p?z*Math.tan(tilt*Math.PI/180)/111195:0),z,spatialReference:{wkid:4326}},tilt,heading:0})
  }
  const view=new SceneView({map,container:'map',camera:camera(),qualityProfile:'medium',environment:{starsEnabled:false}});
