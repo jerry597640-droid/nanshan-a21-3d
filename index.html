@@ -10,8 +10,9 @@
     <script src="./transport-roads-ports.js" defer></script>
     <script src="./a21-national-terrain.js" defer></script>
     <script src="./a21-national-transport.js" defer></script>
-    <script src="./a21-national.js" defer></script>
-    <script type="module" src="./a21-national-launch.js"></script>
+    <script src="./a21-building-rules.js?v=facade1" defer></script>
+    <script src="./a21-national.js?v=facade1" defer></script>
+    <script type="module" src="./a21-national-launch.js?v=facade1"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
     <link rel="stylesheet" href="./assets/area-02ff80aae0.css">
@@ -27,7 +28,7 @@
 #native-national-panel summary{list-style:none;padding:.62rem .7rem;border:1px solid #b6e3f7;border-radius:.65rem;background:#19394d;color:#f3fbff;white-space:nowrap;box-shadow:0 2px 10px #0006}
 #native-national-panel summary::-webkit-details-marker{display:none}
 .nation-panel{position:absolute;bottom:calc(100% + 8px);left:0;width:min(340px,87vw);padding:.65rem;background:#142937f5;border:1px solid #8ab3cb;border-radius:.7rem;color:#ecf5fb;font:14px system-ui,sans-serif;box-shadow:0 5px 20px #0007}
-.nation-panel .nation-buttons{display:flex;flex-wrap:wrap;gap:4px}.nation-panel button,.nation-panel select{min-height:36px;color:#102c3e;background:#d2edf8;border:1px solid #8daec1;border-radius:6px;padding:4px 7px;font:600 13px system-ui,sans-serif}.nation-panel select{width:100%;margin:.35rem 0}.nation-panel button[aria-pressed=true]{background:#ffdb8a;color:#362614}.nation-panel button:focus-visible,.nation-panel select:focus-visible,#native-national-panel summary:focus-visible{outline:3px solid #ffd171;outline-offset:2px}.nation-panel small{font-size:11px}.nation-panel a{color:#b6e4ff!important;font-size:11px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.nation-panel .nation-buttons{display:flex;flex-wrap:wrap;gap:4px}.nation-panel button,.nation-panel select{min-height:36px;color:#102c3e;background:#d2edf8;border:1px solid #8daec1;border-radius:6px;padding:4px 7px;font:600 13px system-ui,sans-serif}.nation-panel select{width:100%;margin:.35rem 0}.nation-panel button[aria-pressed=true]{background:#ffdb8a;color:#362614}.nation-panel button:focus-visible,.nation-panel select:focus-visible,#native-national-panel summary:focus-visible{outline:3px solid #ffd171;outline-offset:2px}.nation-panel small{font-size:11px;display:block;margin-top:2px}.nation-panel br{display:none}#native-building-info:not(:empty){color:#f9dc9e;border-left:2px solid #ffc46a;padding:.3rem .4rem;margin:.3rem 0}.nation-panel a{color:#b6e4ff!important;font-size:11px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 @media(max-width:480px){.nation-panel{left:50%;transform:translateX(-39%)}}
 </style></head>
   <body>
@@ -50,8 +51,8 @@
             <optgroup label="離島"><option value="119.5652,23.5675">澎湖縣・馬公</option><option value="118.3173,24.4340">金門縣・金城</option><option value="119.9510,26.1548">連江縣・南竿</option></optgroup>
           </select>
           <div class="nation-buttons"><button id="native-buildings" type="button" aria-pressed="true">外區建物</button><button id="native-roads" type="button" aria-pressed="false">交通底圖</button><button id="native-rail" type="button" aria-pressed="false">捷運輕軌</button><button id="native-ports" type="button" aria-pressed="false">港口</button></div>
-          <small id="native-status">原地圖載入中…</small><br>
-          <small><a href="./taiwan-3d.html" target="_blank" rel="noopener">官方分棟／交通圖層來源</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>
+          <div class="nation-buttons"><button id="native-estimates" type="button" aria-pressed="false">亮顯推估高度</button></div><small id="native-status">原地圖載入中…</small><small id="native-building-info" aria-live="polite"></small><small>拉近後點選外區建物，可看模型高度及外牆分類。金色僅在啟用時標示高度推估。</small><br>
+          <small><a href="./taiwan-3d.html" target="_blank" rel="noopener">官方分棟／交通圖層來源</a> · <a href="https://openmaptiles.org/docs/schema/#building" target="_blank" rel="noopener">建物圖磚定義</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>
         </div>
       </details>
       <a href="./taipei-buildings.html">台北沿線官方圖層</a>

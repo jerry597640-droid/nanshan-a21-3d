@@ -2,9 +2,10 @@
 const source=new URL('./assets/a21-studio-91f46dec9c.js',location.href);
 const expected='91f46dec9c4ca254ed7df7a8713e8be3fc7127581bb8e8d166998657722d81d1';
 const hook='n.setQuality(i.getQuality(),"initial");try{const s=await i.init();';
-const add='n.setQuality(i.getQuality(),"initial");try{globalThis.installA21Nation?.({manager:i,Group:lt,BufferGeometry:it,Float32BufferAttribute:ze,Vector3:A,Mesh:rt,MeshBasicMaterial:Et,MeshStandardMaterial:Ie,Line:Os,LineSegments:cl,LineBasicMaterial:ss,CylinderGeometry:Kn,SphereGeometry:Gs,TextureLoader:tv,SRGBColorSpace:"srgb",geoToWorld:(lon,lat)=>[(lon-qo)*jo,(Fr-lat)*Yo],worldToGeo:studioCoords,decodeBuildings:(raw,x,y)=>studioFootprints(raw,x,y,true),buildGeometry:districtBuildings});}catch(err){console.warn("National A21 extension failed",err)}try{const s=await i.init();';
+const add='n.setQuality(i.getQuality(),"initial");try{globalThis.installA21Nation?.({manager:i,Group:lt,BufferGeometry:it,Float32BufferAttribute:ze,Vector3:A,Vector2:q,Raycaster:xv,insideLegacy:inRegion,Mesh:rt,MeshBasicMaterial:Et,MeshStandardMaterial:Ie,Line:Os,LineSegments:cl,LineBasicMaterial:ss,CylinderGeometry:Kn,SphereGeometry:Gs,TextureLoader:tv,SRGBColorSpace:"srgb",geoToWorld:(lon,lat)=>[(lon-qo)*jo,(Fr-lat)*Yo],worldToGeo:studioCoords,decodeBuildings:(raw,x,y)=>studioFootprints(raw,x,y,true),buildGeometry:districtBuildings});}catch(err){console.warn("National A21 extension failed",err)}try{const s=await i.init();';
 const loop='this.updateDistrictView(),this.district.update';
 const decoder='function studioFootprints(raw,tx,ty){', regionGuard='if(!inRegion(x,z)||Math.hypot(x,z)<1080)continue;';
+const rowMarker='owner={x,z,h,colour,area,baseH:min||0,meta:(style<<2)+(determined?0:2),pts:project()};';
 let objectUrl;
 try{
  const response=await fetch(source);
@@ -13,8 +14,8 @@ try{
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bin)),x=>x.toString(16).padStart(2,'0')).join('');
  if(hash!==expected)throw Error('A21 source changed: native extension disabled to protect original');
  let code=new TextDecoder().decode(bin);
- if([hook,loop,decoder,regionGuard].some(x=>code.split(x).length!==2))throw Error('A21 integration anchor changed');
- code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop).replace(decoder,'function studioFootprints(raw,tx,ty,allTaiwan=false){').replace(regionGuard,'if((!allTaiwan&&!inRegion(x,z))||Math.hypot(x,z)<1080)continue;');
+ if([hook,loop,decoder,regionGuard,rowMarker].some(x=>code.split(x).length!==2))throw Error('A21 integration anchor changed');
+ code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop).replace(decoder,'function studioFootprints(raw,tx,ty,allTaiwan=false){').replace(regionGuard,'if((!allTaiwan&&!inRegion(x,z))||Math.hypot(x,z)<1080)continue;').replace(rowMarker,rowMarker+'if(allTaiwan)owner.rawHeight=height;');
  objectUrl=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
 }catch(err){
  console.warn(err);

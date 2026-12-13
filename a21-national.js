@@ -1,6 +1,9 @@
 /* Native national extension. Uses the original A21 renderer/camera/HUD. */
 window.installA21Nation=(api)=>{
- const {manager:m,Group,Vector3,Mesh}=api;
+ const {manager:m,Group,Vector3,Vector2,Raycaster,Mesh,MeshBasicMaterial}=api;
+ const rules=globalThis.TaiwanBuildingRules;
+ const estimateTint=new MeshBasicMaterial({color:0xffbd54,vertexColors:false,polygonOffset:true,polygonOffsetFactor:-1});
+ let showEstimated=false,picked=null,pickStart=null;
  const controls=m.controls, nation=document.getElementById('native-national-panel'), label=document.getElementById('native-status');
  const limits=[117.95,21.82,122.4,26.48];
  const tiles=new Map(), bRoot=new Group();bRoot.name='A21 外區建物 OpenStreetMap';m.scene.add(bRoot);
@@ -10,11 +13,13 @@ window.installA21Nation=(api)=>{
    const [lo,la]=api.worldToGeo(x,z);
    if(lo<limits[0]||lo>limits[2]||la<limits[1]||la>limits[3])return false;
    // Preserve authored Taipei/Taoyuan detail and its terrain in the already built area.
+   if(api.insideLegacy)return !api.insideLegacy(x,z);
    const [tx,tz]=api.geoToWorld(121.29,24.97);
    return Math.hypot(x,z)>21400&&Math.hypot(x-tx,z-tz)>29500;
  }
  function h(x,z){return terrain?.heightAt(x,z)??0}
- function remove(b){if(b.obj){b.obj.removeFromParent();b.obj.geometry.dispose()}tiles.delete(b.key)}
+ function removeMeshes(b){for(const o of b.meshes||[]){o.removeFromParent();o.geometry.dispose()}b.meshes=[]}
+ function remove(b){removeMeshes(b);tiles.delete(b.key)}
  async function prepareTiles(){
   if(openTile)return openTile;if(fetchRoot)return fetchRoot;
   fetchRoot=fetch('https://tiles.openfreemap.org/planet',{credentials:'omit',signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('TileJSON '+r.status);return r.json()}).then(j=>{
@@ -30,7 +35,7 @@ window.installA21Nation=(api)=>{
    if(tiles.get(b.key)!==b)return;
    const rows=original.filter(v=>region(v.x,v.z)&&Array.isArray(v.pts)&&v.pts.length>=3&&v.pts.length<400);
    rows.sort((a,b)=>b.area-a.area);
-   b.rows=rows.slice(0,m.quality==='low'?1600:3000);
+   b.rows=rows.slice(0,m.quality==='low'?1600:3000).map(row=>rules?rules.classify(row):row);
    b.count=b.rows.length;
    rebuild(b);
   }catch(e){b.retry=performance.now()+35000;console.warn('A21 national building tile',e.message)}
@@ -39,16 +44,22 @@ window.installA21Nation=(api)=>{
  function rebuild(b){
    if(!b.rows?.length)return;
    try{
-    if(b.obj){b.obj.removeFromParent();b.obj.geometry.dispose()}
-    const g=api.buildGeometry(b.rows,h);
+    removeMeshes(b);
     const src=m.district?.nearMat;
-    if(!src){g.dispose();return}
-    b.obj=new Mesh(g,src);b.obj.receiveShadow=true;b.obj.castShadow=false;b.obj.matrixAutoUpdate=false;
-    bRoot.add(b.obj);b.rebuildAfter=Number.POSITIVE_INFINITY
+    if(!src)return;
+    const groups=rules?[b.rows.filter(r=>!r.profile.estimated),b.rows.filter(r=>r.profile.estimated)]:[b.rows];
+    for(const [k,rows] of groups.entries()){if(!rows.length)continue;
+       const g=api.buildGeometry(rows,h), mesh=new Mesh(g,k===1&&showEstimated?estimateTint:src);
+       mesh.name=k===1?'公開建物量體（高度推估）':'公開建物量體（圖資高度）';
+       mesh.userData.nativeFootprints=rows;mesh.userData.estimate=k===1;
+       mesh.receiveShadow=true;mesh.castShadow=false;mesh.matrixAutoUpdate=false;
+       b.meshes.push(mesh);bRoot.add(mesh)
+    }
+    b.rebuildAfter=Number.POSITIVE_INFINITY
    }catch(e){b.rebuildAfter=Number.POSITIVE_INFINITY;console.warn('National building geometry',e.message)}
  }
  function updateBuildings(){
-   const p=controls.target, distance=m.camera.position.distanceTo(p), outside=region(p.x,p.z);
+   const p=controls.target, distance=m.camera.position.distanceTo(p), outside=region(p.x,p.z)||[[-1850,0],[1850,0],[0,-1850],[0,1850]].some(([x,z])=>region(p.x+x,p.z+z));
    bRoot.visible=buildings&&outside&&distance<8600&&!m.studio?.rail?.isolated;
    if(!bRoot.visible){for(const b of tiles.values())remove(b);return}
    const [lo,la]=api.worldToGeo(p.x,p.z), tx=16384*(lo+180)/360, ty=8192*(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI);
@@ -65,23 +76,43 @@ window.installA21Nation=(api)=>{
  const state={roads:false,rail:false,ports:false,buildings:true};
  function button(k){document.getElementById(buttons[k])?.setAttribute('aria-pressed',String(state[k]))}
  function stopOtherFlights(){
-   m.route?.toggle?.(false);m.cameraRig.setAutoOrbit(false);m.studio?.stopTracking?.();m.cameraRig.districtFitActive=false;
+   m.route?.toggle?.(false);m.cameraRig.setAutoOrbit(false);if(m.studio?.tracking)m.studio.close?.(false);m.cameraRig.districtFitActive=false;
    controls.maxDistance=950000;controls.maxTargetRadius=880000
  }
  function go({lon,lat,height=1060,national=false}){
-   stopOtherFlights();const [x,z]=api.geoToWorld(lon,lat);
+   picked=null;document.getElementById('native-building-info').textContent='';stopOtherFlights();const [x,z]=api.geoToWorld(lon,lat);
    const ground=national?0:h(x,z);
    const p=new Vector3(x,ground,z);const pos=new Vector3(x+height*(national?0:.58),ground+height,z+height*(national?.09:.72));
    m.cameraRig.flyTo(pos,p,1.5);
  }
  function goNation(){go({lon:120.33,lat:24.13,height:735000,national:true});nation.open=true}
  function openEarth(){
-   const p=controls.target,[lon,lat]=api.worldToGeo(p.x,p.z),d=Math.min(900000,Math.max(180,m.camera.position.distanceTo(p)*1.4));
+   const p=controls.target,[lon,lat]=picked?api.worldToGeo(picked.x,picked.z):api.worldToGeo(p.x,p.z),d=Math.min(900000,Math.max(180,m.camera.position.distanceTo(p)*1.4));
    window.open('https://earth.google.com/web/@'+lat.toFixed(6)+','+lon.toFixed(6)+',0a,'+Math.round(d)+'d,35y,0h,45t,0r','_blank','noopener,noreferrer')
+ }
+ const signed=document.getElementById('native-estimates'), inspect=document.getElementById('native-building-info');
+ if(signed)signed.onclick=()=>{showEstimated=!showEstimated;signed.setAttribute('aria-pressed',String(showEstimated));
+   for(const mesh of bRoot.children)if(mesh.userData.estimate)mesh.material=showEstimated?estimateTint:m.district.nearMat
+ };
+ if(rules&&Vector2&&Raycaster){
+   const canvas=m.renderer.domElement, ray=new Raycaster();
+   canvas.addEventListener('pointerdown',e=>{if(e.isPrimary!==false)pickStart=[e.clientX,e.clientY]});
+   canvas.addEventListener('pointerup',e=>{
+      if(!pickStart||e.isPrimary===false||!bRoot.visible||!bRoot.children.length)return;
+      const d=Math.hypot(e.clientX-pickStart[0],e.clientY-pickStart[1]);pickStart=null;if(d>6)return;
+      const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+      ray.setFromCamera(new Vector2((e.clientX-r.left)*2/r.width-1,1-(e.clientY-r.top)*2/r.height),m.camera);
+      for(const hit of ray.intersectObjects(bRoot.children,false)){
+        const row=rules.hit(hit.point.x,hit.point.z,hit.object.userData.nativeFootprints||[]);
+        if(!row)continue;const a=row.profile; picked=row;
+        inspect.textContent=a.category+'｜模型 '+row.h.toFixed(1)+' m｜'+a.heightStatus+'；外牆：'+a.facade+'（示意）'+(a.sourceColor?'，保留圖資顏色。':'。');
+        break
+      }
+   })
  }
  document.getElementById('native-overview').onclick=goNation;
  document.getElementById('native-earth').onclick=openEarth;
- document.getElementById('native-bridge').onclick=()=>{if(!transit){say('淡江大橋圖資仍在準備');return}stopOtherFlights();transit.focusBridge();nation.open=true};
+ document.getElementById('native-bridge').onclick=()=>{picked=null;if(inspect)inspect.textContent='';if(!transit){say('淡江大橋圖資仍在準備');return}stopOtherFlights();transit.focusBridge();nation.open=true};
  document.getElementById('native-counties').onchange=e=>{const v=e.target.value;if(!v)return;const [lon,lat]=v.split(',').map(Number);go({lon,lat})};
  for(const [k,id] of Object.entries(buttons))document.getElementById(id).onclick=async()=>{state[k]=!state[k];button(k);
   if(k==='buildings'){buildings=state[k];return}
@@ -122,8 +153,9 @@ window.installA21Nation=(api)=>{
      if(now<poll)return;poll=now+520;attachHeight();updateBuildings();
      const [lon,lat]=api.worldToGeo(controls.target.x,controls.target.z),n=[...tiles.values()].reduce((n,t)=>n+(t.count||0),0);
      const info=Math.hypot(controls.target.x,controls.target.z)<21000?'保留 A21／台北原場景':'全台串流 '+lat.toFixed(3)+'°N '+lon.toFixed(3)+'°E';
+     const estimated=[...tiles.values()].reduce((n,t)=>n+(t.rows||[]).reduce((a,b)=>a+(b.profile?.estimated?1:0),0),0);
      const loaded=terrain?.stats?.().active;
-     say(info+(showBase&&!loaded?'｜地形圖塊載入中':'')+(n?'｜附近建物 '+n+' 棟（依資料來源）':''));
+     say(info+(showBase&&!loaded?'｜地形圖塊載入中':'')+(n?'｜附近建物 '+n+' 筆輪廓；高度推估 '+estimated+' 筆':''));
     }catch(e){console.warn('A21 national tick',e.message)}
  }};
  say('原場景可直接拉遠到全台');
