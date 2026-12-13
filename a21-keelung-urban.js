@@ -20,7 +20,7 @@
   shipping:{change:'校正朝港街面為暖白牆與深色窗框；補牛眼窗、拱窗框與窗楣，不復建戰時毀損的尖塔。',limit:'只將已確認的窗型用於街面代表位置；窗數、開口分間及色票非測繪。',link:['館方外觀照片','https://ymculture.org.tw/simg/report/74040b763edf3c1d.pdf#page=2']},
   civic:{change:'前棟黃色調十三溝面磚與後棟改用不同材質；補舊市役所街角的入口雨庇與柱子。',limit:'雨庇尺寸、磚的顏色和分格近似；前、後棟 15、22 m 仍是圖資換算。',link:['市府文化局建築與材質紀錄','https://tcmb.culture.tw/zh-tw/detail?id=302559&indexCode=Culture_Place']},
   temple:{change:'補足前後殿屋頂側面、分出金赭瓦與彩色脊飾，並把入口灰石底座與紅柱分開。',limit:'雙殿起翹與脊飾做辨識用示意，未逐件重建剪黏，也未將攤位當永久建物。',link:['區公所奠濟宮照片','https://www.klra.klcg.gov.tw/tw/klra/913-95821.html']},
-  tower:{change:'區分橘色骨架、玻璃核心與磚紅色網板；使高架廊道板底連續，不再只有一張面。',limit:'市府標示約 64 m、全廊道約 87 m；設計者另列 47.27 m，基準差異未核實。只建公開路徑中可對位的部分，未補畫不確定的末段。',link:['設計者作品與現況照片','https://www.twarchitect.org.tw/works/%E5%9F%BA%E9%9A%86%E5%B1%B1%E6%B5%B7%E5%9F%8E%E5%86%8D%E9%80%A0%E4%B8%B2%E8%81%AF%E8%A8%88%E7%95%AB%EF%BC%88%E5%9F%BA%E9%9A%86%E5%A1%94%EF%BC%89/']}
+  tower:{change:'區分橘色骨架、玻璃核心與磚紅色網板；使高架廊道板底連續，不再只有一張面。',limit:'市府標示約 64 m、全廊道約 87 m；設計者另列 47.27 m，基準差異未核實。只建公開路徑中可對位的部分；塔基改跟隨畫面地形，廊道仍保留架空。',link:['設計者作品與現況照片','https://www.twarchitect.org.tw/works/%E5%9F%BA%E9%9A%86%E5%B1%B1%E6%B5%B7%E5%9F%8E%E5%86%8D%E9%80%A0%E4%B8%B2%E8%81%AF%E8%A8%88%E7%95%AB%EF%BC%88%E5%9F%BA%E9%9A%86%E5%A1%94%EF%BC%89/']}
  };
  const palette={
   harbor:[0x88918d,0xe0ded5,0x88877f,0xe8e5db,0x37454b,0x929289,0xa5b1af,0xc1bda5],
@@ -259,6 +259,40 @@
   catch(e){console.warn('Keelung detail disabled; existing geometry preserved.',e);return null}
   m.scene.add(root);ready=true;
   let last=0,current=null;
+  const foundations=new Map();
+  for(const a of cases.values()){
+   const [u,v,L,B,R,T]=a.frame;
+   const towerRing=[[L,B],[R,B],[R,T],[L,T],[L,B]].map(([s,t])=>[s*u-t*v,s*v+t*u]);
+   const rings=a.id==='tower'?[towerRing]:a.parts.filter(p=>p.height<=a.h).map(p=>p.rings[0]);
+   const edges=rings.flatMap(ring=>ring.slice(0,-1).flatMap(([x,z],i)=>{
+    const [X,Z]=ring[i+1],n=Math.max(1,Math.ceil(Math.hypot(X-x,Z-z)/2.5));
+    return Array.from({length:n},(_,j)=>[[x+(X-x)*j/n,z+(Z-z)*j/n],[x+(X-x)*(j+1)/n,z+(Z-z)*(j+1)/n]])
+   }));
+   const g=new api.BufferGeometry(),mat=new api.MeshStandardMaterial({color:a.id==='tower'?0x7e827f:0x898980,roughness:.94,side:2});
+   const mesh=new api.Mesh(g,mat);mesh.name='基隆坡地貼地基座（視覺）';mesh.receiveShadow=true;mesh.visible=false;
+   models.get(a.id).add(mesh);foundations.set(a.id,{edges,mesh})
+  }
+  function seat(a,g){
+   const [ox,oz]=a.origin,center=ground(ox,oz);
+   if(!Number.isFinite(center)){g.visible=false;return}
+   const f=foundations.get(a.id),sample=f.edges.map(pair=>pair.map(([x,z])=>ground(ox+x,oz+z)));
+   // Keep a level superstructure; extend only its plinth for the downhill edges.
+   g.position.y=center;g.visible=true;
+   if(f.center===center&&f.sample?.every((p,i)=>Object.is(p[0],sample[i][0])&&Object.is(p[1],sample[i][1])))return;
+   f.center=center;f.sample=sample;
+   const floor=a.id==='tower'?-.55:-.70,pts=[];
+   for(const [i,[[x,z],[X,Z]]] of f.edges.entries()){
+    const [a,b]=sample[i];if(!Number.isFinite(a)||!Number.isFinite(b))continue;
+    const A=Math.min(floor,a-center-.24),B=Math.min(floor,b-center-.24);
+    if(A>=floor&&B>=floor)continue;
+    const top=floor+.028;pts.push(x,A,z,X,B,Z,X,top,Z,x,A,z,X,top,Z,x,top,z)
+   }
+   if(pts.length){
+    f.mesh.geometry.setAttribute('position',new api.Float32BufferAttribute(pts,3));
+    f.mesh.geometry.computeVertexNormals();f.mesh.geometry.computeBoundingSphere();
+   }
+   f.mesh.visible=!!pts.length;
+  }
   const clear=()=>{for(const l of [...lines.children]){lines.remove(l);l.geometry.dispose();l.material.dispose()}};
   function draw(a){
    clear();if(!a)return;
@@ -311,7 +345,7 @@
    root.visible=Math.hypot(p.x-x,p.z-z)<11000&&range<35000&&!m.studio?.rail?.isolated&&m.region.urban?.visible!==false&&m.district.blocks?.visible!==false;
    if(!root.visible)return;
    for(const a of cases.values()){
-    const g=models.get(a.id),q=a.origin;g.visible=true;g.position.y=ground(...q)||0
+    seat(a,models.get(a.id))
    }
    if(current){
     lines.position.copy(models.get(current.id).position);
@@ -319,7 +353,7 @@
     else lines.scale.setScalar(1)
    }
   }
-  return {focus,update,root,models,lines}
+  return {focus,update,root,models,lines,foundations}
  }
  globalThis.A21KeelungUrban={install,maskDistrict,maskMass,maskLive};
 })();

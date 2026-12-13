@@ -17,7 +17,21 @@ window.installA21Nation=(api)=>{
    const [tx,tz]=api.geoToWorld(121.29,24.97);
    return Math.hypot(x,z)>21400&&Math.hypot(x-tx,z-tz)>29500;
  }
- function h(x,z){return terrain?.heightAt(x,z)??0}
+ const KL=[5000,-16000,22500,-5000];
+ const inKL=(x,z)=>x>=KL[0]&&x<=KL[2]&&z>=KL[1]&&z<=KL[3];
+ function legacyKL(){return !!m.region?.dem&&m.region.root.visible&&m.region.surface.visible&&m.camera.position.distanceTo(controls.target)<30000}
+ function grade(x,z){
+   if(legacyKL()&&inKL(x,z))return {key:'keelung-regional',y:m.region.ground(x,z)};
+   const a=terrain?.surfaceAt?.(x,z);
+   if(a)return a;
+   if(!region(x,z)&&m.region?.dem)return {key:'regional',y:m.region.ground(x,z)};
+   return null
+ }
+ function h(x,z){return grade(x,z)?.y??0}
+ function signature(b){
+   const r=b.gradeProbes??(b.gradeProbes=b.rows.filter((_,i)=>i%Math.max(1,Math.floor(b.rows.length/24))===0).slice(0,28));
+   return r.map(p=>grade(p.x,p.z)?.key??'-').join('|')
+ }
  function removeMeshes(b){for(const o of b.meshes||[]){o.removeFromParent();o.geometry.dispose()}b.meshes=[]}
  function remove(b){removeMeshes(b);tiles.delete(b.key)}
  async function prepareTiles(){
@@ -43,6 +57,9 @@ window.installA21Nation=(api)=>{
  }
  function rebuild(b){
    if(!b.rows?.length)return;
+   const current=signature(b);
+   if(!/[^|\-]/.test(current))return;
+   b.gradeKey=current;
    try{
     removeMeshes(b);
     const src=m.district?.nearMat;
@@ -68,9 +85,7 @@ window.installA21Nation=(api)=>{
    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=Math.floor(tx)+dx,y=Math.floor(ty)+dy,d=Math.hypot(x+.5-tx,y+.5-ty);if(d<reach)cells.push({tx:x,ty:y,key:x+'/'+y,d})}
    for(const [k,v] of tiles)if(!cells.some(c=>c.key===k)||v.retry&&performance.now()>v.retry)remove(v);
    const fresh=cells.sort((a,b)=>a.d-b.d).find(c=>!tiles.has(c.key));if(fresh&&!oneBusy)void build(fresh);
-   for(const b of tiles.values())if(b.rows?.length&&!b.resampled&&performance.now()>((b.builtAt??=performance.now())+4500)&&Number.isFinite(terrain?.heightAt(b.rows[0].x,b.rows[0].z))){
-       b.resampled=true;rebuild(b);break
-   }
+   for(const b of tiles.values())if(b.rows?.length&&b.gradeKey!==signature(b)&&/[^|\-]/.test(signature(b))){rebuild(b);break}
  }
  const buttons={roads:'native-roads',rail:'native-rail',ports:'native-ports',buildings:'native-buildings'};
  const state={roads:false,rail:false,ports:false,buildings:true};
@@ -124,20 +139,21 @@ window.installA21Nation=(api)=>{
   }catch(e){state[k]=false;button(k);say('此圖層暫時無法載入');console.warn(e)}
  };
  const originalGround=m.terrain.heightAt?.bind(m.terrain);
- terrain=window.installA21NationTerrain?.({...api,originalHeightAt:(x,z)=>region(x,z)?undefined:originalGround?.(x,z)})||null;
+ terrain=window.installA21NationTerrain?.({...api,legacyKeelungBounds:KL,legacyKeelungHeight:(x,z)=>m.region.ground(x,z),
+   originalHeightAt:(x,z)=>region(x,z)?undefined:(m.region?.ground?.(x,z)??originalGround?.(x,z))})||null;
  m.nationalTerrain=terrain;
  transit=window.installA21NationTransport?.(api)||null;
  audit=window.A21CountyAudit?.install?.(api,{go,ground:h})||null;
  const taipei=window.A21TaipeiDetail?.install?.(api,go)||null;
- const keelung=window.A21KeelungUrban?.install?.(api,{go,ground:h})||null;
+ const keelung=window.A21KeelungUrban?.install?.(api,{go,ground:(x,z)=>grade(x,z)?.y})||null;
  let showBase;
  function attachHeight(){
   if(!m.terrain.heightAt||m.terrain.heightAt===pendingZoom)return;
   const old=m.terrain.heightAt.bind(m.terrain);
-  pendingZoom=(x,z)=>region(x,z)?(terrain?.heightAt(x,z)??old(x,z)):old(x,z);
+  pendingZoom=(x,z)=>legacyKL()&&inKL(x,z)?m.region.ground(x,z):region(x,z)?(grade(x,z)?.y??old(x,z)):old(x,z);
   m.terrain.heightAt=pendingZoom
  }
- globalThis.a21Nation={manager:m,terrain,transit,audit,taipei,keelung,bRoot,state,goNation,go,tick(){
+ globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,bRoot,state,goNation,go,tick(){
     try{
      const now=performance.now();if(!first&&m.running){first=true;
        const q=new URLSearchParams(location.search);
@@ -156,7 +172,7 @@ window.installA21Nation=(api)=>{
      const target=controls.target,distance=m.camera.position.distanceTo(target);
      const newBase=region(target.x,target.z)||distance>24000;
      if(newBase!==showBase){showBase=newBase;terrain?.setBaseVisible?.(showBase)}
-     terrain?.update?.();transit?.update?.();audit?.update?.();taipei?.update?.();keelung?.update?.();
+     terrain?.setLegacyKeelung?.(legacyKL());terrain?.update?.();transit?.update?.();audit?.update?.();taipei?.update?.();keelung?.update?.();
      if(now<poll)return;poll=now+520;attachHeight();updateBuildings();
      const [lon,lat]=api.worldToGeo(controls.target.x,controls.target.z),n=[...tiles.values()].reduce((n,t)=>n+(t.count||0),0);
      const info=Math.hypot(controls.target.x,controls.target.z)<21000?'保留 A21／台北原場景':'全台串流 '+lat.toFixed(3)+'°N '+lon.toFixed(3)+'°E';

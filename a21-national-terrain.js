@@ -47,6 +47,18 @@
     const root=new Group();root.name='臺灣全境數值地形與交通參考';manager.scene.add(root);
     const cache=new Map(), inFlight=new Set();
     let disposed=false, lastGate=0, selected=[], queued=[], roads=false, baseVisible=true, running=0, roadQueue=0, seenAt=0, displayZ=-1;
+    const kl=api.legacyKeelungBounds;
+    const klCoverage={value:0}, klTest=(x,z)=>kl&&x>=kl[0]&&x<=kl[2]&&z>=kl[1]&&z<=kl[3];
+    function clipLegacy(mat){
+      if(!kl)return;
+      mat.onBeforeCompile=sh=>{
+        sh.uniforms.a21KeelungCoverage=klCoverage;
+        sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 a21TerrainXZ;').replace('#include <begin_vertex>','#include <begin_vertex>\na21TerrainXZ = (modelMatrix*vec4(transformed,1.0)).xz;');
+        sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 a21TerrainXZ;uniform float a21KeelungCoverage;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+          if(a21KeelungCoverage > 0.5 && a21TerrainXZ.x >= ${kl[0]}.0 && a21TerrainXZ.x <= ${kl[2]}.0 && a21TerrainXZ.y >= ${kl[1]}.0 && a21TerrainXZ.y <= ${kl[3]}.0) discard;`);
+      };
+      mat.customProgramCacheKey=()=> 'a21-keelung-terrain-cut';
+    }
     const originalHeightAt=api.originalHeightAt??(typeof manager.terrain?.heightAt==='function'?manager.terrain.heightAt.bind(manager.terrain):null);
     const loader=new TextureLoader();loader.setCrossOrigin?.('anonymous');
     const time=()=>globalThis.performance?.now?.()??Date.now();
@@ -71,7 +83,7 @@
         return {h,w:c.width,t:c.height};
       }finally{clearTimeout(timer);inFlight.delete(ctrl)}
     }
-    function geometry(tile,data,useOriginal=false){
+    function geometry(tile,data,useOriginal=false,isRoad=false){
       const {x,y,n}=tile, [west,north]=ll(x,y,n),[east,south]=ll(x+1,y+1,n);
       const [u0,v0]=xy(Math.max(west,bounds[0]),Math.min(north,bounds[3]),n);
       const [u1,v1]=xy(Math.min(east,bounds[2]),Math.max(south,bounds[1]),n);
@@ -80,12 +92,14 @@
         for(let i=0;i<=segments;i++){
           const u=u0+(u1-u0)*i/segments,v=v0+(v1-v0)*j/segments;
           const [lon,lat]=ll(u,v,n), coords=geoToWorld(lon,lat);
-          const original=useOriginal&&originalHeightAt?originalHeightAt(coords[0],coords[1]):undefined;
+          const original=isRoad&&klCoverage.value&&klTest(...coords)?api.legacyKeelungHeight(...coords):
+            useOriginal&&originalHeightAt?originalHeightAt(...coords):undefined;
           const y0=Number.isFinite(original)?original:sample(data,u-x,v-y)??0;
           p.push(coords[0],y0-.65,coords[1]);uv.push(u-x,1-(v-y));
           if(i&&j){const k=j*(segments+1)+i;index.push(k-1,k,k-segments-2,k,k-segments-1,k-segments-2)}
         }
       }
+      if(!isRoad)tile.vertices={p,segments};
       const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setIndex(index);g.computeBoundingSphere?.();
       return g;
     }
@@ -106,7 +120,7 @@
         // Retain the prior footprint while the next zoom level loads; release it atomically once
         // the focus and nearby tiles arrive. Current zoom tiles fade in as independent tiles.
         const keep=rec.z===displayZ&&(rec.z!==requestedZ||selectedKeys.has(rec.key));
-        rec.present=keep;rec.mesh.visible=keep&&baseVisible;if(rec.road){if(keep&&roads&&rec.roadUsesOriginal===baseVisible){rec.road.geometry.dispose();rec.road.geometry=geometry(rec,rec.dem,!baseVisible);rec.roadUsesOriginal=!baseVisible}rec.road.visible=keep&&roads;}
+        rec.present=keep;rec.mesh.visible=keep&&baseVisible;if(rec.road){if(keep&&roads&&(rec.roadUsesOriginal===baseVisible||rec.roadKL!==klCoverage.value)){rec.road.geometry.dispose();rec.road.geometry=geometry(rec,rec.dem,!baseVisible,true);rec.roadUsesOriginal=!baseVisible;rec.roadKL=klCoverage.value}rec.road.visible=keep&&roads;}
       }
     }
     function ensureRoad(rec){
@@ -115,7 +129,7 @@
       texture(ROADS+rec.z+'/'+rec.y+'/'+rec.x).then(tex=>{
         if(disposed||!cache.has(rec.key)||cache.get(rec.key)!==rec){tex.dispose();return}
         const mat=new MeshBasicMaterial({map:tex,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,fog:false});
-        const layer=rec.road=new Mesh(geometry(rec,rec.dem,!baseVisible),mat);rec.roadUsesOriginal=!baseVisible;layer.name='交通參考圖 '+rec.key;layer.position.y=1.5;layer.visible=roads&&rec.present;layer.renderOrder=2;root.add(layer);
+        const layer=rec.road=new Mesh(geometry(rec,rec.dem,!baseVisible,true),mat);rec.roadUsesOriginal=!baseVisible;rec.roadKL=klCoverage.value;layer.name='交通參考圖 '+rec.key;layer.position.y=1.5;layer.visible=roads&&rec.present;layer.renderOrder=2;root.add(layer);
       },()=>{rec.roadError=time()+75000}).finally(()=>{rec.roadPending=false;roadQueue--});
     }
     function pump(){
@@ -130,7 +144,7 @@
           if(!dem&&!tex){rec.retry=time()+45000;return}
           rec.dem=dem;
           const mat=new MeshBasicMaterial({map:tex,color:tex?0xffffff:0x556a55,fog:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-          const m=rec.mesh=new Mesh(geometry(tile,dem),mat);m.name='臺灣視覺地形 '+tile.key;m.visible=false;root.add(m);apply();
+          clipLegacy(mat);const m=rec.mesh=new Mesh(geometry(rec,dem),mat);m.name='臺灣視覺地形 '+tile.key;m.visible=false;root.add(m);apply();
         }).finally(()=>{rec.pending=false;running--;pump()});
       }
     }
@@ -161,10 +175,29 @@
         if(r?.dem)return sample(r.dem,u-tx,v-ty)
       }
     }
+    function surfaceAt(x,z){
+      if(!baseVisible||displayZ<0)return;
+      const [lon,lat]=worldToGeo(x,z);if(!inside(lon,lat)||klCoverage.value&&klTest(x,z))return;
+      const [u,v]=xy(lon,lat,1<<displayZ),tx=Math.floor(u),ty=Math.floor(v);
+      const r=cache.get(displayZ+'/'+tx+'/'+ty),g=r?.vertices;if(!r?.present||!g)return;
+      const {p,segments:n}=g;const step=n+1;
+      const i=clamp(Math.floor((x-p[0])/(p[n*3]-p[0])*n),0,n-1);
+      let lo=0,hi=n;
+      while(hi-lo>1){const k=(lo+hi)>>1;if(p[k*step*3+2]<=z)lo=k;else hi=k}
+      const j=lo,k=(j*step+i)*3,e=k+step*3;
+      const a=clamp((x-p[k])/(p[k+3]-p[k]),0,1),b=clamp((z-p[k+2])/(p[e+2]-p[k+2]),0,1);
+      const y=a<=b?p[k+1]*(1-b)+p[e+1]*(b-a)+p[e+4]*a:
+        p[k+1]*(1-a)+p[k+4]*(a-b)+p[e+4]*b;
+      if(Number.isFinite(y))return {key:r.key+':'+(r.dem?'dem':'flat'),y};
+    }
+    function setLegacyKeelung(on){
+      const n=on?1:0;if(klCoverage.value===n)return;
+      klCoverage.value=n;apply();
+    }
     function setRoads(on){roads=!!on;lastGate=0;apply();update()}
     function setBaseVisible(on){if(baseVisible===!!on)return;baseVisible=!!on;apply()}
     function dispose(){disposed=true;for(const c of inFlight)c.abort();for(const r of [...cache.values()])release(r);root.removeFromParent?.()}
-    return {root,sources,bounds,update,heightAt,setRoads,setBaseVisible,dispose,stats:()=>({cached:cache.size,pending:running,active:[...cache.values()].filter(r=>r.mesh?.visible).length,dem:[...cache.values()].filter(r=>r.dem).length,roads,zoom:displayZ})}
+    return {root,sources,bounds,update,heightAt,surfaceAt,setLegacyKeelung,setRoads,setBaseVisible,dispose,stats:()=>({cached:cache.size,pending:running,active:[...cache.values()].filter(r=>r.mesh?.visible).length,dem:[...cache.values()].filter(r=>r.dem).length,roads,zoom:displayZ})}
   }
   install.internals={decode,plan,xy,ll,inside,bounds,sample};
   globalThis.installA21NationTerrain=install;
