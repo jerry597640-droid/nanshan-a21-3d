@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>全台 3D 數值模型｜地形及縣市建物</title>
+<title>全台 3D 數值模型｜官方分棟比較</title>
 <link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/light/main.css">
 <style>
-*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);color:#edf6fb;background:#142837;font:15px system-ui,sans-serif}header{display:flex;gap:.65rem 1rem;align-items:center;flex-wrap:wrap;padding:.6rem 1rem}h1{margin:0;font-size:1.15rem}a{color:#bde9ff}main{display:grid;grid-template-columns:minmax(280px,320px) minmax(0,1fr);min-height:0}aside{overflow:auto;background:#1d3545;padding:.8rem 1rem;overscroll-behavior:contain}#map{min-width:0;min-height:0;background:#304b5d}label,summary{font-weight:650}summary{cursor:pointer}.row{display:flex;gap:.4rem}.row>*{flex:1}select,button{width:100%;min-height:42px;margin:.3rem 0;padding:.35rem .5rem;border:1px solid #a0c1d1;border-radius:8px;font:inherit}button{cursor:pointer;color:#102f43;background:#cbecfc}button[aria-pressed="true"]{background:#ffdb87;color:#3b280e}p{line-height:1.5;margin:.5rem 0}small{display:block;line-height:1.45}#status{color:#caefd5}.warning{color:#ffdb95!important}#point{min-height:2.25em;font-variant-numeric:tabular-nums}#build{font-variant-numeric:tabular-nums}details{margin:.7rem 0}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffdb87;outline-offset:2px}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);color:#edf6fb;background:#142837;font:15px system-ui,sans-serif}header{display:flex;gap:.65rem 1rem;align-items:center;flex-wrap:wrap;padding:.6rem 1rem}h1{margin:0;font-size:1.15rem}a{color:#bde9ff}main{display:grid;grid-template-columns:minmax(280px,320px) minmax(0,1fr);min-height:0}aside{overflow:auto;background:#1d3545;padding:.8rem 1rem;overscroll-behavior:contain}#map{min-width:0;min-height:0;background:#304b5d}label,summary{font-weight:650}summary{cursor:pointer}.row{display:flex;gap:.4rem}.row>*{flex:1}select,button{width:100%;min-height:42px;margin:.3rem 0;padding:.35rem .5rem;border:1px solid #a0c1d1;border-radius:8px;font:inherit}button{cursor:pointer;color:#102f43;background:#cbecfc}button[aria-pressed="true"]{background:#ffdb87;color:#3b280e}p{line-height:1.5;margin:.5rem 0}small{display:block;line-height:1.45}#status{color:#caefd5}.warning{color:#ffdb95!important}#point{min-height:2.25em;font-variant-numeric:tabular-nums}#build{font-variant-numeric:tabular-nums}details{margin:.7rem 0}#model-note{color:#c4ddeb}#build:not(:empty){padding:.55rem .65rem;border:1px solid #7898aa;border-radius:7px;background:#142a39;white-space:pre-line;word-break:break-word}#mode-controls button:disabled{color:#e1ecf3;background:#375266;cursor:default}#locator{display:grid;grid-template-columns:1fr 1fr;column-gap:.4rem}#locator label{min-width:0;font-size:.85rem}#locator input{width:100%;min-height:39px;margin-top:.2rem;border:1px solid #99b4c5;border-radius:6px;padding:.3rem .5rem;font:inherit}#locator button{grid-column:span 2}#share-point{display:none}#share-point[href]{display:inline}#loc-note{margin:.3rem 0;color:#ffdb95}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffdb87;outline-offset:2px}
 @media(max-width:720px){header{padding:.5rem .75rem}h1{font-size:1rem}main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}aside{max-height:43dvh;padding:.5rem .7rem}#point{min-height:0}#status{margin:.25rem 0}}
 </style></head><body>
 <header><a href="./">← A21 主場景</a><a href="./taipei-buildings.html">台北沿線細部 3D</a><h1>全台 3D 數值模型</h1></header>
@@ -13,12 +13,21 @@
 <button id="terrain" type="button" aria-pressed="false">只看地形</button>
 <button id="buildings" type="button" aria-pressed="true">地形＋建物</button>
 </div>
+<div class="row" id="mode-controls" aria-label="建物模型比較">
+<button id="regular" type="button" aria-pressed="true">整合版</button><button id="detail" type="button" aria-pressed="false">官方分棟版</button>
+</div><small id="model-note"></small>
 <p id="status" role="status" aria-live="polite">正在載入 3D 圖台…</p>
 <p id="point" role="status" aria-live="polite">點地圖可讀經緯度和地形高程。</p>
-<small id="build"></small>
+<small id="build" aria-live="polite"></small>
+<details><summary>依經緯度找建物</summary><form id="locator" autocomplete="off">
+<label>經度<input id="lon" required inputmode="decimal" type="number" min="118.01" max="122.4" step="any" placeholder="121.51710"></label>
+<label>緯度<input id="lat" required inputmode="decimal" type="number" min="21.85" max="26.4" step="any" placeholder="25.04770"></label>
+<button id="locate" type="submit">移到此座標</button></form><small id="loc-note" role="status"></small>
+<small>先選縣市，再輸入 WGS84 經緯度；若在縣界附近，可手動改選對應縣市。</small></details>
+<p><a id="share-point" target="_blank" rel="noopener">開啟此點的分享連結 ↗</a></p>
 <p><a id="earth" target="_blank" rel="noopener noreferrer">在 Google Earth 開啟同一位置 ↗</a></p>
 <details><summary>圖資來源與精度</summary><p>全台地形：<a href="https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer" target="_blank" rel="noopener">Esri World Elevation</a> 網路高程服務（網格高程為正高，單位公尺），解析度依資料區域。僅供視覺與概略高程查閱，不是內政部 20 公尺 DTM 原始檔，也不是工程測量成果。</p>
-<p>建物：<a href="https://www.nlsc.gov.tw/cp.aspx?n=16733" target="_blank" rel="noopener">內政部國土測繪中心</a> 22 縣市 I3S 圖層，選縣市後串流。建物年代、外觀與完整性依來源；示意質感不等於實景，不推算缺漏建物。台北市民大道官方實景仍可在台北沿線頁切換。</p>
+<p>建物：<a href="https://www.nlsc.gov.tw/cp.aspx?n=16733" target="_blank" rel="noopener">內政部國土測繪中心</a> 22 縣市 I3S 圖層，選縣市後串流。建物年代、外觀與完整性依來源；已核對 13 縣市可連線分棟版。整合版與分棟版可能有不同年代或覆蓋；分棟版是國土測繪中心的另一組模型，不代表已逐棟複核或有實景。點中有圖資的建物才會顯示資料，沒有高度就標示未提供。台北市民大道官方實景仍可在台北沿線頁切換。</p>
 <p>衛星底圖：Esri World Imagery，供定位。Google Earth 僅另開對照，不使用其資料重建或貼圖。未涵蓋的個別海島或建物不代表現地沒有建物。</p></details>
 </aside><div id="map" aria-label="臺灣 3D 地形及建物"></div></main>
 <script>
@@ -31,6 +40,7 @@ const groups=[
  ['離島',[[19,'澎湖縣','馬公',119.5652,23.5675,1450],[20,'金門縣','金城',118.3173,24.4340,1500],[21,'連江縣','南竿',119.9510,26.1548,1500]]]
 ];
 const sites=Object.fromEntries(groups.flatMap(g=>g[1]).map(p=>[String(p[0]),p]));
+const detailIds={0:30,5:35,6:36,7:37,9:39,10:40,11:41,12:42,14:44,15:45,16:46,17:47,18:48};
 const by=id=>document.getElementById(id), menu=by('county'), status=by('status');
 for(const [section,places] of groups){
  const og=document.createElement('optgroup');og.label=section;
@@ -39,16 +49,31 @@ for(const [section,places] of groups){
 }
 const url=new URL(location.href);
 if(Object.hasOwn(sites,url.searchParams.get('county')))menu.value=url.searchParams.get('county');
-let showBuildings=url.searchParams.get('layer')!=='terrain';
+let showBuildings=url.searchParams.get('layer')!=='terrain', mode=url.searchParams.get('model')==='detail'?'detail':'regular';
+const parsePoint=(x,y)=>x!==null&&x!==''&&y!==null&&y!==''&&Number.isFinite(+x)&&Number.isFinite(+y)&&+x>=118.01&&+x<=122.4&&+y>=21.85&&+y<=26.4?[+x,+y]:null;
+let comparisonPoint=null;
+let focus=parsePoint(url.searchParams.get('x'),url.searchParams.get('y'));
+if(focus){by('lon').value=focus[0];by('lat').value=focus[1]}
+function linkPoint(x,y){const l=new URL(location.href);if(menu.value==='all')l.searchParams.delete('county');else l.searchParams.set('county',menu.value);if(mode==='detail')l.searchParams.set('model','detail');else l.searchParams.delete('model');if(showBuildings)l.searchParams.delete('layer');else l.searchParams.set('layer','terrain');l.searchParams.set('x',Number(x).toFixed(5));l.searchParams.set('y',Number(y).toFixed(5));by('share-point').href=l.href}
+function resetPoint(){comparisonPoint=null;by('share-point').removeAttribute('href');by('loc-note').textContent=''}
+const hasDetail=()=>Object.hasOwn(detailIds,menu.value);
 function text(t,warning=false){status.textContent=t;status.classList.toggle('warning',warning)}
 function controls(){
  for(const id of ['terrain','buildings'])by(id).setAttribute('aria-pressed',String(showBuildings===(id==='buildings')));
- const p=sites[menu.value], lon=p?.[3]??120.5,lat=p?.[4]??24.1;
- by('earth').href='https://earth.google.com/web/@'+lat+','+lon+',0a,'+(p?Math.round(p[5]*1.6):820000)+'d,35y,0h,'+(p?45:0)+'t,0r'
+ const canDetail=hasDetail(); if(!canDetail)mode='regular';
+ by('detail').disabled=!showBuildings||!canDetail;by('regular').disabled=!showBuildings||menu.value==='all';
+ for(const id of ['regular','detail'])by(id).setAttribute('aria-pressed',String(showBuildings&&menu.value!=='all'&&mode===id));
+ by('model-note').textContent=menu.value==='all'?'先選縣市再比對模型。':canDetail?'在同一視角切換兩種官方模型；兩版覆蓋可能不同。':'此縣市目前使用官方整合版，沒有可切換的分棟版。';
+ const p=sites[menu.value], target=comparisonPoint??focus, lon=target?.[0]??p?.[3]??120.5,lat=target?.[1]??p?.[4]??24.1;
+ by('earth').href='https://earth.google.com/web/@'+lat+','+lon+',0a,'+(target?900:p?Math.round(p[5]*1.6):820000)+'d,35y,0h,'+(target||p?45:0)+'t,0r';
+ by('earth').textContent=target?'在 Google Earth 對照所選點位 ↗':p?'在 Google Earth 對照此縣市 ↗':'在 Google Earth 開啟全台視角 ↗'
 }
-controls();
+controls();if(focus)linkPoint(...focus);
 let change=()=>controls();
-menu.onchange=()=>change(true);
+menu.onchange=()=>{focus=null;resetPoint();change(true)};
+by('regular').onclick=()=>{mode='regular';change(false)};
+by('detail').onclick=()=>{if(hasDetail()){mode='detail';change(false)}};
+by('locator').onsubmit=e=>{e.preventDefault();const p=parsePoint(by('lon').value,by('lat').value);if(!p){by('loc-note').textContent='請輸入臺灣範圍內的經緯度。';return}focus=p;comparisonPoint=null;change(true);by('loc-note').textContent='已選定座標；建物依目前選擇的縣市載入。';linkPoint(...p)};
 by('terrain').onclick=()=>{showBuildings=false;change(false)};
 by('buildings').onclick=()=>{showBuildings=true;change(false)};
 const sdk=document.createElement('script');sdk.src='https://js.arcgis.com/4.34/';sdk.async=true;
@@ -61,54 +86,63 @@ sdk.onload=()=>{
  (Map,SceneView,SceneLayer,ElevationLayer,TileLayer,Basemap,Ground,Camera)=>{
  clearTimeout(sdkTimer);
  const endpt='https://i3s.nlsc.gov.tw/building/i3s/SceneServer/layers/';
- const fields=['BUILDNAME','COUNTY','BUILDTYPE','BUILD_H','H_SOURCE','MODEL_LOD','MDATE'];
+ const fields=['BUILD_ID','BUILDNAME','COUNTY','BUILDTYPE','BUILD_H','H_SOURCE','MODEL_LOD','MDATE','M_MDATE'];
  const elev=new ElevationLayer({url:'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer',title:'Esri World Elevation'});
  const ground=new Ground({layers:[elev]});
  const imagery=new TileLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer'});
  const map=new Map({ground,basemap:new Basemap({title:'Esri World Imagery',baseLayers:[imagery]})});
  function camera(){
-   const p=sites[menu.value], z=p?.[5]??820000, tilt=p?48:0;
-   return new Camera({position:{longitude:p?.[3]??120.25,latitude:(p?.[4]??24.05)-(p?z*Math.tan(tilt*Math.PI/180)/111195:0),z,spatialReference:{wkid:4326}},tilt,heading:0})
+   const p=sites[menu.value], z=focus?1050:p?.[5]??820000, tilt=focus||p?48:0;
+   return new Camera({position:{longitude:focus?.[0]??p?.[3]??120.25,latitude:(focus?.[1]??p?.[4]??24.05)-z*Math.tan(tilt*Math.PI/180)/111195,z,spatialReference:{wkid:4326}},tilt,heading:0})
  }
  const view=new SceneView({map,container:'map',camera:camera(),qualityProfile:'medium',environment:{starsEnabled:false}});
- let active=null, wanted='', ready=false, generation=0, clickGen=0, elevReady=false;
+ let active=null, layerView=null, highlight=null, wanted='', ready=false, generation=0, clickGen=0, elevReady=false;
+ function clearPick(){if(highlight){highlight.remove();highlight=null}by('build').textContent=''}
+ function usable(v){const s=String(v??'').trim();return s&&!/^(?:null|<null>|undefined|無|n\/a|—|[-]?9999(?:\.0+)?|0(?:\.0+)?)$/i.test(s)?s:''}
  elev.load().then(()=>{elevReady=true;if(ready&&!active)change(false)},()=>{elevReady=false;if(ready&&!active)change(false)});
  function fmt(){return elevReady?'Esri 地形已連線':'地形服務尚未確認連線'}
  function writeURL(){
     const link=new URL(location.href);
     if(menu.value==='all')link.searchParams.delete('county');else link.searchParams.set('county',menu.value);
     if(showBuildings)link.searchParams.delete('layer');else link.searchParams.set('layer','terrain');
+    if(mode==='detail')link.searchParams.set('model','detail');else link.searchParams.delete('model');
+    for(const [n,k] of ['x','y'].entries())if(focus)link.searchParams.set(k,focus[n].toFixed(5));else link.searchParams.delete(k);
     history.replaceState(null,'',link);
  }
  function drop(){
-  const old=active;active=null;wanted='';
+  clearPick();layerView=null;const old=active;active=null;wanted='';
   if(old){map.remove(old);old.destroy()}
  }
  change=async(move)=>{
-  controls();writeURL();if(!ready)return;
-  if(move){view.camera=camera();clickGen++;by('point').textContent='點地圖可讀經緯度和地形高程。';by('build').textContent=''}
+  controls();writeURL();if(comparisonPoint||focus)linkPoint(...(comparisonPoint??focus));if(!ready)return;
+  if(move){view.camera=camera();clickGen++;by('point').textContent='點地圖可讀經緯度和地形高程。';clearPick()}
   const p=sites[menu.value];
   if(!p||!showBuildings){++generation;drop();text(fmt()+'。'+(!p?'選縣市後載入該地建物。':'目前只看地形。'),!elevReady);return}
-  const id=String(p[0]);if(active&&id===wanted)return;
+  const model=mode, id=String(model==='detail'?detailIds[p[0]]:p[0]), variant=model==='detail'?'分棟版':'整合版';if(active&&id===wanted)return;
   const epoch=++generation;drop();wanted=id;
-  const layer=new SceneLayer({url:endpt+id,title:p[1]+'建物模型',outFields:fields,popupEnabled:false});
+  const layer=new SceneLayer({url:endpt+id,title:p[1]+'・'+variant,outFields:fields,popupEnabled:false});
   active=layer;map.add(layer);text('正在載入'+p[1]+'國土測繪中心建物…');
   let timer=setTimeout(()=>{if(epoch===generation)text(p[1]+'建物仍在連線。可先看地形或改選縣市。')},22000);
-  try{await layer.load();await view.whenLayerView(layer);
-   if(epoch===generation)text(p[1]+'建物圖層已連線｜'+fmt(),!elevReady)
-  }catch(e){if(epoch===generation){drop();text(p[1]+'建物服務載入失敗；仍可看底圖，重新選取「地形＋建物」可再試。',true);console.warn('county scene unavailable',id,e)}}
+  try{await layer.load();const lv=await view.whenLayerView(layer);
+   if(epoch===generation){layerView=lv;text(p[1]+'・'+variant+'已連線｜'+fmt(),!elevReady)}
+  }catch(e){if(epoch===generation){drop();console.warn('county scene unavailable',id,e);
+    if(model==='detail'){mode='regular';await change(false);if(epoch+1===generation&&active)text(p[1]+'分棟版暫無法載入，已切回官方整合版。',true)}
+    else text(p[1]+'建物服務載入失敗；仍可看底圖，重新選取「地形＋建物」可再試。',true);
+  }}
   finally{clearTimeout(timer)}
  };
  view.on('click',async(event)=>{
    const mp=event.mapPoint;if(!mp||!Number.isFinite(mp.longitude)||!Number.isFinite(mp.latitude))return;
    const n=++clickGen,coords=mp.latitude.toFixed(5)+'°N, '+mp.longitude.toFixed(5)+'°E';
-   by('point').textContent=coords+'｜查詢地面高程…';by('build').textContent='';
+   by('point').textContent=coords+'｜查詢地面高程…';clearPick();
+   comparisonPoint=parsePoint(mp.longitude,mp.latitude);if(comparisonPoint){by('lon').value=mp.longitude.toFixed(5);by('lat').value=mp.latitude.toFixed(5);linkPoint(...comparisonPoint)}else resetPoint();controls();
    const l=active;
    if(l)view.hitTest(event,{include:l}).then(r=>{
       if(n!==clickGen||active!==l)return;
       const g=r.results.find(x=>x.type==='graphic'&&x.graphic.layer===l)?.graphic;
-      if(!g)return; const a=g.attributes??{};
-      by('build').textContent=[a.BUILDNAME||l.title,a.BUILD_H&&!['0','-9999','-9999.0'].includes(String(a.BUILD_H))?'資料欄建物高 '+a.BUILD_H:'未附可讀建物高',a.H_SOURCE?'高度來源 '+a.H_SOURCE:'',a.MODEL_LOD?'細緻度 '+a.MODEL_LOD:''].filter(Boolean).join('｜')
+      if(!g){by('build').textContent='此點未選中目前圖層的建物；這不表示現地沒有建物。';return}
+      const a=g.attributes??{};try{if(layerView)highlight=layerView.highlight(g)}catch{}
+      by('build').textContent=[usable(a.BUILDNAME)||'未附建物名稱',l.title+(usable(a.BUILD_ID)?'｜編號 '+usable(a.BUILD_ID):''),'建物高度（來源欄位）：'+(usable(a.BUILD_H)||'未提供'),usable(a.H_SOURCE)?'高度來源：'+usable(a.H_SOURCE):'',usable(a.MODEL_LOD)?'模型細緻度：'+usable(a.MODEL_LOD):'',usable(a.M_MDATE||a.MDATE)?'模型日期：'+usable(a.M_MDATE||a.MDATE):''].filter(Boolean).join('\n')
     },()=>{});
    try{
      const r=await elev.queryElevation(mp,{returnSampleInfo:true,demResolution:'finest-contiguous'});
@@ -117,7 +151,7 @@ sdk.onload=()=>{
      by('point').textContent=coords+(Number.isFinite(z)&&z>-9999?'｜地面高程約 '+z.toFixed(1)+' m'+(Number.isFinite(q)&&q>0?'（取樣約 '+Math.round(q)+' m）':''):'｜來源未提供此點高程')
    }catch(e){if(n===clickGen)by('point').textContent=coords+'｜本次無法取得高程'}
  });
- view.when(()=>{ready=true;window.tw3d={view,get scene(){return active},get region(){return menu.value},elev};change(false)},()=>text('無法初始化 3D。請確認瀏覽器已開啟硬體加速，或用 Google Earth 對照。',true));
+ view.when(()=>{ready=true;window.tw3d={view,get scene(){return active},get region(){return menu.value},get mode(){return mode},elev};change(false)},()=>text('無法初始化 3D。請確認瀏覽器已開啟硬體加速，或用 Google Earth 對照。',true));
  },slow)
 };
 document.head.appendChild(sdk);
