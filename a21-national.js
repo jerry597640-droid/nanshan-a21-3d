@@ -146,6 +146,7 @@ window.installA21Nation=(api)=>{
  audit=window.A21CountyAudit?.install?.(api,{go,ground:h})||null;
  const taipei=window.A21TaipeiDetail?.install?.(api,go)||null;
  const keelung=window.A21KeelungUrban?.install?.(api,{go,ground:(x,z)=>grade(x,z)?.y})||null;
+ const ships=window.A21KeelungShips?.install?.(api,{go})||null;
  let showBase;
  function attachHeight(){
   if(!m.terrain.heightAt||m.terrain.heightAt===pendingZoom)return;
@@ -153,11 +154,12 @@ window.installA21Nation=(api)=>{
   pendingZoom=(x,z)=>legacyKL()&&inKL(x,z)?m.region.ground(x,z):region(x,z)?(grade(x,z)?.y??old(x,z)):old(x,z);
   m.terrain.heightAt=pendingZoom
  }
- globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,bRoot,state,goNation,go,tick(){
+ globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,bRoot,state,goNation,go,tick(){
     try{
      const now=performance.now();if(!first&&m.running){first=true;
        const q=new URLSearchParams(location.search);
        if(q.has('audit')&&audit){audit.select(q.get('audit'));nation.open=true}
+       else if(q.has('ships')&&ships){ships.open(q.get('ships'))}
        else if(q.has('keelung')&&keelung){keelung.focus(q.get('keelung'))}
        else if(q.has('taipei')&&taipei){taipei.focus(q.get('taipei'))}
        else if(q.get('bridge')==='danjiang'&&transit){stopOtherFlights();transit.focusBridge();nation.open=true}
@@ -172,7 +174,7 @@ window.installA21Nation=(api)=>{
      const target=controls.target,distance=m.camera.position.distanceTo(target);
      const newBase=region(target.x,target.z)||distance>24000;
      if(newBase!==showBase){showBase=newBase;terrain?.setBaseVisible?.(showBase)}
-     terrain?.setLegacyKeelung?.(legacyKL());terrain?.update?.();transit?.update?.();audit?.update?.();taipei?.update?.();keelung?.update?.();
+     terrain?.setLegacyKeelung?.(legacyKL());terrain?.update?.();transit?.update?.();audit?.update?.();taipei?.update?.();keelung?.update?.();ships?.update?.();
      if(now<poll)return;poll=now+520;attachHeight();updateBuildings();
      const [lon,lat]=api.worldToGeo(controls.target.x,controls.target.z),n=[...tiles.values()].reduce((n,t)=>n+(t.count||0),0);
      const info=Math.hypot(controls.target.x,controls.target.z)<21000?'保留 A21／台北原場景':'全台串流 '+lat.toFixed(3)+'°N '+lon.toFixed(3)+'°E';
