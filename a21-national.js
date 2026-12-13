@@ -156,6 +156,12 @@ window.installA21Nation=(api)=>{
  }
  window.a21NativeGo=go;
  function goNation(){go({lon:120.33,lat:24.13,height:735000,national:true});nation.open=true}
+ function comparisonCamera(){
+   const p=controls.target,c=m.camera.position;
+   const [lng,lat]=api.worldToGeo(p.x,p.z);
+   const horizontal=Math.hypot(c.x-p.x,c.z-p.z),dist=Math.hypot(horizontal,c.y-p.y);
+   return {lng,lat,range:Math.max(160,Math.min(9000,dist)),heading:(360+Math.atan2(p.x-c.x,c.z-p.z)*180/Math.PI)%360,tilt:Math.max(20,Math.min(80,Math.atan2(horizontal,Math.max(.5,c.y-p.y))*180/Math.PI))};
+ }
  function openEarth(){
    const p=controls.target,[lon,lat]=picked?api.worldToGeo(picked.x,picked.z):api.worldToGeo(p.x,p.z),d=Math.min(900000,Math.max(180,m.camera.position.distanceTo(p)*1.4));
    window.open('https://earth.google.com/web/@'+lat.toFixed(6)+','+lon.toFixed(6)+',0a,'+Math.round(d)+'d,35y,0h,45t,0r','_blank','noopener,noreferrer')
@@ -242,7 +248,7 @@ window.installA21Nation=(api)=>{
   pendingZoom=(x,z)=>legacyKL()&&inKL(x,z)?m.region.ground(x,z):region(x,z)?(grade(x,z)?.y??old(x,z)):old(x,z);
   m.terrain.heightAt=pendingZoom
  }
- globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,dagang,kmr,tcm,hsr,fwy,venues,street3d,scope,nearDetails,bRoot,state,goNation,go,tick(){
+ globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,dagang,kmr,tcm,hsr,fwy,venues,street3d,scope,nearDetails,bRoot,state,goNation,go,comparisonCamera,tick(){
     try{
      const now=performance.now();if(!first&&m.running){first=true;
        const q=new URLSearchParams(location.search);
@@ -272,7 +278,7 @@ window.installA21Nation=(api)=>{
      const newBase=region(target.x,target.z)||distance>24000;
      if(newBase!==showBase){showBase=newBase;terrain?.setBaseVisible?.(showBase)}
      terrain?.setLegacyKeelung?.(legacyKL());terrain?.update?.();transit?.update?.();audit?.update?.();taipei?.update?.();keelung?.update?.();ships?.update?.();fuxing?.update?.();
-     dagang?.update?.();kmr?.update?.();tcm?.update?.();hsr?.update?.();fwy?.update?.();venues?.update?.();transit?.localRailOverride?.(!!kmr?.root.visible||!!tcm?.root.visible||!!hsr?.root.visible);street3d?.update?.();updateNearDetails();
+     dagang?.update?.();kmr?.update?.();tcm?.update?.();hsr?.update?.();fwy?.update?.();venues?.update?.();transit?.localRailOverride?.(!!kmr?.root.visible||!!tcm?.root.visible);street3d?.update?.();updateNearDetails();
      if(now<poll)return;poll=now+520;attachHeight();updateBuildings();
      const [lon,lat]=api.worldToGeo(controls.target.x,controls.target.z),n=[...tiles.values()].reduce((n,t)=>n+(t.count||0),0),shown=[...tiles.values()].reduce((n,t)=>n+(t.modelCount||0),0);
      const info=Math.hypot(controls.target.x,controls.target.z)<21000?'保留 A21／台北原場景':'全台串流 '+lat.toFixed(3)+'°N '+lon.toFixed(3)+'°E';

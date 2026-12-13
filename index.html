@@ -37,7 +37,8 @@
     <script src="./a21-freeway.js?v=infra1" defer></script>
     <script src="./a21-venue-data.js?v=infra1" defer></script>
     <script src="./a21-venues.js?v=infra1" defer></script>
-    <script src="./a21-national.js?v=infra1" defer></script>
+    <script src="./a21-national.js?v=google3d1" defer></script>
+    <script src="./a21-google3d.js?v=google3d1" defer></script>
     <script type="module" src="./a21-national-launch.js?v=street2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
@@ -121,6 +122,27 @@
 .infra-quick button:disabled{opacity:.55;cursor:default}.infra-quick span{max-width:min(46vw,230px);overflow:hidden;text-overflow:ellipsis}
 body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
 #venue-search{width:100%;box-sizing:border-box;min-height:34px;padding:.25rem .45rem;border:1px solid #8daec1;border-radius:6px;color:#142b38;background:#edf4f8}
+
+#g3-panel{box-sizing:border-box;width:min(1040px,calc(100vw - 18px));max-height:calc(100dvh - 16px);padding:0;border:1px solid #8ab6d1;border-radius:.65rem;background:#142937;color:#edf8ff;overflow:auto;font:14px/1.44 system-ui,sans-serif;z-index:500}
+#g3-panel::backdrop{background:#07151bd7}
+#g3-panel header,#g3-panel .g3-tools{padding:.45rem .65rem;display:flex;align-items:center;gap:.45rem;justify-content:space-between;flex-wrap:wrap}
+#g3-panel header{background:#203e50;border-bottom:1px solid #5d8298}
+#g3-panel header h2{font-size:15px;margin:0}
+#g3-panel button,#g3-panel .g3-link{color:#112e3e;border:1px solid #8daec1;border-radius:.35rem;padding:.27rem .45rem;min-height:34px;box-sizing:border-box;background:#d4ebf7;font:600 13px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+#g3-panel .g3-link{display:inline-flex;align-items:center}
+#g3-panel button:disabled{opacity:.6;cursor:default}
+#g3-panel button:focus-visible,#g3-panel a:focus-visible,#g3-key:focus-visible{outline:2px solid #ffd986;outline-offset:2px}
+#g3-form{display:flex;flex-wrap:wrap;align-items:center;gap:.32rem;padding:0 .65rem}
+#g3-key{border:1px solid #8cb5cf;border-radius:.35rem;background:#fff;color:#162f3c;padding:.4rem;min-width:12ch;max-width:100%;height:34px;box-sizing:border-box;font-size:14px}
+#g3-panel small,#g3-status{display:block;padding:.22rem .65rem;color:#cde4ef}
+#g3-panel small a{color:#b8e1ff}
+#g3-status[data-error=true]{color:#ffe0a2}
+#g3-host{width:100%;height:clamp(210px,55dvh,600px);background:#23344a}
+#g3-host[hidden],#g3-credits[hidden]{display:none}
+#g3-host canvas{display:block;width:100%;height:100%;touch-action:none}
+#g3-credits{display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:3px 10px 5px;background:#f5f7f8;color:#222;font-size:11px;min-height:28px;overflow-wrap:anywhere}
+#g3-credits img{height:18px;width:auto;flex:none}
+@media(max-width:520px){#g3-credits{flex-wrap:wrap}#g3-key{width:100%}}
 </style></head>
   <body>
     <div id="app">
@@ -146,7 +168,7 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
             </div>
           </div>
           <div class="nation-window-body" id="nation-window-body">
-          <div class="nation-buttons"><button id="native-overview" type="button">拉遠看全台</button><button id="native-bridge" type="button">淡江大橋</button><button id="native-earth" type="button">Google Earth 對照</button></div>
+          <div class="nation-buttons"><button id="native-overview" type="button">拉遠看全台</button><button id="native-bridge" type="button">淡江大橋</button><button id="native-earth" type="button">Google Earth 對照</button><button id="native-google3d" type="button" aria-haspopup="dialog">Google 3D｜Three.js</button></div>
           <select id="native-counties" aria-label="22 縣市快速定位">
             <option value="">22 縣市快速定位</option>
             <optgroup label="北部"><option value="121.5171,25.0477">臺北市・台北車站</option><option value="121.4638,25.0143">新北市・板橋</option><option value="121.7469,25.1320">基隆市・基隆港</option><option value="121.3133,24.9890">桃園市・桃園站</option><option value="120.9717,24.8016">新竹市・新竹站</option><option value="121.0130,24.8342">新竹縣・竹北</option><option value="121.7578,24.7547">宜蘭縣・宜蘭站</option></optgroup>
@@ -298,5 +320,16 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
       });
     })();
     </script>
+
+    <dialog id="g3-panel" aria-labelledby="g3-title">
+      <header><h2 id="g3-title">Google 3D 實景｜Three.js</h2><button type="button" id="g3-dismiss" aria-label="關閉 Google 3D 檢視">關閉</button></header>
+      <div class="g3-tools"><span>對照座標：<span id="g3-coords"></span></span><button type="button" id="g3-take">對準原圖視角</button><a class="g3-link" id="g3-earth" href="https://earth.google.com/web/" target="_blank" rel="noopener noreferrer">在 Google Earth 開啟</a></div>
+      <form id="g3-form" autocomplete="off"><label for="g3-key">Map Tiles API 瀏覽器金鑰</label><input id="g3-key" type="password" maxlength="80" autocomplete="off" spellcheck="false" placeholder="僅限本站的瀏覽器金鑰"><button type="submit" id="g3-load">啟用即時 3D</button></form>
+      <small>請先在自己的 Google Cloud 專案啟用 Map Tiles API 與計費，並把金鑰限制給本站。金鑰不會存到本網站、瀏覽器儲存或共用網址；啟用後會由瀏覽器向 Google 查詢圖磚，可能產生費用。沒有金鑰可使用右上方的 Google Earth 對照。</small>
+      <small>這是獨立檢視窗，不會複製 Google 地形、影像或模型 到原圖資。原來的 A21 圖層繼續使用公開資料。<a href="https://developers.google.com/maps/documentation/tile/3d-tiles" target="_blank" rel="noopener noreferrer">官方啟用說明</a> · <a href="https://www.google.com/intl/zh-TW/policies/terms/" target="_blank" rel="noopener noreferrer">Google 使用條款</a> · <a href="https://www.google.com/policies/privacy/" target="_blank" rel="noopener noreferrer">隱私權政策</a></small>
+      <div id="g3-status" role="status">啟用前不會向 Google 載入圖磚。</div>
+      <div id="g3-host" hidden></div>
+      <div id="g3-credits" hidden><img src="./a21-google-maps-logo.png" alt="Google Maps"><span id="g3-copyright"></span></div>
+    </dialog>
   </body>
 </html>
