@@ -226,7 +226,7 @@ function dedupCourts(rows,eligible){
  }
  return rows.filter(x=>!drop.has(x))
 }
-function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad}){
+function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad,specialRoads}){
  const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
  if(!api.buildRoads||!api.insideLegacy||!api.triangulate)return null;
  const detailAPI={...api,inDetailScope:scope?.contains||api.insideLegacy,omitAuthoredRoad};
@@ -372,7 +372,7 @@ function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad}){
    const points=[[0,0],[.3,.3],[.7,.7],[.3,.7],[.7,.3],[.5,.5]].map(([x,z])=>project(api,r,x,z,1));
    const keys=points.map(([x,z])=>grade(x,z)?.key??'');
    const native=keys.some(k=>k&&!k.startsWith('regional')&&!k.startsWith('keelung-regional'));
-   signatures.set(r,[old.ids,native?revision:0,...keys,...points.map(([x,z])=>sample(x,z)?.toFixed(1)??'')].join('|'));
+   signatures.set(r,[old.ids,!!specialRoads?.(),native?revision:0,...keys,...points.map(([x,z])=>sample(x,z)?.toFixed(1)??'')].join('|'));
   }
   // New tiles nearest to the camera are never starved by old tiles refreshing
   // their coverage as the user crosses a district or terrain LOD boundary.

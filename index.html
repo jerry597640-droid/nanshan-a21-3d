@@ -24,14 +24,20 @@
     <script src="./a21-fuxing.js?v=kl-fuxing1" defer></script>
     <script src="./a21-detail-south.js?v=street4" defer></script>
     <script src="./a21-detail-extent.js?v=street4" defer></script>
-    <script src="./a21-street3d.js?v=khmetro1" defer></script>
+    <script src="./a21-street3d.js?v=infra1" defer></script>
     <script src="./a21-taichung-audit-data.js?v=street3" defer></script>
     <script src="./a21-taichung-audit.js?v=street3" defer></script>
     <script src="./a21-dagang.js?v=dagang1" defer></script>
     <script src="./a21-kmr-data.js?v=khmetro1" defer></script>
     <script src="./a21-tcm-data.js?v=tcmetro1" defer></script>
-    <script src="./a21-kmr.js?v=tcmetro1" defer></script>
-    <script src="./a21-national.js?v=tcmetro1" defer></script>
+    <script src="./a21-hsr-data.js?v=infra1" defer></script>
+    <script src="./a21-kmr.js?v=infra1" defer></script>
+    <script src="./a21-freeway-data.js?v=infra1" defer></script>
+    <script src="./a21-freeway-facilities.js?v=infra1" defer></script>
+    <script src="./a21-freeway.js?v=infra1" defer></script>
+    <script src="./a21-venue-data.js?v=infra1" defer></script>
+    <script src="./a21-venues.js?v=infra1" defer></script>
+    <script src="./a21-national.js?v=infra1" defer></script>
     <script type="module" src="./a21-national-launch.js?v=street2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
@@ -106,6 +112,15 @@
 #tcm-quick[hidden],body:has(#native-national-panel[open]) #tcm-quick{display:none}
 #tcm-quick button{min-height:35px;background:#def2e7;border:1px solid #9cc6b2;border-radius:.36rem;color:#102f2a;cursor:pointer;font:600 13px system-ui,sans-serif;padding:.25rem .42rem}
 #tcm-quick button:focus-visible{outline:2px solid #ffdc92;outline-offset:2px}
+
+.infra-quick{position:fixed;z-index:122;left:50%;bottom:calc(max(.65rem,env(safe-area-inset-bottom)) + 48px);transform:translateX(-50%);display:flex;align-items:center;gap:.35rem;max-width:calc(100vw - 12px);padding:.3rem .42rem;white-space:nowrap;background:#142c3efa;color:#eefcf7;border:1px solid #91b9d0;border-radius:.55rem;box-shadow:0 4px 18px #0006;font:600 13px system-ui,sans-serif}
+.nation-panel select[hidden]{display:none}
+.infra-quick[hidden],body:has(#native-national-panel[open]) .infra-quick{display:none}
+.infra-quick button{min-height:35px;background:#ddebfa;border:1px solid #9cbcd0;border-radius:.36rem;color:#102f3a;cursor:pointer;font:600 13px system-ui,sans-serif;padding:.25rem .42rem}
+.infra-quick button:focus-visible{outline:2px solid #ffdc92;outline-offset:2px}
+.infra-quick button:disabled{opacity:.55;cursor:default}.infra-quick span{max-width:min(46vw,230px);overflow:hidden;text-overflow:ellipsis}
+body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
+#venue-search{width:100%;box-sizing:border-box;min-height:34px;padding:.25rem .45rem;border:1px solid #8daec1;border-radius:6px;color:#142b38;background:#edf4f8}
 </style></head>
   <body>
     <div id="app">
@@ -116,6 +131,9 @@
     <div id="dag-quick" role="group" aria-label="大港橋 3D 操作" hidden><span>大港橋</span><button id="dag-quick-top" type="button">俯視</button><button id="dag-quick-shore" type="button">岸邊</button><button id="dag-quick-toggle" type="button" aria-pressed="false">開啟 90°</button></div>
     <div id="khm-quick" role="group" aria-label="高雄捷運及輕軌 3D 操作" hidden><span id="khm-qname">高雄軌道</span><button type="button" id="khm-qmenu">選車站</button><button type="button" id="khm-qs">地下剖面</button><button type="button" id="khm-qp">暫停</button></div>
     <div id="tcm-quick" role="group" aria-label="台中捷運 3D 控制" hidden><span id="tcm-qname">台中捷運</span><button type="button" id="tcm-qmenu">選車站</button><button type="button" id="tcm-qfollow">看列車</button><button type="button" id="tcm-qp">暫停</button></div>
+    <div class="infra-quick" id="hsr-quick" role="group" aria-label="台灣高鐵 3D 操作" hidden><span id="hsr-qname">台灣高鐵</span><button type="button" id="hsr-qmenu">選站</button><button type="button" id="hsr-qs">地下剖面</button><button type="button" id="hsr-qp">暫停</button></div>
+    <div class="infra-quick" id="venue-quick" role="group" aria-label="博物館及遊樂園資訊" hidden><span id="venue-title">館舍與遊樂園</span><button type="button" id="venue-qmenu">選場館</button></div>
+    <div class="infra-quick" id="fwy-quick" role="group" aria-label="國道 3D 操作" hidden><span id="fwy-qname">國道近景</span><button type="button" id="fwy-qmenu">選服務區</button><button type="button" id="fwy-qvehicles" aria-pressed="true">車流</button></div>
     <nav id="model-data-nav" aria-label="原地圖全台擴展">
       <details id="native-national-panel">
         <summary id="nation-window-launch">全台 3D 地圖</summary>
@@ -144,6 +162,34 @@
             <div id="detail3d-status" aria-live="polite">開啟圖層，再拉近看道路及設施。</div>
             <small>保留原北、中部近景範圍，新增嘉義市／縣、台南、高雄、屏東、台東、花蓮、宜蘭。建築沿用公開輪廓；低畫質保留量體，中、高畫質拉近可看屋頂與入口細節。道路按公開中心線與分類補建，橋面、淨寬、標線與設施尺寸為示意，不是測量或行車導航。隧道不畫到地面；公園依輪廓畫界線、保留水面與航照；點位資料只顯示小型 3D 標誌，並非實測外形。公開補線含地面／高架鐵路、窄軌與輕軌；開啟既有捷運輕軌時不重複疊繪輕軌。渡輪站、遊艇港與碼頭點位只標示位置。高架高程與軌道寬度為示意。台中站周邊另用市府輪廓補建 6 筆，模型高度按公開樓層推估。以目前載入圖磚核對，未逐棟或逐設施實測。</small>
             <small><a href="https://data.gov.tw/dataset/7442" target="_blank" rel="noopener">國土測繪中心區界</a> · <a href="https://data.gov.tw/dataset/158889" target="_blank" rel="noopener">臺中市建物 GIS</a> · <a href="https://openmaptiles.org/docs/schema/" target="_blank" rel="noopener">OpenMapTiles 分層</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a></small>
+          </details>
+          <details class="county-audit" id="fwy-panel">
+            <summary>全台國道｜路網、服務區、休息站與車流 3D</summary>
+            <select id="fwy-route" aria-label="選擇國道"><option value="">全部國道</option></select>
+            <select id="fwy-place" aria-label="國道服務區或休息站"><option value="">選擇服務區或休息站</option></select>
+            <div class="nation-buttons"><button type="button" id="fwy-on" aria-pressed="false">國道圖層</button><button type="button" id="fwy-overview">全台路網</button><button type="button" id="fwy-roads" aria-pressed="true">3D 國道</button><button type="button" id="fwy-facilities" aria-pressed="true">服務／休息區</button><button type="button" id="fwy-vehicles" aria-pressed="true">示範車流</button><button type="button" id="fwy-interchanges" aria-pressed="false">交流道位置</button></div>
+            <div id="fwy-status">開啟圖層後可看全台路網或選區近景。</div>
+            <small>依公開中心線和已分類橋隧建圖；隧道只在總覽顯示線位，近景不把隧道鋪到地面。服務區依公開輪廓與代表點建立，車流不代表實際車速、行車方向、路況或通行資訊。</small>
+            <small><a href="https://data.gov.tw/dataset/73232" target="_blank" rel="noopener">國道路線</a> · <a href="https://data.gov.tw/dataset/8161" target="_blank" rel="noopener">高公局服務區</a> · <a href="https://data.gov.tw/dataset/166496" target="_blank" rel="noopener">交流道位置</a></small>
+          </details>
+          <details class="county-audit" id="hsr-panel">
+            <summary>台灣高鐵｜12 站站體、700T 車廂與進出站</summary>
+            <select id="hsr-place" aria-label="高鐵十二站選站"></select>
+            <div class="nation-buttons"><button type="button" id="hsr-on" aria-pressed="false">高鐵近景</button><button type="button" id="hsr-stations" aria-pressed="true">站體</button><button type="button" id="hsr-tracks" aria-pressed="true">軌道</button><button type="button" id="hsr-trains" aria-pressed="true">車廂</button><button type="button" id="hsr-section" aria-pressed="false">地下剖面</button><button type="button" id="hsr-play" aria-pressed="true">暫停</button></div>
+            <div id="hsr-status">選站可看列車進出站。</div><small id="hsr-brief"></small><small><a id="hsr-ref" target="_blank" rel="noopener" hidden>高鐵官網站內平面圖</a></small>
+            <small>全線 12 站；地下站的列車不浮到地面，另提供抬高剖面供辨識。700T 為 12 車 304 m 編組，依公開路徑依序模擬停站。塔吊、設備、垂直線位及站體局部不作竣工用途。</small>
+            <small><a href="https://www.thsrc.com.tw/corp/410c493f-6d1b-49ae-8480-8b36dab7c5ef" target="_blank" rel="noopener">台灣高鐵站序</a> · <a href="https://www.khi.co.jp/pressrelease/detail/20120524_1.html" target="_blank" rel="noopener">700T 原廠規格</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM：線形、站位與輪廓</a></small>
+          </details>
+          <details class="county-audit" id="venue-panel">
+            <summary>全台博物館、美術館與遊樂園</summary>
+            <input type="search" id="venue-search" placeholder="輸入館名、園區或縣市" aria-label="搜尋館舍與遊樂園">
+            <select id="venue-city" aria-label="館舍縣市"><option value="">全台縣市</option></select>
+            <select id="venue-place" aria-label="選擇場館"></select>
+            <select id="venue-ride" aria-label="選擇已核對的遊樂設施" hidden></select>
+            <div class="nation-buttons"><button type="button" id="venue-on" aria-pressed="false">館舍圖層</button><button type="button" id="venue-overview">全台總覽</button><button type="button" id="venue-museum" aria-pressed="true">博物館</button><button type="button" id="venue-art" aria-pressed="true">美術館</button><button type="button" id="venue-park" aria-pressed="true">遊樂園</button></div>
+            <div id="venue-status"></div><div id="venue-info"></div>
+            <small>館舍採公開名錄，點位不代表逐棟建成。只有找到可靠外框或公開設施尺寸才畫該幾何；不宣稱完整現場清冊或即時開館資訊。</small>
+            <small><a href="https://data.gov.tw/dataset/6242" target="_blank" rel="noopener">文化部館舍</a> · <a href="https://data.gov.tw/dataset/7777" target="_blank" rel="noopener">觀光署景點</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM：部分公開輪廓</a></small>
           </details>
           <details class="county-audit" id="tcm-panel">
             <summary>台中捷運綠線｜3D 站體與車廂</summary>
