@@ -93,6 +93,7 @@ sdk.onload=()=>{
  (Map,SceneView,SceneLayer,ElevationLayer,TileLayer,Basemap,Ground,Camera)=>{
  clearTimeout(sdkTimer);
  const endpt='https://i3s.nlsc.gov.tw/building/i3s/SceneServer/layers/';
+ const auditedNames={'330JJ7E6U5':'基隆車站南站','3335V7E8BT':'基隆關稅大廈','331ED7E83K':'基隆城際轉運站'};
  const fields=['BUILD_ID','BUILDNAME','COUNTY','BUILDTYPE','BUILD_H','H_SOURCE','MODEL_LOD','MDATE','M_MDATE'];
  const elev=new ElevationLayer({url:'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer',title:'Esri World Elevation'});
  const ground=new Ground({layers:[elev]});
@@ -105,7 +106,7 @@ sdk.onload=()=>{
  const view=new SceneView({map,container:'map',camera:camera(),qualityProfile:'medium',environment:{starsEnabled:false}});
  let active=null, layerView=null, highlight=null, wanted='', ready=false, generation=0, clickGen=0, elevReady=false;
  function clearPick(){if(highlight){highlight.remove();highlight=null}by('build').textContent=''}
- function usable(v){const s=String(v??'').trim();return s&&!/^(?:null|<null>|undefined|無|n\/a|—|[-]?9999(?:\.0+)?|0(?:\.0+)?)$/i.test(s)?s:''}
+ function usable(v){const s=String(v??'').trim();return s&&!/^(?:null|<null>|undefined|無|na|n\/a|—|[-]?9999(?:\.0+)?|0(?:\.0+)?)$/i.test(s)?s:''}
  elev.load().then(()=>{elevReady=true;if(ready&&!active)change(false)},()=>{elevReady=false;if(ready&&!active)change(false)});
  function fmt(){return elevReady?'Esri 地形已連線':'地形服務尚未確認連線'}
  function writeURL(){
@@ -149,7 +150,7 @@ sdk.onload=()=>{
       const g=r.results.find(x=>x.type==='graphic'&&x.graphic.layer===l)?.graphic;
       if(!g){by('build').textContent='此點未選中目前圖層的建物；這不表示現地沒有建物。';return}
       const a=g.attributes??{};try{if(layerView)highlight=layerView.highlight(g)}catch{}
-      by('build').textContent=[usable(a.BUILDNAME)||'未附建物名稱',l.title+(usable(a.BUILD_ID)?'｜編號 '+usable(a.BUILD_ID):''),'建物高度（來源欄位）：'+(usable(a.BUILD_H)||'未提供'),usable(a.H_SOURCE)?'高度來源：'+usable(a.H_SOURCE):'',usable(a.MODEL_LOD)?'模型細緻度：'+usable(a.MODEL_LOD):'',usable(a.M_MDATE||a.MDATE)?'模型日期：'+usable(a.M_MDATE||a.MDATE):''].filter(Boolean).join('\n')
+      by('build').textContent=[usable(a.BUILDNAME)||(menu.value==='2'?auditedNames[usable(a.BUILD_ID)]:null)||'未附建物名稱',l.title+(usable(a.BUILD_ID)?'｜編號 '+usable(a.BUILD_ID):''),'建物高度（來源欄位）：'+(usable(a.BUILD_H)||'未提供'),usable(a.H_SOURCE)?'高度來源：'+usable(a.H_SOURCE):'',usable(a.MODEL_LOD)?'模型細緻度：'+usable(a.MODEL_LOD):'',usable(a.M_MDATE||a.MDATE)?'模型日期：'+usable(a.M_MDATE||a.MDATE):''].filter(Boolean).join('\n')
     },()=>{});
    try{
      const r=await elev.queryElevation(mp,{returnSampleInfo:true,demResolution:'finest-contiguous'});

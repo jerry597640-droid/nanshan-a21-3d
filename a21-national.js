@@ -7,7 +7,7 @@ window.installA21Nation=(api)=>{
  const controls=m.controls, nation=document.getElementById('native-national-panel'), label=document.getElementById('native-status');
  const limits=[117.95,21.82,122.4,26.48];
  const tiles=new Map(), bRoot=new Group();bRoot.name='A21 外區建物 OpenStreetMap';m.scene.add(bRoot);
- let terrain=null, transit=null, buildings=true, poll=0, lastLabel='', oneBusy=false,pendingZoom=null,openTile='',fetchRoot=null,retry=0,first=false;
+ let terrain=null, transit=null, audit=null, buildings=true, poll=0, lastLabel='', oneBusy=false,pendingZoom=null,openTile='',fetchRoot=null,retry=0,first=false;
  function say(s){if(s!==lastLabel){lastLabel=s;label.textContent=s}}
  function region(x,z){
    const [lo,la]=api.worldToGeo(x,z);
@@ -33,7 +33,7 @@ window.installA21Nation=(api)=>{
    const r=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Building tile '+r.status);
    const original=api.decodeBuildings(await r.arrayBuffer(),b.tx,b.ty);
    if(tiles.get(b.key)!==b)return;
-   const rows=original.filter(v=>region(v.x,v.z)&&Array.isArray(v.pts)&&v.pts.length>=3&&v.pts.length<400);
+   const rows=original.filter(v=>region(v.x,v.z)&&Array.isArray(v.pts)&&v.pts.length>=3&&v.pts.length<400&&!globalThis.A21CountyAudit?.omitAboveGround?.(v,b.tx,b.ty,api.worldToGeo));
    rows.sort((a,b)=>b.area-a.area);
    b.rows=rows.slice(0,m.quality==='low'?1600:3000).map(row=>rules?rules.classify(row):row);
    b.count=b.rows.length;
@@ -85,6 +85,7 @@ window.installA21Nation=(api)=>{
    const p=new Vector3(x,ground,z);const pos=new Vector3(x+height*(national?0:.58),ground+height,z+height*(national?.09:.72));
    m.cameraRig.flyTo(pos,p,1.5);
  }
+ window.a21NativeGo=go;
  function goNation(){go({lon:120.33,lat:24.13,height:735000,national:true});nation.open=true}
  function openEarth(){
    const p=controls.target,[lon,lat]=picked?api.worldToGeo(picked.x,picked.z):api.worldToGeo(p.x,p.z),d=Math.min(900000,Math.max(180,m.camera.position.distanceTo(p)*1.4));
@@ -126,6 +127,7 @@ window.installA21Nation=(api)=>{
  terrain=window.installA21NationTerrain?.({...api,originalHeightAt:(x,z)=>region(x,z)?undefined:originalGround?.(x,z)})||null;
  m.nationalTerrain=terrain;
  transit=window.installA21NationTransport?.(api)||null;
+ audit=window.A21CountyAudit?.install?.(api,{go,ground:h})||null;
  let showBase;
  function attachHeight(){
   if(!m.terrain.heightAt||m.terrain.heightAt===pendingZoom)return;
@@ -133,11 +135,12 @@ window.installA21Nation=(api)=>{
   pendingZoom=(x,z)=>region(x,z)?(terrain?.heightAt(x,z)??old(x,z)):old(x,z);
   m.terrain.heightAt=pendingZoom
  }
- globalThis.a21Nation={manager:m,terrain,transit,bRoot,state,goNation,go,tick(){
+ globalThis.a21Nation={manager:m,terrain,transit,audit,bRoot,state,goNation,go,tick(){
     try{
      const now=performance.now();if(!first&&m.running){first=true;
        const q=new URLSearchParams(location.search);
-       if(q.get('bridge')==='danjiang'&&transit){stopOtherFlights();transit.focusBridge();nation.open=true}
+       if(q.has('audit')&&audit){audit.select(q.get('audit'));nation.open=true}
+       else if(q.get('bridge')==='danjiang'&&transit){stopOtherFlights();transit.focusBridge();nation.open=true}
        else if(q.get('view')==='taiwan'){
          const lon=Number(q.get('x')),lat=Number(q.get('y'));
          if(q.has('x')&&q.has('y')&&lon>=limits[0]&&lon<=limits[2]&&lat>=limits[1]&&lat<=limits[3])go({lon,lat});
@@ -149,7 +152,7 @@ window.installA21Nation=(api)=>{
      const target=controls.target,distance=m.camera.position.distanceTo(target);
      const newBase=region(target.x,target.z)||distance>24000;
      if(newBase!==showBase){showBase=newBase;terrain?.setBaseVisible?.(showBase)}
-     terrain?.update?.();transit?.update?.();
+     terrain?.update?.();transit?.update?.();audit?.update?.();
      if(now<poll)return;poll=now+520;attachHeight();updateBuildings();
      const [lon,lat]=api.worldToGeo(controls.target.x,controls.target.z),n=[...tiles.values()].reduce((n,t)=>n+(t.count||0),0);
      const info=Math.hypot(controls.target.x,controls.target.z)<21000?'保留 A21／台北原場景':'全台串流 '+lat.toFixed(3)+'°N '+lon.toFixed(3)+'°E';
