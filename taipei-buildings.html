@@ -35,7 +35,7 @@ function setStatus(t,b=false){status.textContent=t;status.classList.toggle('err'
 function coverage(){const p=points[place.value], inMesh=inside(p);$('mesh').disabled=!inMesh;$('coverage').textContent=inMesh?'此定位點在市府實景網格的外框內，可比較實景與白模；外框內不保證每處都有網格。':'此定位點在市府實景外框外，使用 114 年建物白模；不以模擬貼圖冒充實景。';$('earth').href='https://earth.google.com/web/@'+p[1]+','+p[0]+',0a,'+Math.round(p[2]*1.45)+'d,35y,0h,45t,0r';return inMesh}
 coverage();
 if(typeof window.require!=='function'){setStatus('3D 瀏覽元件未載入。請重新整理，或先用 Google Earth 對照。',true);return}
-timer=setTimeout(()=>setStatus('3D 瀏覽元件載入較久。請確認網路，也可先用 Google Earth 對照。',true),18000);
+timer=setTimeout(()=>setStatus('3D 瀏覽元件載入較久，仍在連線。可先用 Google Earth 對照。'),18000);
 require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers/IntegratedMeshLayer','esri/layers/TileLayer','esri/Basemap','esri/Camera'],
  (Map,SceneView,SceneLayer,IntegratedMeshLayer,TileLayer,Basemap,Camera)=>{
  clearTimeout(timer);
@@ -54,7 +54,7 @@ require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers
   buttons(mode); setStatus('正在載入 '+layer.title+'…');let limit;
   try{
    if(move)view.camera=camera();
-   await Promise.race([layer.load(),new Promise((_,reject)=>{limit=setTimeout(()=>reject(new Error('timeout')),18000)})]);
+   await Promise.race([layer.load(),new Promise((_,reject)=>{limit=setTimeout(()=>reject(new Error('scene layer timeout')),50000)})]);
    clearTimeout(limit);if(id!==epoch)return;
    layers.lod.visible=mode==='lod';layers.mesh.visible=mode==='mesh';
    const lv=await view.whenLayerView(layer);if(id!==epoch)return;
