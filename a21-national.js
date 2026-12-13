@@ -68,8 +68,17 @@ window.installA21Nation=(api)=>{
    if(tiles.get(b.key)!==b)return;
    let rows=original.filter(v=>region(v.x,v.z)&&Array.isArray(v.pts)&&v.pts.length>=3&&v.pts.length<400&&!globalThis.A21CountyAudit?.omitAboveGround?.(v,b.tx,b.ty,api.worldToGeo)&&!globalThis.A21KeelungUrban?.maskLive?.(v,b.tx,b.ty));
    if(window.A21Street3D?.dedupCourts)rows=window.A21Street3D.dedupCourts(rows,r=>extentAt(r.x,r.z));
+   if(globalThis.A21TaichungAudit)rows=globalThis.A21TaichungAudit.fill(rows,b.tx,b.ty,api,scope);
    rows.sort((a,b)=>b.area-a.area);
-   b.rows=rows.slice(0,m.quality==='low'?1600:3000).map(row=>rules?rules.classify(row):row);
+   // In detail counties retain every eligible source footprint, not just the
+   // largest 1,600 / 3,000 per tile. The legacy budget is unchanged elsewhere.
+   const ordinaryBudget=m.quality==='low'?1600:3000;
+   let ordinary=0;
+   b.rows=rows.filter(row=>extentAt(row.x,row.z)||ordinary++<ordinaryBudget).map(row=>{
+     const current=rules?rules.classify(row):row;
+     if(row.officialTaichung&&current.profile){current.h=row.h;current.profile={...current.profile,heightStatus:'臺中市公開樓層 '+row.officialTaichung.levels+' 層 × 3.2 m 推估；非實測',estimated:true}}
+     return current
+   });
    b.count=b.rows.length;b.added=b.rows.some(r=>extentAt(r.x,r.z));
    rebuild(b);
   }catch(e){b.retry=performance.now()+35000;console.warn('A21 national building tile',e.message)}
@@ -98,11 +107,15 @@ window.installA21Nation=(api)=>{
       if(eligible.length)nearDetails.register(b.key,eligible);
     }
     for(const [k,rows] of groups.entries()){if(!rows.length)continue;
-       const g=api.buildGeometry(rows,h), mesh=new Mesh(g,k===1&&showEstimated?estimateTint:src);
+       // Bound an individual GPU upload without silently dropping smaller buildings.
+       for(let start=0;start<rows.length;start+=1400){
+       const batch=rows.slice(start,start+1400);
+       const g=api.buildGeometry(batch,h), mesh=new Mesh(g,k===1&&showEstimated?estimateTint:src);
        mesh.name=k===1?'公開建物量體（高度推估）':'公開建物量體（圖資高度）';
-       mesh.userData.nativeFootprints=rows;mesh.userData.estimate=k===1;
+       mesh.userData.nativeFootprints=batch;mesh.userData.estimate=k===1;
        mesh.receiveShadow=true;mesh.castShadow=false;mesh.matrixAutoUpdate=false;
        b.meshes.push(mesh);bRoot.add(mesh)
+       }
     }
     b.rebuildAfter=Number.POSITIVE_INFINITY
    }catch(e){b.rebuildAfter=Number.POSITIVE_INFINITY;console.warn('National building geometry',e.message)}
@@ -184,8 +197,13 @@ window.installA21Nation=(api)=>{
  const detailPlaces=Object.freeze({
    taipei:{lon:121.5171,lat:25.0477,height:430},keelung:{lon:121.7398,lat:25.1295,height:430},
    fuxing:{lon:121.7258799,lat:25.1487798,height:395},taoyuan:{lon:121.3133,lat:24.989,height:430},
-   hsinchu:{lon:120.9717,lat:24.8016,height:405},zhubei:{lon:121.013,lat:24.8342,height:430},
-   hsr:{lon:121.04015,lat:24.80764,height:430}
+   hsinchu:{lon:120.9717,lat:24.8016,height:405},zhubei:{lon:121.009228,lat:24.839127,height:430},
+   hsr:{lon:121.04015,lat:24.80764,height:430},
+   miaoli:{lon:120.822267,lat:24.569231,height:425},
+   sanyi:{lon:120.7733,lat:24.4149,height:485},
+   taichung:{lon:120.686869,lat:24.137066,height:435},
+   changhua:{lon:120.538205,lat:24.081672,height:425},
+   bagua:{lon:120.552,lat:24.078,height:480}
  });
  const place=document.getElementById('detail3d-place');if(place)place.onchange=()=>{if(detailPlaces[place.value])go(detailPlaces[place.value])};
  let showBase;

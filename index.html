@@ -22,9 +22,11 @@
     <script src="./a21-keelung-ships.js?v=kl-ships1" defer></script>
     <script src="./a21-fuxing-data.js?v=kl-fuxing1" defer></script>
     <script src="./a21-fuxing.js?v=kl-fuxing1" defer></script>
-    <script src="./a21-detail-extent.js?v=street2" defer></script>
-    <script src="./a21-street3d.js?v=street2" defer></script>
-    <script src="./a21-national.js?v=street2" defer></script>
+    <script src="./a21-detail-extent.js?v=street3" defer></script>
+    <script src="./a21-street3d.js?v=street3" defer></script>
+    <script src="./a21-taichung-audit-data.js?v=street3" defer></script>
+    <script src="./a21-taichung-audit.js?v=street3" defer></script>
+    <script src="./a21-national.js?v=street3" defer></script>
     <script type="module" src="./a21-national-launch.js?v=street2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
@@ -111,12 +113,12 @@
             <optgroup label="離島"><option value="119.5652,23.5675">澎湖縣・馬公</option><option value="118.3173,24.4340">金門縣・金城</option><option value="119.9510,26.1548">連江縣・南竿</option></optgroup>
           </select>
           <div class="nation-buttons"><button id="native-buildings" type="button" aria-pressed="true">外區建物</button><button id="native-roads" type="button" aria-pressed="false">交通底圖</button><button id="native-rail" type="button" aria-pressed="false">捷運輕軌</button><button id="native-ports" type="button" aria-pressed="false">港口</button></div>
-          <details class="county-audit" id="detail3d-panel"><summary>北部｜建築、道路與設施 3D</summary>
-            <select id="detail3d-place" aria-label="北部 3D 快速定位"><option value="">快速定位</option><option value="taipei">大台北｜台北車站</option><option value="taoyuan">桃園｜台鐵桃園站</option><option value="keelung">基隆｜基隆站、港區</option><option value="fuxing">基隆｜復興路 × 德安路</option><option value="hsinchu">新竹市｜台鐵新竹站</option><option value="zhubei">新竹縣｜台鐵竹北站</option><option value="hsr">新竹縣｜高鐵新竹站</option></select>
-            <div class="nation-buttons"><button type="button" id="detail3d-buildings" aria-pressed="false">基隆／新竹建築細節</button><button type="button" id="detail3d-roads" aria-pressed="false">3D 道路補線</button><button type="button" id="detail3d-facilities" aria-pressed="false">3D 設施</button></div>
+          <details class="county-audit" id="detail3d-panel"><summary>北部＋中部｜建築、道路與設施 3D</summary>
+            <select id="detail3d-place" aria-label="北部與中部 3D 快速定位"><option value="">快速定位</option><option value="taipei">大台北｜台北車站</option><option value="taoyuan">桃園｜台鐵桃園站</option><option value="keelung">基隆｜基隆站、港區</option><option value="fuxing">基隆｜復興路 × 德安路</option><option value="hsinchu">新竹市｜台鐵新竹站</option><option value="zhubei">新竹縣｜台鐵竹北站</option><option value="hsr">新竹縣｜高鐵新竹站</option><optgroup label="中部"><option value="miaoli">苗栗縣｜台鐵苗栗站</option><option value="sanyi">苗栗縣｜三義市街</option><option value="taichung">台中市｜台中車站</option><option value="changhua">彰化縣｜彰化車站</option><option value="bagua">彰化縣｜八卦山</option></optgroup></select>
+            <div class="nation-buttons"><button type="button" id="detail3d-buildings" aria-pressed="false">外區近景建築細節</button><button type="button" id="detail3d-roads" aria-pressed="false">3D 道路補線</button><button type="button" id="detail3d-facilities" aria-pressed="false">3D 設施</button><button type="button" id="detail3d-rail" aria-pressed="false">3D 鐵路補線</button></div>
             <div id="detail3d-status" aria-live="polite">開啟圖層，再拉近看道路及設施。</div>
-            <small>保留大台北＋桃園原範圍，補強至基隆市、新竹市及新竹縣。近景建築沿用輪廓，同一地形貼地後補屋頂與入口等細節。道路按公開中心線與分類補建，橋面、淨寬、標線與設施尺寸為示意，不是測量或行車導航。隧道不畫到地面；點位資料只顯示小型 3D 標誌，並非實測外形。缺漏圖資尚未逐筆核對。</small>
-            <small><a href="https://data.gov.tw/dataset/7442" target="_blank" rel="noopener">國土測繪中心區界</a> · <a href="https://openmaptiles.org/docs/schema/" target="_blank" rel="noopener">OpenMapTiles 分層</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a></small>
+            <small>保留大台北＋桃園原範圍與基隆、新竹，新增苗栗縣、台中市、彰化縣。建築沿用公開輪廓；低畫質保留量體，中、高畫質拉近可看屋頂與入口細節。道路按公開中心線與分類補建，橋面、淨寬、標線與設施尺寸為示意，不是測量或行車導航。隧道不畫到地面；公園依輪廓畫界線、保留水面與航照；點位資料只顯示小型 3D 標誌，並非實測外形。補線另含公車專用道及公開標記的地面／高架鐵路；高架高程與軌道寬度為示意。台中站周邊另用市府輪廓補建 6 筆，模型高度按公開樓層推估。以目前載入圖磚核對，未逐棟或逐設施實測。</small>
+            <small><a href="https://data.gov.tw/dataset/7442" target="_blank" rel="noopener">國土測繪中心區界</a> · <a href="https://data.gov.tw/dataset/158889" target="_blank" rel="noopener">臺中市建物 GIS</a> · <a href="https://openmaptiles.org/docs/schema/" target="_blank" rel="noopener">OpenMapTiles 分層</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a></small>
           </details>
           <details class="county-audit" id="kl-ship-panel"><summary>基隆港｜郵輪與貨櫃船</summary>
             <select id="kl-ship-choice" aria-label="選擇船型及泊位"><option value="west">郵輪｜西 3 泊位</option><option value="east">郵輪｜東 3 泊位</option><option value="cargo">貨櫃船｜西 19 泊位</option></select>
