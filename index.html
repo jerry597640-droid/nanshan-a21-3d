@@ -24,10 +24,11 @@
     <script src="./a21-fuxing.js?v=kl-fuxing1" defer></script>
     <script src="./a21-detail-south.js?v=street4" defer></script>
     <script src="./a21-detail-extent.js?v=street4" defer></script>
-    <script src="./a21-street3d.js?v=street4" defer></script>
+    <script src="./a21-street3d.js?v=dagang1" defer></script>
     <script src="./a21-taichung-audit-data.js?v=street3" defer></script>
     <script src="./a21-taichung-audit.js?v=street3" defer></script>
-    <script src="./a21-national.js?v=street4" defer></script>
+    <script src="./a21-dagang.js?v=dagang1" defer></script>
+    <script src="./a21-national.js?v=dagang1" defer></script>
     <script type="module" src="./a21-national-launch.js?v=street2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
@@ -85,6 +86,12 @@
 @media(max-height:370px){
   #native-national-panel>.nation-panel{max-height:calc(100dvh - var(--panel-floor) - 7px)}
 }
+
+#dag-quick{position:fixed;z-index:120;left:50%;transform:translateX(-50%);bottom:calc(max(.65rem,env(safe-area-inset-bottom)) + 48px);display:flex;align-items:center;gap:.35rem;padding:.32rem .42rem;background:#142c3ef2;color:#f2fbff;border:1px solid #83b5d7;border-radius:.6rem;box-shadow:0 3px 16px #0007;max-width:calc(100vw - 10px);font:600 13px system-ui,sans-serif;white-space:nowrap}
+#dag-quick[hidden],body:has(#native-national-panel[open]) #dag-quick{display:none}
+#dag-quick button{background:#d2edf8;color:#102b3d;border:1px solid #a4c7d7;border-radius:.38rem;padding:.3rem .36rem;min-height:34px;cursor:pointer;font:600 13px system-ui,sans-serif}
+#dag-quick button[aria-pressed=true]{background:#ffdc92;color:#42280d}
+#dag-quick button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 </style></head>
   <body>
     <div id="app">
@@ -92,6 +99,7 @@
       <div id="label-container"></div>
       <div id="hud-root"></div>
     </div>
+    <div id="dag-quick" role="group" aria-label="大港橋 3D 操作" hidden><span>大港橋</span><button id="dag-quick-top" type="button">俯視</button><button id="dag-quick-shore" type="button">岸邊</button><button id="dag-quick-toggle" type="button" aria-pressed="false">開啟 90°</button></div>
     <nav id="model-data-nav" aria-label="原地圖全台擴展">
       <details id="native-national-panel">
         <summary id="nation-window-launch">全台 3D 地圖</summary>
@@ -120,6 +128,13 @@
             <div id="detail3d-status" aria-live="polite">開啟圖層，再拉近看道路及設施。</div>
             <small>保留原北、中部近景範圍，新增嘉義市／縣、台南、高雄、屏東、台東、花蓮、宜蘭。建築沿用公開輪廓；低畫質保留量體，中、高畫質拉近可看屋頂與入口細節。道路按公開中心線與分類補建，橋面、淨寬、標線與設施尺寸為示意，不是測量或行車導航。隧道不畫到地面；公園依輪廓畫界線、保留水面與航照；點位資料只顯示小型 3D 標誌，並非實測外形。公開補線含地面／高架鐵路、窄軌與輕軌；開啟既有捷運輕軌時不重複疊繪輕軌。渡輪站、遊艇港與碼頭點位只標示位置。高架高程與軌道寬度為示意。台中站周邊另用市府輪廓補建 6 筆，模型高度按公開樓層推估。以目前載入圖磚核對，未逐棟或逐設施實測。</small>
             <small><a href="https://data.gov.tw/dataset/7442" target="_blank" rel="noopener">國土測繪中心區界</a> · <a href="https://data.gov.tw/dataset/158889" target="_blank" rel="noopener">臺中市建物 GIS</a> · <a href="https://openmaptiles.org/docs/schema/" target="_blank" rel="noopener">OpenMapTiles 分層</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a></small>
+          </details>
+          <details class="county-audit" id="dag-panel">
+            <summary>高雄大港橋｜水平旋轉 3D</summary>
+            <div class="nation-buttons"><button type="button" id="dag-focus">定位大港橋</button><button type="button" id="dag-top">俯視旋轉</button><button type="button" id="dag-shore">岸邊視角</button><button type="button" id="dag-toggle" aria-pressed="false">模擬開啟 90°</button></div>
+            <div id="dag-status" aria-live="polite">閉合｜步行橋面銜接兩岸</div>
+            <small>全長 109.5 m，橋寬約 5–11 m；單塔斜張橋，觀景台高於橋面 3 m，設 36 階螺旋階梯。開合為加速展示，塔高、鋼索配置及高程未據竣工測量；非即時橋況或通航資訊。</small>
+            <small><a href="https://khh.travel/zh-tw/attractions/detail/1147/" target="_blank" rel="noopener">高雄市觀光資料</a> · <a href="https://www.motc.gov.tw/ch/app/data/view?id=14&amp;module=news&amp;serno=202209010004" target="_blank" rel="noopener">交通部工程介紹</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors（橋位比對）</a></small>
           </details>
           <details class="county-audit" id="kl-ship-panel"><summary>基隆港｜郵輪與貨櫃船</summary>
             <select id="kl-ship-choice" aria-label="選擇船型及泊位"><option value="west">郵輪｜西 3 泊位</option><option value="east">郵輪｜東 3 泊位</option><option value="cargo">貨櫃船｜西 19 泊位</option></select>

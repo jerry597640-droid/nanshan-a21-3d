@@ -193,7 +193,8 @@ window.installA21Nation=(api)=>{
  const keelung=window.A21KeelungUrban?.install?.(api,{go,ground:(x,z)=>grade(x,z)?.y})||null;
  const ships=window.A21KeelungShips?.install?.(api,{go})||null;
  const fuxing=window.A21Fuxing?.install?.(api,{go,grade})||null;
- const street3d=window.A21Street3D?.install?.(api,{grade,scope,openTiles:prepareTiles,officialRailOn:()=>transit?.state?.rail===true})||null;
+ const dagang=window.A21Dagang?.install?.(api,{go})||null;
+ const street3d=window.A21Street3D?.install?.(api,{grade,scope,openTiles:prepareTiles,officialRailOn:()=>transit?.state?.rail===true,omitAuthoredRoad:dagang?.omitRoad})||null;
  const detailPlaces=Object.freeze({
    taipei:{lon:121.5171,lat:25.0477,height:430},keelung:{lon:121.7398,lat:25.1295,height:430},
    fuxing:{lon:121.7258799,lat:25.1487798,height:395},taoyuan:{lon:121.3133,lat:24.989,height:430},
@@ -227,7 +228,7 @@ window.installA21Nation=(api)=>{
   pendingZoom=(x,z)=>legacyKL()&&inKL(x,z)?m.region.ground(x,z):region(x,z)?(grade(x,z)?.y??old(x,z)):old(x,z);
   m.terrain.heightAt=pendingZoom
  }
- globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,street3d,scope,nearDetails,bRoot,state,goNation,go,tick(){
+ globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,dagang,street3d,scope,nearDetails,bRoot,state,goNation,go,tick(){
     try{
      const now=performance.now();if(!first&&m.running){first=true;
        const q=new URLSearchParams(location.search);
@@ -238,6 +239,7 @@ window.installA21Nation=(api)=>{
        else if(q.has('ships')&&ships){ships.open(q.get('ships'))}
        else if(q.has('keelung')&&keelung){keelung.focus(q.get('keelung'))}
        else if(q.has('taipei')&&taipei){taipei.focus(q.get('taipei'))}
+       else if(q.get('bridge')==='dagang'&&dagang){dagang.focus(q.get('view'));if(q.get('demo')==='open')dagang.to(1)}
        else if(q.get('bridge')==='danjiang'&&transit){stopOtherFlights();transit.focusBridge();nation.open=true}
        else if(q.get('view')==='taiwan'){
          const lon=Number(q.get('x')),lat=Number(q.get('y'));
@@ -251,7 +253,7 @@ window.installA21Nation=(api)=>{
      const newBase=region(target.x,target.z)||distance>24000;
      if(newBase!==showBase){showBase=newBase;terrain?.setBaseVisible?.(showBase)}
      terrain?.setLegacyKeelung?.(legacyKL());terrain?.update?.();transit?.update?.();audit?.update?.();taipei?.update?.();keelung?.update?.();ships?.update?.();fuxing?.update?.();
-     street3d?.update?.();updateNearDetails();
+     dagang?.update?.();street3d?.update?.();updateNearDetails();
      if(now<poll)return;poll=now+520;attachHeight();updateBuildings();
      const [lon,lat]=api.worldToGeo(controls.target.x,controls.target.z),n=[...tiles.values()].reduce((n,t)=>n+(t.count||0),0),shown=[...tiles.values()].reduce((n,t)=>n+(t.modelCount||0),0);
      const info=Math.hypot(controls.target.x,controls.target.z)<21000?'保留 A21／台北原場景':'全台串流 '+lat.toFixed(3)+'°N '+lon.toFixed(3)+'°E';

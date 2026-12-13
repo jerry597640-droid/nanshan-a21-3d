@@ -155,7 +155,7 @@ function prepare(layers,t,api,hasOld,ground){
        const x=(A[0]+B[0])*.5,z=(A[1]+B[1])*.5;
        if(!allowed(x,z)||!allowed(...A)||!allowed(...B)||air&&airportModel(x,z,api)||track&&[A,B,[x,z]].some(v=>api.insideLegacy(...v))){hidden.outside++;flush();continue}
        if(!cover(...A)||!cover(...B)||!cover(x,z)){hidden.grade++;flush();continue}
-       if(road&&hasOld(A,B,!!flags,width)){hidden.duplicate++;flush();continue}
+       if(road&&(hasOld(A,B,!!flags,width)||api.omitAuthoredRoad?.(A,B,c,sub))){hidden.duplicate++;flush();continue}
        if(!cur.length)cur.push(A);
        else if(M.hypot(cur.at(-1)[0]-A[0],cur.at(-1)[1]-A[1])>.18){flush();cur.push(A)}
        cur.push(B);
@@ -218,10 +218,10 @@ function dedupCourts(rows,eligible){
  }
  return rows.filter(x=>!drop.has(x))
 }
-function install(api,{grade,scope,openTiles,officialRailOn}){
+function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad}){
  const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
  if(!api.buildRoads||!api.insideLegacy||!api.triangulate)return null;
- const detailAPI={...api,inDetailScope:scope?.contains||api.insideLegacy};
+ const detailAPI={...api,inDetailScope:scope?.contains||api.insideLegacy,omitAuthoredRoad};
  const root=new Group;root.name='全區近景｜3D 道路及設施補充';m.scene.add(root);
  const rm=new MeshStandardMaterial({vertexColors:true,roughness:.92,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  const fm=new MeshStandardMaterial({vertexColors:true,roughness:.88,side:2});
