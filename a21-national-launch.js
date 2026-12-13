@@ -20,9 +20,9 @@ try{
  if(hash!==expected)throw Error('A21 source changed: native extension disabled to protect original');
  let code=new TextDecoder().decode(bin);
  if([hook,loop,decoder,regionGuard,rowMarker,footprintFeed,blockMarker,massMark,massDetail].some(x=>code.split(x).length!==2))throw Error('A21 integration anchor changed');
- code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop).replace(decoder,'function studioFootprints(raw,tx,ty,allTaiwan=false){').replace(regionGuard,'if((!allTaiwan&&!inRegion(x,z))||Math.hypot(x,z)<1080)continue;').replace(rowMarker,rowMarker+'if(allTaiwan)owner.rawHeight=height;').replace(footprintFeed,'const selected=surveySelect(pts.filter(row=>!globalThis.A21CountyAudit?.omitAboveGround?.(row,cell.x,cell.y,studioCoords)&&!globalThis.A21TaipeiDetail?.skipLive?.(row,cell.x,cell.y)),this.mass),buildings=selected.add;');
- code=code.replace(blockMarker,'const loadedTile={x,z,buildings,roads,areas}; globalThis.A21TaipeiDetail?.filterDistrict?.(loadedTile); tiles.push(loadedTile);')
- .replace(massMark,'rec.skip=globalThis.A21TaipeiDetail?.skipMass?.(mode,x,z,i);if(rec.skip)o.scale.setScalar(.0001);'+massMark)
+ code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop).replace(decoder,'function studioFootprints(raw,tx,ty,allTaiwan=false){').replace(regionGuard,'if((!allTaiwan&&!inRegion(x,z))||Math.hypot(x,z)<1080)continue;').replace(rowMarker,rowMarker+'if(allTaiwan)owner.rawHeight=height;').replace(footprintFeed,'const selected=surveySelect(pts.filter(row=>!globalThis.A21CountyAudit?.omitAboveGround?.(row,cell.x,cell.y,studioCoords)&&!globalThis.A21TaipeiDetail?.skipLive?.(row,cell.x,cell.y)&&!globalThis.A21KeelungUrban?.maskLive?.(row,cell.x,cell.y)),this.mass),buildings=selected.add;');
+ code=code.replace(blockMarker,'const loadedTile={x,z,buildings,roads,areas}; globalThis.A21TaipeiDetail?.filterDistrict?.(loadedTile); globalThis.A21KeelungUrban?.maskDistrict?.(loadedTile); tiles.push(loadedTile);')
+ .replace(massMark,'rec.skip=globalThis.A21TaipeiDetail?.skipMass?.(mode,x,z,i)||globalThis.A21KeelungUrban?.maskMass?.(mode,x,z,i);if(rec.skip)o.scale.setScalar(.0001);'+massMark)
  .replace(massDetail,'const buildings=part.complex.filter(r=>!r.skip).map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));if(!buildings.length)return;');
  if(code.split(stationRoof).length===2)code=code.replace(stationRoof,'globalThis.A21TaipeiMaterials?.station?.(roof.material);'+stationRoof);
  objectUrl=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));

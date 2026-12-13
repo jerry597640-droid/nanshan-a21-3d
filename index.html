@@ -16,8 +16,10 @@
     <script src="./a21-taipei-detail-data.js?v=tp2" defer></script>
     <script src="./a21-taipei-materials.js?v=tp2" defer></script>
     <script src="./a21-taipei-detail.js?v=tp2" defer></script>
-    <script src="./a21-national.js?v=tp2" defer></script>
-    <script type="module" src="./a21-national-launch.js?v=tp2"></script>
+    <script src="./a21-keelung-urban-data.js?v=kl1" defer></script>
+    <script src="./a21-keelung-urban.js?v=kl1" defer></script>
+    <script src="./a21-national.js?v=kl1" defer></script>
+    <script type="module" src="./a21-national-launch.js?v=kl1"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
     <link rel="stylesheet" href="./assets/area-02ff80aae0.css">
@@ -33,7 +35,7 @@
 #native-national-panel summary{list-style:none;padding:.62rem .7rem;border:1px solid #b6e3f7;border-radius:.65rem;background:#19394d;color:#f3fbff;white-space:nowrap;box-shadow:0 2px 10px #0006}
 #native-national-panel summary::-webkit-details-marker{display:none}
 .nation-panel{position:absolute;bottom:calc(100% + 8px);left:0;width:min(340px,87vw);padding:.65rem;background:#142937f5;border:1px solid #8ab3cb;border-radius:.7rem;color:#ecf5fb;font:14px system-ui,sans-serif;box-shadow:0 5px 20px #0007}
-.nation-panel{max-height:65dvh;overflow:auto;overscroll-behavior:contain}.county-audit{margin:.3rem 0;padding:.34rem;border:1px solid #557482;border-radius:.4rem}.county-audit summary{padding:.3rem!important;background:transparent!important;border:0!important;box-shadow:none!important}.county-audit summary::before{content:"▸ "}.county-audit[open] summary::before{content:"▾ " }#a21-tp-card,#native-audit-card{line-height:1.45}#a21-tp-card b,#native-audit-card b{display:block;color:#ffdc9c}#a21-tp-card a,#native-audit-card a{display:inline-block;margin-right:.5rem}.nation-panel .nation-buttons{display:flex;flex-wrap:wrap;gap:4px}.nation-panel button,.nation-panel select{min-height:36px;color:#102c3e;background:#d2edf8;border:1px solid #8daec1;border-radius:6px;padding:4px 7px;font:600 13px system-ui,sans-serif}.nation-panel select{width:100%;margin:.35rem 0}.nation-panel button[aria-pressed=true]{background:#ffdb8a;color:#362614}.nation-panel button:focus-visible,.nation-panel select:focus-visible,#native-national-panel summary:focus-visible{outline:3px solid #ffd171;outline-offset:2px}.nation-panel small{font-size:11px;display:block;margin-top:2px}.nation-panel br{display:none}#native-building-info:not(:empty){color:#f9dc9e;border-left:2px solid #ffc46a;padding:.3rem .4rem;margin:.3rem 0}.nation-panel a{color:#b6e4ff!important;font-size:11px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.nation-panel{max-height:65dvh;overflow:auto;overscroll-behavior:contain}.county-audit{margin:.3rem 0;padding:.34rem;border:1px solid #557482;border-radius:.4rem}.county-audit summary{padding:.3rem!important;background:transparent!important;border:0!important;box-shadow:none!important}.county-audit summary::before{content:"▸ "}.county-audit[open] summary::before{content:"▾ " }#kl-urban-card,#a21-tp-card,#native-audit-card{line-height:1.45}#kl-urban-card b,#a21-tp-card b,#native-audit-card b{display:block;color:#ffdc9c}#kl-urban-card a,#a21-tp-card a,#native-audit-card a{display:inline-block;margin-right:.5rem}.nation-panel .nation-buttons{display:flex;flex-wrap:wrap;gap:4px}.nation-panel button,.nation-panel select{min-height:36px;color:#102c3e;background:#d2edf8;border:1px solid #8daec1;border-radius:6px;padding:4px 7px;font:600 13px system-ui,sans-serif}.nation-panel select{width:100%;margin:.35rem 0}.nation-panel button[aria-pressed=true]{background:#ffdb8a;color:#362614}.nation-panel button:focus-visible,.nation-panel select:focus-visible,#native-national-panel summary:focus-visible{outline:3px solid #ffd171;outline-offset:2px}.nation-panel small{font-size:11px;display:block;margin-top:2px}.nation-panel br{display:none}#native-building-info:not(:empty){color:#f9dc9e;border-left:2px solid #ffc46a;padding:.3rem .4rem;margin:.3rem 0}.nation-panel a{color:#b6e4ff!important;font-size:11px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 .tp-swatches{display:flex;gap:.35rem .65rem;flex-wrap:wrap;font-size:11px;margin:.35rem 0}.tp-swatches span{display:inline-flex;align-items:center;gap:.27rem}.tp-swatches i{width:.85rem;height:.85rem;border:1px solid #f5f0e1;border-radius:2px}.tp-material-note{margin:.38rem 0 0;color:#bce8ce}#a21-tp-card small{margin:.25rem 0 .4rem}
 /* The header is never inside the scroll region. Keep viewport anchoring even at high page zoom. */
 #model-data-nav{
@@ -108,6 +110,12 @@
           <button type="button" aria-pressed="false" id="a21-tp-colors">切換前版色調</button>
           <div id="a21-tp-card" aria-live="polite"></div>
           <small>色塊為模型近似色，非現場色票。配色切換不會改動幾何；青線為公開輪廓。</small>
+          </details>
+          <details class="county-audit"><summary>基隆市區建物</summary>
+            <select id="kl-urban-place" aria-label="基隆市區建物快速定位"><option value="">選擇基隆建物</option><option value="central">基隆市區一覽</option></select>
+            <button id="kl-urban-outline" type="button" aria-pressed="true">顯示公開輪廓</button>
+            <div id="kl-urban-card" aria-live="polite"></div>
+            <small>青線：建物公開輪廓；橙線：圓塔或分部輪廓。高度、立面材色等以各棟說明為準。</small>
           </details>
           <details class="county-audit"><summary>基隆／新北建物核對</summary>
 <select id="native-audit-place" aria-label="選擇核對建物"><option value="">選擇已核對點位</option></select>
