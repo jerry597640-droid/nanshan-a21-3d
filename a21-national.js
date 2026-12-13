@@ -79,10 +79,10 @@ window.installA21Nation=(api)=>{
    m.route?.toggle?.(false);m.cameraRig.setAutoOrbit(false);if(m.studio?.tracking)m.studio.close?.(false);m.cameraRig.districtFitActive=false;
    controls.maxDistance=950000;controls.maxTargetRadius=880000
  }
- function go({lon,lat,height=1060,national=false}){
+ function go({lon,lat,height=1060,national=false,approach}){
    picked=null;document.getElementById('native-building-info').textContent='';stopOtherFlights();const [x,z]=api.geoToWorld(lon,lat);
    const ground=national?0:h(x,z);
-   const p=new Vector3(x,ground,z);const pos=new Vector3(x+height*(national?0:.58),ground+height,z+height*(national?.09:.72));
+   const p=new Vector3(x,ground,z);const pos=new Vector3(x+height*(national?0:approach?.[0]??.58),ground+height,z+height*(national?.09:approach?.[1]??.72));
    m.cameraRig.flyTo(pos,p,1.5);
  }
  window.a21NativeGo=go;

@@ -1,12 +1,13 @@
 /* Close-view landmarks, rendered in the original A21 scene. OSM outlines, visual geometry. */
 (()=>{
-const D=window.A21TaipeiData;if(!D)return;
+const D=window.A21TaipeiData,M=window.A21TaipeiMaterials;if(!D)return;
 const masses=new Set(D.mass.map(a=>a.join(',')));
 const cells=new Map(),tiles=new Map();
 for(const row of D.district){const k=row.slice(0,2).join(',');if(!cells.has(k))cells.set(k,[]);cells.get(k).push(row)}
 for(const row of D.tile){if(!tiles.has(row[0]))tiles.set(row[0],[]);tiles.get(row[0]).push(row)}
 let active=false;
 function install(api,go){
+ const compare=document.getElementById('a21-tp-colors');
  const m=api.manager, root=new api.Group(), select=document.getElementById('a21-tp-select'), card=document.getElementById('a21-tp-card'), button=document.getElementById('a21-tp-outline');
  if(!select||!card||!button)return null;
  const objects=[],paths=new api.Group(),data=new Map(D.sites.map(a=>[a.id,a]));
@@ -23,7 +24,7 @@ function install(api,go){
   const g=new api.Group();g.name=a.name;g.position.set(a.origin[0],0,a.origin[1]);g.visible=false;root.add(g);
   const [u,v,l,b,r,t]=a.frame,w=r-l,d=t-b;
   const style=a.style,pal=palettes[style],ring=a.outline.slice(0,-1).map(p=>api.geoToWorld(...p).map((q,k)=>q-a.origin[k]));
-  const buckets=Array.from({length:pal.length},()=>[]);
+  const buckets=Array.from({length:M?8:pal.length},()=>[]);
   const triang=(a,b,c,k)=>buckets[k].push(...a,...b,...c);
   const quad=(a,b,c,d,k)=>{triang(a,b,c,k);triang(a,c,d,k)};
   const at=(x,y,z)=>[u*x-v*z,y,v*x+u*z];
@@ -36,6 +37,18 @@ function install(api,go){
    for(const [i,[x,z]] of ring.entries()){
     const [X,Z]=ring[(i+1)%ring.length];quad([x,y,z],[X,y,Z],[X,y+h,Z],[x,y+h,z],k)
    }
+  }
+  function arcFace(pt,w,sill,spring,rise,trim,fill){
+   const n=18,ar=(i,R,H)=>[Math.cos(i*Math.PI/n)*R,spring+Math.sin(i*Math.PI/n)*H];
+   for(let i=0;i<n;i++){
+    const A=ar(i,w*.5,rise),B=ar(i+1,w*.5,rise),
+          C=ar(i+1,w*.5-.19,rise-.17),D=ar(i,w*.5-.19,rise-.17);
+    quad(pt(...A),pt(...B),pt(...C),pt(...D),trim);
+    if(fill>=0)triang(pt(0,spring,.018),pt(...D,.018),pt(...C,.018),fill)
+   }
+   const x=w*.5;
+   for(const d of [-1,1])quad(pt(d*x,sill),pt(d*(x-.19),sill),pt(d*(x-.19),spring),pt(d*x,spring),trim);
+   if(fill>=0)quad(pt(-x+.19,sill,.018),pt(x-.19,sill,.018),pt(x-.19,spring,.018),pt(-x+.19,spring,.018),fill)
   }
   if(style==='gate'){
    const mid=(l+r)/2, archR=w*.145, x0=mid-archR,x1=mid+archR, bottom=2.35, cap=4.95;
@@ -61,15 +74,24 @@ function install(api,go){
    const loops=[level(l-.25,b-.25,r+.25,t+.25,a.h-.05),level(u0,v0,u1,v1,a.h+.46),level(l+w*.23,b+d*.24,r-w*.23,t-d*.24,a.h+1.9),level(l+w*.265,b+d*.46,r-w*.265,t-d*.46,a.top-.24)];
    for(let j=1;j<loops.length;j++)for(let i=0;i<4;i++)quad(loops[j-1][i],loops[j-1][(i+1)%4],loops[j][(i+1)%4],loops[j][i],2);
    quad(...loops.at(-1),2);prism(l+w*.25,b+d*.49,r-w*.25,t-d*.49,a.top,a.top-.31,5);
+   quad(at(mid-1.1,5.24,v0-.03),at(mid+1.1,5.24,v0-.03),at(mid+1.1,6.05,v0-.03),at(mid-1.1,6.05,v0-.03),3);
+   quad(at(mid-.95,5.35,v0-.05),at(mid+.95,5.35,v0-.05),at(mid+.95,5.94,v0-.05),at(mid-.95,5.94,v0-.05),4);
    for(const z of [v0-.02,v1+.02]){
-    for(const q of [-.21,0,.21]){
-     const x=mid+w*q,h=q===0?.67:.72;
-     quad(at(x-.33,6.45,z),at(x+.33,6.45,z),at(x+.33,6.45+h,z),at(x-.33,6.45+h,z),4);
+    for(const q of [-.22,.22]){
+     const x=mid+w*q;
+     quad(at(x-.52,6.45,z),at(x+.52,6.45,z),at(x+.52,7.52,z),at(x-.52,7.52,z),3);
+     const f=z+(z<0?-.022:.022);
+     quad(at(x-.36,6.58,f),at(x+.36,6.58,f),at(x+.36,7.4,f),at(x-.36,7.4,f),4)
+    }
+    for(let k=0;k<20;k++){
+     const pos=(q,r)=>at(mid+Math.cos(q)*r,6.99+Math.sin(q)*r,z+(z<0?-.025:.025));
+     triang(at(mid,6.99,z+(z<0?-.026:.026)),pos(k*Math.PI/10,.53),pos((k+1)*Math.PI/10,.53),4)
     }
    }
   }else{
    const orient=ring.reduce((s,[x,z],i)=>{const [X,Z]=ring[(i+1)%ring.length];return s+x*Z-X*z},0)<0?-1:1;
-   band(-.5,1.08,0);band(.58,a.h-.58,1);
+   const base=style==='post'?4.1:style==='spot'?.88:.58;
+   band(-.5,base+.5,0);band(base,a.h-base,1);
    const project=([X,Z],y)=>[X,y,Z];
    const shift=p=>[p[0]-a.origin[0],p[1]-a.origin[1]];
    const exposed=new Map();
@@ -84,7 +106,7 @@ function install(api,go){
    }
    for(const [a1,b1] of exposed.values()){
     if(Math.max(a1[1],b1[1])<=a.h+.015)continue;
-    quad([a1[0],a.h,a1[2]],[b1[0],a.h,b1[2]],b1,a1,1)
+    quad([a1[0],a.h,a1[2]],[b1[0],a.h,b1[2]],b1,a1,M&&style==='warehouse'&&u*(a1[0]+b1[0])+v*(a1[2]+b1[2])<-(r-l)*.77?6:1)
    }
    for(const [i,[x,z]] of ring.entries()){
     const [X,Z]=ring[(i+1)%ring.length],len=Math.hypot(X-x,Z-z);
@@ -92,16 +114,64 @@ function install(api,go){
     const dx=(X-x)/len,dz=(Z-z)/len,ex=dz*orient,ez=-dx*orient;
     const p=(s,y,o=.05)=>[x+dx*s+ex*o,y,z+dz*s+ez*o];
     const rect=(s,y,w,h,k,o=.05)=>quad(p(s,y,o),p(s+w,y,o),p(s+w,y+h,o),p(s,y+h,o),k);
+    const ivy=M&&style==='warehouse'&&ex<-.75;
+    const mocaEntrance=style==='moca'&&ez>.8&&len>35&&Math.hypot((x+X)*.5,(z+Z)*.5)<17;
+    const postArc=style==='post'&&ez<-.85&&(x+X)>55;
+    if(ivy){
+     rect(0,.10,len,a.h-.10,6,.036);
+     const mid=len*.5,W=Math.min(len*.63,3.4);
+     if(len>6 && Math.abs(-v*(x+X)+u*(z+Z))<7.2){
+      rect(mid-W*.5,0,W,2.65,3,.082);
+      rect(mid-W*.46,.06,W*.92,2.47,7,.098);
+      rect(mid-.035,.06,.07,2.47,4,.104);
+      const lo=mid-W*.62,hi=mid+W*.62;
+      quad(p(lo,2.78,.03),p(hi,2.78,.03),p(hi,2.71,1.03),p(lo,2.71,1.03),3);
+      for(const off of [-.55,0,.55])rect(mid+off-.075,a.h-.57,.15,.52,4,.092)
+     }
+     continue
+    }
+    if(style==='post'){
+     rect(0,4.04,len,.36,3,.17);
+     if(len>5){for(let k=0;k<Math.round(len/5);k++){
+      const count=Math.round(len/5), mid=len*(k+.5)/count, pw=Math.min(2.65,len/count*.69);
+      if(postArc){arcFace((x,y,o=0)=>p(mid+x,y,.17+o),pw,0,1.85,.91,3,4)}
+      else{rect(mid-pw*.55,.14,pw*1.1,2.95,3,.077);rect(mid-pw*.46,.23,pw*.92,2.72,4,.109)}
+      if(k>0)rect(len*k/count-.20,4.4,.40,14.15,3,.20)
+     }}
+    }
+    if(mocaEntrance){
+      const mid=len*.5, width=7.55;
+      const portal=(x,y,o=0)=>p(mid+x,y,1.03+o);
+      arcFace(portal,width,.62,2.45,2.12,3,-1);
+      for(const d of [-1,1]){
+       rect(mid+d*3.95-.23,.55,.46,4.41,3,.94);
+       const q=mid+d*3.76;quad(p(q,.48,0),p(q,.48,1.02),p(q,4.89,1.02),p(q,4.89,0),3)
+      }
+      rect(mid-4.24,4.65,8.48,.52,3,1.04);
+      const [ax,az]=[x+dx*mid,z+dz*mid];
+      const xx=ax*u+az*v, zz=-ax*v+az*u-8.7;
+      prism(xx-1.5,zz-1.25,xx+1.5,zz+1.25,12.55,10.15,1);
+      prism(xx-1.75,zz-1.50,xx+1.75,zz+1.50,12.92,12.55,2);
+    }
+    const spotArc=style==='spot'&&ez>.90&&len>11;
+    if(spotArc){
+      for(const k of [len*.26,len*.73])arcFace((x,y,o=0)=>p(k+x,y,.125+o),2.94,.70,2.28,1.13,3,4);
+      rect(0,3.47,len,.29,3,.32);rect(0,4.22,len,.12,3,.27);
+      for(let j=1;j<Math.round(len/.48);j++)rect(j*.48,3.72,.08,.53,3,.23)
+    }
+
     for(const h of style==='post'?[.65,6.1,10.8,15.25,18.95]:style==='warehouse'?[.65,4.15]:[.65,a.h*.51,a.h-.23])
       rect(0,h,len,.18,3,.19);
     if(len<4.6)continue;
     const step=style==='warehouse'?7:style==='post'?4.8:style==='moca'?4.4:3.6;
     const count=Math.max(1,Math.round(len/step));
     const bay=len/count;
-    const floors=style==='post'?[2,7.1,11.8,16.1]:style==='warehouse'?[1.5]:[1.45,4.5];
+    const floors=style==='post'?[6.0,10.2,15.65]:style==='warehouse'?[1.5]:[1.45,4.5];
     for(const [j,y] of floors.entries())for(let k=0;k<count;k++){
-     const mid=bay*(k+.5),w=Math.min(bay*.57,style==='post'?2.3:1.62),h=style==='post'?(j===0?2.8:1.85):1.59;
-     if((style==='post'&&j===0)||(style==='moca'&&j===0)||style==='warehouse'){
+     if(spotArc&&j===0)continue;
+     if(mocaEntrance&&j===0&&Math.abs(bay*(k+.5)-len*.5)<4.8)continue;
+     const mid=bay*(k+.5),w=Math.min(bay*(style==='moca'?.44:.57),style==='post'?2.1:1.6),h=style==='post'?(j===0?2.8:1.85):1.59;
+     if(style==='warehouse'){
       const sill=y,head=y+h-w*.5;
       rect(mid-w*.5,sill,w,head-sill,3,.06);rect(mid-w*.43,sill+.09,w*.86,head-sill-.09,4,.095);
       for(let f=0;f<12;f++){
@@ -110,10 +180,14 @@ function install(api,go){
        triang(p(mid,head,.11),arc(a,w*.43,.11),arc(b,w*.43,.11),4)
       }
      }else{rect(mid-w*.58,y-.12,w*1.16,h+.24,3,.055);rect(mid-w*.5,y,w,h,4,.09)}
-     rect(mid-.045,y,.09,h*.72,5,.13);
+     rect(mid-.045,y,.09,h*.96,5,.13);
+     if(style==='moca'||style==='post'||style==='spot'){
+      for(const a of [.35,.69])rect(mid-w*.49,y+h*a,w*.98,.065,5,.135);
+      if(style==='post')for(const a of [-.29,.29])rect(mid+w*a-.032,y,.064,h,5,.135)
+     }
      if(style==='moca'||style==='spot')rect(mid-w*.62,y-.19,w*1.24,.105,3,.15)
     }
-    if(style==='spot'&&len>5&&ez>.5){
+    if(style==='spot'&&len>4&&ex<-.8&&!spotArc){
      rect(0,3.25,len,.3,3,.67);
      for(let k=0;k<=count;k++){const q=.24+(len-.48)*k/count;quad(p(q-.16,.59,.66),p(q+.16,.59,.66),p(q+.16,3.42,.66),p(q-.16,3.42,.66),3)}
     }
@@ -124,8 +198,8 @@ function install(api,go){
    if(!verts.length)continue;
    if(!verts.every(Number.isFinite))throw Error(a.id+' invalid model');
    const gg=new api.BufferGeometry();gg.setAttribute('position',new api.Float32BufferAttribute(verts,3));gg.computeVertexNormals();gg.computeBoundingSphere();
-   const mat=new api.MeshStandardMaterial({color:pal[i],side:2,roughness:i===4?.65:.88,metalness:i===4?.11:0});
-   const mm=new api.Mesh(gg,mat);mm.receiveShadow=true;g.add(mm);meshes++
+   const mat=M?M.create(api,style,i):new api.MeshStandardMaterial({color:pal[i],side:2,roughness:i===4?.65:.88,metalness:i===4?.11:0});
+   const mm=new api.Mesh(gg,mat);mm.userData={tpStyle:style,tpIndex:i};mm.receiveShadow=true;g.add(mm);meshes++
   }
   if(!meshes)throw Error(a.id+' empty model');
   return g
@@ -134,6 +208,11 @@ function install(api,go){
    for(const a of data.values())if(a.style!=='keep')objects.push({a,g:MeshGroup(a)});
  }catch(e){root.removeFromParent();console.warn('Taipei detail failed; original buildings retained',e);return null}
  active=true;
+ let prevPaint=false;
+ if(compare&&M)compare.onclick=()=>{
+  prevPaint=!prevPaint;compare.setAttribute('aria-pressed',String(prevPaint));
+  compare.textContent=prevPaint?'恢復比對後材質':'切換前版色調';M.mode(prevPaint,objects.map(x=>x.g));
+ };
  for(const a of data.values())select.add(new Option(a.name,a.id));
  function outlineOf(a){
   for(const v of [...paths.children]){paths.remove(v);v.geometry.dispose();v.material.dispose()}
@@ -150,10 +229,21 @@ function install(api,go){
   const a=current;
   const b=document.createElement('b');b.textContent=a.name;card.append(b);
   const label=document.createElement('div');label.textContent=a.note;card.append(label);
-  for(const [n,url] of [['地標資料',a.ref],['公開輪廓 OSM','https://www.openstreetmap.org/way/'+a.osm],['Google Earth 同點','https://earth.google.com/web/@'+a.ll[1]+','+a.ll[0]+',0a,260d,35y,0h,42t,0r']]){
+  const appearance=M?.refs[id];
+  if(appearance){
+   const paragraph=document.createElement('p');paragraph.className='tp-material-note';paragraph.textContent=appearance.text;card.append(paragraph);
+   const swatches=document.createElement('div');swatches.className='tp-swatches';
+   for(const [name,hex] of appearance.colors){
+    const span=document.createElement('span'),swatch=document.createElement('i');swatch.style.backgroundColor='#'+hex.toString(16).padStart(6,'0');swatch.ariaHidden='true';span.append(swatch,document.createTextNode(name));swatches.append(span)
+   }
+   card.append(swatches);
+   const confidence=document.createElement('small');confidence.textContent=appearance.uncertainty;card.append(confidence);
+  }
+  for(const [n,url] of [['地標資料',a.ref],...(appearance?[['外觀參考',appearance.photo]]:[]),['公開輪廓 OSM','https://www.openstreetmap.org/way/'+a.osm],['Google Earth 同點','https://earth.google.com/web/@'+a.ll[1]+','+a.ll[0]+',0a,260d,35y,0h,42t,0r']]){
    const link=document.createElement('a');link.textContent=n;link.href=url;link.target='_blank';link.rel='noopener noreferrer';card.append(link)
   }
-  go({lon:a.ll[0],lat:a.ll[1],height:a.style==='gate'?75:a.style==='spot'?100:a.style==='warehouse'?145:a.style==='post'?155:250});
+  const approach={gate:[-.19,-1.04],post:[-1,-.71],moca:[-.16,1.08],spot:[-.78,.96],warehouse:[-1.02,.15]}[a.style];
+  go({lon:a.ll[0],lat:a.ll[1],height:a.style==='gate'?49:a.style==='spot'?58:a.style==='warehouse'?72:a.style==='post'?108:190,approach});
   if(m.region.ready)outlineOf(a);
   return true
  }

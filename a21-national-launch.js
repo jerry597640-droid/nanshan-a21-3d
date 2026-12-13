@@ -10,6 +10,7 @@ const rowMarker='owner={x,z,h,colour,area,baseH:min||0,meta:(style<<2)+(determin
 const blockMarker='tiles.push({x,z,buildings,roads,areas});';
 const massMark='o.updateMatrix();mesh.setMatrixAt(slot,o.matrix);';
 const massDetail='const buildings=part.complex.map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));';
+const stationRoof='roof.castShadow=roof.receiveShadow=true;root.add(roof);k.finish();';
 let objectUrl;
 try{
  const response=await fetch(source);
@@ -23,6 +24,7 @@ try{
  code=code.replace(blockMarker,'const loadedTile={x,z,buildings,roads,areas}; globalThis.A21TaipeiDetail?.filterDistrict?.(loadedTile); tiles.push(loadedTile);')
  .replace(massMark,'rec.skip=globalThis.A21TaipeiDetail?.skipMass?.(mode,x,z,i);if(rec.skip)o.scale.setScalar(.0001);'+massMark)
  .replace(massDetail,'const buildings=part.complex.filter(r=>!r.skip).map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));if(!buildings.length)return;');
+ if(code.split(stationRoof).length===2)code=code.replace(stationRoof,'globalThis.A21TaipeiMaterials?.station?.(roof.material);'+stationRoof);
  objectUrl=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
 }catch(err){
  console.warn(err);
