@@ -7,10 +7,10 @@ const roadClasses={
  motorway:[0,17],trunk:[1,13],primary:[2,11],secondary:[3,8.6],tertiary:[4,7.2],
  minor:[5,5.9],service:[6,4],track:[7,3.6],path:[8,2.1],pedestrian:[8,3.1],raceway:[6,6],busway:[6,3.6]
 };
-const facilityClasses=new Map(Object.entries({park:0x718653,playground:0x92775e,pitch:0x658656,stadium:0x6c8b5b,sports_centre:0x768360,parking:0x888d92,platform:0xa5a9aa,apron:0x969b9b,pier:0x989a93,track:0x9a7466,bus_station:0x8c999f,garden:0x758a56,recreation_ground:0x70895d,pedestrian:0xa5a098,footway:0xa5a098}));
-const facilityPoints=new Map(Object.entries({bus_stop:0x6fa5c6,bus_station:0x4d96bb,subway_entrance:0x5b7eb8,charging_station:0x71a28a,station:0x8177a2,bicycle_rental:0x648d8c,bicycle_parking:0x72858a,motorcycle_parking:0x73828c,parking:0x89949b,toilets:0x819caa}));
-const coverKinds=new Set(['park','garden','recreation_ground']);
-const railway=(c,s)=>c==='rail'&&s==='rail';
+const facilityClasses=new Map(Object.entries({park:0x718653,playground:0x92775e,pitch:0x658656,stadium:0x6c8b5b,sports_centre:0x768360,parking:0x888d92,platform:0xa5a9aa,apron:0x969b9b,pier:0x989a93,track:0x9a7466,bus_station:0x8c999f,garden:0x758a56,recreation_ground:0x70895d,pedestrian:0xa5a098,footway:0xa5a098,village_green:0x778b62}));
+const facilityPoints=new Map(Object.entries({bus_stop:0x6fa5c6,bus_station:0x4d96bb,subway_entrance:0x5b7eb8,charging_station:0x71a28a,station:0x8177a2,bicycle_rental:0x648d8c,bicycle_parking:0x72858a,motorcycle_parking:0x73828c,parking:0x89949b,toilets:0x819caa,ferry_terminal:0x297e9c,marina:0x418596,dock:0x678fa1,drinking_water:0x649fb1}));
+const coverKinds=new Set(['park','garden','recreation_ground','village_green']);
+const railway=(c,s)=>c==='rail'&&['rail','narrow_gauge'].includes(s)||c==='transit'&&s==='light_rail';
 const facilityLift={park:.055,garden:.075,recreation_ground:.09,track:.13,pitch:.12,playground:.125,pedestrian:.115,footway:.115};
 const M=Math, glost=()=>performance.now(), N=16384;
 function decode(raw){
@@ -134,17 +134,17 @@ function prepare(layers,t,api,hasOld,ground){
     }continue
    }
    if(item.type===2){
-    const track=name==='transportation'&&railway(c,sub);
+    const track=name==='transportation'&&railway(c,sub), light=track&&c==='transit';
     const road=name==='transportation'&&Object.hasOwn(roadClasses,c)&&!['platform','pier'].includes(c)&&!['platform','pier'].includes(sub)?roadClasses[c]:null;
     if(track&&Number(p.layer)>0&&structure!=='bridge')continue;
     const facility=[c,sub].includes('platform')?'platform':[c,sub].includes('pier')?'pier':null;
     const air=name==='aeroway'&&['runway','taxiway'].includes(c);
     if(!road&&!air&&!facility&&!track)continue;
-    const kind=track?9:road?.[0]??(air?6:8),width=track?3.2:(p.ramp===1&&road?M.min(road[1],6.0):road?.[1])??(air?(c==='runway'?42:18):facility==='pier'?4.8:3.1);
+    const kind=track?9:road?.[0]??(air?6:8),width=track?(sub==='narrow_gauge'?2.35:3.2):(p.ramp===1&&road?M.min(road[1],6.0):road?.[1])??(air?(c==='runway'?42:18):facility==='pier'?4.8:3.1);
     const flags=structure==='bridge'?(Number(p.layer)>1?4:1):0;
     for(const line of item.parts){
      let cur=[];
-     const flush=()=>{if(cur.length>=2)roads.push({kind,width,flags,pts:cur,type:track?'rail':air?c:facility||'road'});cur=[]};
+     const flush=()=>{if(cur.length>=2)roads.push({kind,width,flags,pts:cur,type:track?(light?'lightrail':'rail'):air?c:facility||'road'});cur=[]};
      for(let k=1;k<line.length;k++){
       const seg=clipSeg(line[k-1],line[k],e);if(!seg){flush();continue}
       const [a,b]=seg.map(v=>project(api,t,...v,e));
@@ -181,9 +181,14 @@ function prepare(layers,t,api,hasOld,ground){
  }
  // Providers can expose the same polygon in landcover and park. Only drop
  // exact matches after clipping (orientation and first vertex irrelevant).
- const surfaces=new Set();
+ const surfaces=new Set(),named=new Map();
  return {roads,facilities:facilities.filter(f=>{
-    if(!f.ring)return true;
+    if(!f.ring){
+      const n=f.name?.normalize('NFKC').trim();if(!n||!['ferry_terminal','dock','marina','drinking_water'].includes(f.type))return true;
+      const k=f.type+':'+n,list=named.get(k)||[];
+      if(list.some(p=>Math.hypot(p[0]-f.point[0],p[1]-f.point[1])<12))return false;
+      list.push(f.point);named.set(k,list);return true;
+    }
     const sig=r=>r.map(p=>p.map(x=>Math.round(x*2)).join(',')).sort().join(';');
     const k=sig(f.ring)+'|'+f.holes.map(sig).sort().join('|');
     if(surfaces.has(k))return false;surfaces.add(k);return true;
@@ -213,11 +218,11 @@ function dedupCourts(rows,eligible){
  }
  return rows.filter(x=>!drop.has(x))
 }
-function install(api,{grade,scope,openTiles}){
+function install(api,{grade,scope,openTiles,officialRailOn}){
  const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
  if(!api.buildRoads||!api.insideLegacy||!api.triangulate)return null;
  const detailAPI={...api,inDetailScope:scope?.contains||api.insideLegacy};
- const root=new Group;root.name='北部＋中部｜3D 道路及設施補充';m.scene.add(root);
+ const root=new Group;root.name='全區近景｜3D 道路及設施補充';m.scene.add(root);
  const rm=new MeshStandardMaterial({vertexColors:true,roughness:.92,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  const fm=new MeshStandardMaterial({vertexColors:true,roughness:.88,side:2});
  const roadBtn=document.getElementById('detail3d-roads'),facBtn=document.getElementById('detail3d-facilities'),railBtn=document.getElementById('detail3d-rail'),text=document.getElementById('detail3d-status');
@@ -225,7 +230,9 @@ function install(api,{grade,scope,openTiles}){
  let roads=q.has('detail3d'),facilities=roads,rail=roads,last=0,busy=0,rank=[],previousText='';
  const releaseMesh=(o)=>{if(o){o.removeFromParent();o.geometry.dispose()}};
  const roadToggle=()=>{roadBtn?.setAttribute('aria-pressed',String(roads));facBtn?.setAttribute('aria-pressed',String(facilities));railBtn?.setAttribute('aria-pressed',String(rail));last=0};
- const applyVisibility=(rec)=>{if(rec.r)rec.r.visible=roads;if(rec.f)rec.f.visible=facilities;if(rec.fl)rec.fl.visible=facilities;if(rec.rl)rec.rl.visible=rail&&!m.studio?.rail?.active};
+ const applyVisibility=(rec)=>{if(rec.r)rec.r.visible=roads;if(rec.f)rec.f.visible=facilities;if(rec.fl)rec.fl.visible=facilities;if(rec.rl)rec.rl.visible=rail&&!m.studio?.rail?.active;
+   if(rec.lr)rec.lr.visible=rail&&!m.studio?.rail?.active&&!officialRailOn?.()};
+
  const toggle=()=>{for(const rec of store.values())applyVisibility(rec);roadToggle();update()};
  if(roadBtn)roadBtn.onclick=()=>{roads=!roads;toggle()};
  if(facBtn)facBtn.onclick=()=>{facilities=!facilities;toggle()};
@@ -303,8 +310,8 @@ function install(api,{grade,scope,openTiles}){
  const mesh=(g,mat,name)=>{if(!g||!g.getAttribute('position')?.count)return;if(!Number.isFinite(g.boundingSphere?.radius)){g.dispose();return;}const o=new Mesh(g,mat);o.name=name;o.receiveShadow=true;o.matrixAutoUpdate=false;root.add(o);return o};
  function refresh(rec,sig){
   const parsed=prepare(rec.layers,rec,detailAPI,matching,sample),l=parsed.roads,f=parsed.facilities;
-  releaseMesh(rec.r);releaseMesh(rec.f);releaseMesh(rec.fl);releaseMesh(rec.rl);rec.r=rec.f=rec.fl=rec.rl=null;
-  const rr=l.filter(o=>o.type==='road'),ff=l.filter(o=>o.type!=='road'&&o.type!=='rail'),tt=l.filter(o=>o.type==='rail');
+  releaseMesh(rec.r);releaseMesh(rec.f);releaseMesh(rec.fl);releaseMesh(rec.rl);releaseMesh(rec.lr);rec.r=rec.f=rec.fl=rec.rl=rec.lr=null;
+  const rr=l.filter(o=>o.type==='road'),ff=l.filter(o=>!['road','rail','lightrail'].includes(o.type)),tt=l.filter(o=>o.type==='rail'),ll=l.filter(o=>o.type==='lightrail');
   // Centre lines were preflighted; for a strip edge just over the visible DEM
   // border, use the immediately adjacent sampled surface, never a distant tile centre.
   const h=(x,z)=>{
@@ -317,8 +324,9 @@ function install(api,{grade,scope,openTiles}){
   if(rr.length)rec.r=mesh(api.buildRoads(rr,h),rm,'3D 道路與高架補線');
   if(ff.length)rec.fl=mesh(api.buildRoads(ff,h),rm,'3D 設施｜碼頭、月台與滑行道');
   if(tt.length)rec.rl=mesh(api.buildRoads(tt,h),rm,'3D 鐵路補線｜地面及高架路基（示意）');
+  if(ll.length)rec.lr=mesh(api.buildRoads(ll,h),rm,'3D 鐵路補線｜輕軌路基（示意）');
   if(f.length)rec.f=mesh(buildFacility(f),fm,'3D 設施｜場地、月台與站點');
-  rec.count={roads:rec.r?rr.length:0,bridges:rec.r?rr.filter(o=>o.flags).length:0,rail:rec.rl?tt.length:0,railBridges:rec.rl?tt.filter(o=>o.flags).length:0,facility:(rec.f?f.length:0)+(rec.fl?ff.length:0),tunnels:parsed.hidden.tunnels,matched:parsed.hidden.duplicate,pendingGrade:parsed.hidden.grade};
+  rec.count={ports:rec.f?f.filter(o=>['ferry_terminal','dock','marina'].includes(o.type)).length:0,roads:rec.r?rr.length:0,bridges:rec.r?rr.filter(o=>o.flags).length:0,rail:rec.rl?tt.length:0,lightRail:rec.lr?ll.length:0,railBridges:(rec.rl?tt.filter(o=>o.flags).length:0)+(rec.lr?ll.filter(o=>o.flags).length:0),facility:(rec.f?f.length:0)+(rec.fl?ff.length:0),tunnels:parsed.hidden.tunnels,matched:parsed.hidden.duplicate,pendingGrade:parsed.hidden.grade};
   rec.sig=sig;
  }
  async function request(t){
@@ -335,7 +343,7 @@ function install(api,{grade,scope,openTiles}){
   const target=m.controls.target,range=m.camera.position.distanceTo(target);
   const active=(roads||facilities||rail)&&range<6100&&detailAPI.inDetailScope(target.x,target.z)&&!m.studio?.rail?.isolated;
   root.visible=!!active;
-  if(!active){if(roads||facilities||rail)say('請拉近至大台北原區、桃園、基隆、新竹、苗栗、台中或彰化；其他區域原圖層保留。');else say('開啟圖層，再拉近看道路及設施。');return}
+  if(!active){if(roads||facilities||rail)say('請拉近至有近景圖層的區域，或使用上方快速定位；未納入區域保留原圖層。');else say('開啟圖層，再拉近看道路及設施。');return}
   const [tx,ty]=coords(...api.worldToGeo(target.x,target.z)),ix=M.floor(tx),iy=M.floor(ty);
   rank=[];
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
@@ -345,7 +353,7 @@ function install(api,{grade,scope,openTiles}){
    rank.push({id:x+'/'+y,tx:x,ty:y,d,x:X,z:Z})
   }
   rank.sort((a,b)=>a.d-b.d);rank=rank.slice(0,m.quality==='low'?4:7);
-  for(const [id,r] of store)if(!rank.some(k=>k.id===id)||r.retry&&now>r.retry){releaseMesh(r.r);releaseMesh(r.f);releaseMesh(r.fl);releaseMesh(r.rl);store.delete(id)}
+  for(const [id,r] of store)if(!rank.some(k=>k.id===id)||r.retry&&now>r.retry){releaseMesh(r.r);releaseMesh(r.f);releaseMesh(r.fl);releaseMesh(r.rl);releaseMesh(r.lr);store.delete(id)}
   for(const t of rank)if(busy<2&&!store.has(t.id))void request(t);
   const old=legacyPaths(ix,iy);if(old.ids!==previousLegacy){matching=old.index();previousLegacy=old.ids}
   const revision=m.nationalTerrain?.stats?.().surfaceRevision??0;
@@ -363,7 +371,7 @@ function install(api,{grade,scope,openTiles}){
   const changed=ordered.find(r=>signatures.has(r)&&r.sig===undefined)||
     ordered.find(r=>signatures.has(r)&&signatures.get(r)!==r.sig);
   if(changed)try{refresh(changed,signatures.get(changed))}catch(err){changed.retry=now+35000;console.warn('A21 3D 街區:',err.message)}
-  let total={roads:0,bridges:0,rail:0,railBridges:0,facility:0,tunnels:0,matched:0,pendingGrade:0},loaded=0,errors=0;
+  let total={ports:0,roads:0,bridges:0,rail:0,lightRail:0,railBridges:0,facility:0,tunnels:0,matched:0,pendingGrade:0},loaded=0,errors=0;
   for(const rec of ordered){
    if(rec.retry){errors++;continue}if(!rec.layers)continue;
    applyVisibility(rec);
@@ -371,7 +379,7 @@ function install(api,{grade,scope,openTiles}){
    for(const k of Object.keys(total))total[k]+=rec.count[k];
   }
   lastStats={...total,loaded,errors,tileIds:[...store.values()].filter(o=>o.count).map(o=>o.id)};
-  say((loaded?((scope?.name(target.x,target.z)||'')+'｜附近補充：'+total.roads+' 段道路（'+total.bridges+' 段高架）／'+total.facility+' 筆設施／'+total.rail+' 段鐵路（'+total.railBridges+' 段高架）'):('等待附近圖資／貼地高程…'))+(total.matched?'｜沿用原道路 '+total.matched+' 段': '')+(errors?'｜'+errors+' 個圖磚暫未載入':''));
+  say((loaded?((scope?.name(target.x,target.z)||'')+'｜附近補充：'+total.roads+' 段道路（'+total.bridges+' 段高架）／'+total.facility+' 筆設施／'+total.rail+' 段鐵路／'+total.lightRail+' 段輕軌（'+total.railBridges+' 段高架）'):('等待附近圖資／貼地高程…'))+(total.matched?'｜沿用原道路 '+total.matched+' 段': '')+(errors?'｜'+errors+' 個圖磚暫未載入':''));
  }
  let lastStats={};
  return {root,update,stats:()=>({...lastStats,roadsOn:roads,facilitiesOn:facilities,railOn:rail,visible:root.visible,railSceneActive:!!m.studio?.rail?.active})}

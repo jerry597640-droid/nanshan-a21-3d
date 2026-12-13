@@ -139,9 +139,9 @@ window.installA21Nation=(api)=>{
    m.route?.toggle?.(false);m.cameraRig.setAutoOrbit(false);if(m.studio?.tracking)m.studio.close?.(false);m.cameraRig.districtFitActive=false;
    controls.maxDistance=950000;controls.maxTargetRadius=880000
  }
- function go({lon,lat,height=1060,national=false,approach}){
+ function go({lon,lat,height=1060,national=false,approach,terrainHint}){
    picked=null;document.getElementById('native-building-info').textContent='';stopOtherFlights();const [x,z]=api.geoToWorld(lon,lat);
-   const ground=national?0:h(x,z);
+   const ground=national?0:(reliable(x,z)?.y??terrainHint??h(x,z));
    const p=new Vector3(x,ground,z);const pos=new Vector3(x+height*(national?0:approach?.[0]??.58),ground+height,z+height*(national?.09:approach?.[1]??.72));
    m.cameraRig.flyTo(pos,p,1.5);
  }
@@ -193,7 +193,7 @@ window.installA21Nation=(api)=>{
  const keelung=window.A21KeelungUrban?.install?.(api,{go,ground:(x,z)=>grade(x,z)?.y})||null;
  const ships=window.A21KeelungShips?.install?.(api,{go})||null;
  const fuxing=window.A21Fuxing?.install?.(api,{go,grade})||null;
- const street3d=window.A21Street3D?.install?.(api,{grade,scope,openTiles:prepareTiles})||null;
+ const street3d=window.A21Street3D?.install?.(api,{grade,scope,openTiles:prepareTiles,officialRailOn:()=>transit?.state?.rail===true})||null;
  const detailPlaces=Object.freeze({
    taipei:{lon:121.5171,lat:25.0477,height:430},keelung:{lon:121.7398,lat:25.1295,height:430},
    fuxing:{lon:121.7258799,lat:25.1487798,height:395},taoyuan:{lon:121.3133,lat:24.989,height:430},
@@ -203,7 +203,21 @@ window.installA21Nation=(api)=>{
    sanyi:{lon:120.7733,lat:24.4149,height:485},
    taichung:{lon:120.686869,lat:24.137066,height:435},
    changhua:{lon:120.538205,lat:24.081672,height:425},
-   bagua:{lon:120.552,lat:24.078,height:480}
+   bagua:{lon:120.552,lat:24.078,height:480},
+   "chiayi":{lon:120.441586,lat:23.479902,height:415},
+   "chiayi-hsr":{lon:120.323789,lat:23.459236,height:445},
+   "tainan":{lon:120.213325,lat:22.997138,height:425},
+   "kaohsiung":{lon:120.302557,lat:22.639531,height:425},
+   "kaohsiung-harbor":{lon:120.2735,lat:22.6198,height:490},
+   "pingtung":{lon:120.486127,lat:22.668853,height:425},
+   "donggang":{lon:120.444263,lat:22.468623,height:450},
+   "taitung":{lon:121.122433,lat:22.793462,height:425},
+   "hualien":{lon:121.60095,lat:23.992639,height:425},
+   "yilan":{lon:121.75831,lat:24.754558,height:425},
+   "alishan":{lon:120.804344,lat:23.510001,height:445,terrainHint:2225},
+   "tainan-temple":{lon:120.20453945,lat:22.99064683,height:430},
+   "hualien-town":{lon:121.60832047,lat:23.97625139,height:430},
+   "fugang":{lon:121.19165,lat:22.790925,height:470}
  });
  const place=document.getElementById('detail3d-place');if(place)place.onchange=()=>{if(detailPlaces[place.value])go(detailPlaces[place.value])};
  let showBase;
