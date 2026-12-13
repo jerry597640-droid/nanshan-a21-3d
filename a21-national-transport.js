@@ -272,6 +272,7 @@
       manager.scene.remove(group);
     }
     ensure("bridge");
-    return {group,state,focusBridge,focusPort,toggleBridge:force=>toggle("bridge",force),toggleRail:force=>toggle("rail",force),togglePorts:force=>toggle("ports",force),update,dispose};
+    const localRailOverride=(active)=>{rail.visible=state.rail&&!active};
+    return {group,state,focusBridge,focusPort,localRailOverride,toggleBridge:force=>toggle("bridge",force),toggleRail:force=>toggle("rail",force),togglePorts:force=>toggle("ports",force),update,dispose};
   };
 })();

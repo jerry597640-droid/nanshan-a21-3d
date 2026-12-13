@@ -173,6 +173,14 @@ function prepare(layers,t,api,hasOld,ground){
      if(!outer){if(f&&clip.length>=3&&clip.every(v=>cover(...v))){f.holes.push(clip);f.tileEdges.push(boundary)}continue}
      f=null;if(clip.length<3||clip.length>300||!clip.every(v=>cover(...v)))continue;
      const area=M.abs(signed(clip));if(area<8||area>260000)continue;
+     // Named underground Formosa Boulevard platform samples sometimes lack
+     // negative layer tags in the source. Never render these as surface plazas.
+     if(type==='platform'){
+      const x=clip.reduce((s,p)=>s+p[0],0)/clip.length,z=clip.reduce((s,p)=>s+p[1],0)/clip.length;
+      if([[120.302983,22.631249],[120.301841,22.631196],[120.3029966,22.6313987]].some(ll=>{
+        const [X,Z]=api.geoToWorld(...ll);return Math.hypot(X-x,Z-z)<44;
+      }))continue;
+     }
      if(type==='apron'&&clip.some(v=>airportModel(...v,api)))continue;
      f={ring:clip,holes:[],tileEdges:[boundary],type,tint:facilityClasses.get(type)};facilities.push(f);
     }

@@ -9,7 +9,7 @@
     <script src="./transport-bridge.js" defer></script>
     <script src="./transport-roads-ports.js" defer></script>
     <script src="./a21-national-terrain.js?v=street2" defer></script>
-    <script src="./a21-national-transport.js" defer></script>
+    <script src="./a21-national-transport.js?v=khmetro1" defer></script>
     <script src="./a21-building-rules.js?v=facade1" defer></script>
     <script src="./a21-county-audit-data.js?v=county1" defer></script>
     <script src="./a21-county-audit.js?v=county1" defer></script>
@@ -24,11 +24,13 @@
     <script src="./a21-fuxing.js?v=kl-fuxing1" defer></script>
     <script src="./a21-detail-south.js?v=street4" defer></script>
     <script src="./a21-detail-extent.js?v=street4" defer></script>
-    <script src="./a21-street3d.js?v=dagang1" defer></script>
+    <script src="./a21-street3d.js?v=khmetro1" defer></script>
     <script src="./a21-taichung-audit-data.js?v=street3" defer></script>
     <script src="./a21-taichung-audit.js?v=street3" defer></script>
     <script src="./a21-dagang.js?v=dagang1" defer></script>
-    <script src="./a21-national.js?v=dagang1" defer></script>
+    <script src="./a21-kmr-data.js?v=khmetro1" defer></script>
+    <script src="./a21-kmr.js?v=khmetro1" defer></script>
+    <script src="./a21-national.js?v=khmetro1" defer></script>
     <script type="module" src="./a21-national-launch.js?v=street2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
@@ -92,6 +94,12 @@
 #dag-quick button{background:#d2edf8;color:#102b3d;border:1px solid #a4c7d7;border-radius:.38rem;padding:.3rem .36rem;min-height:34px;cursor:pointer;font:600 13px system-ui,sans-serif}
 #dag-quick button[aria-pressed=true]{background:#ffdc92;color:#42280d}
 #dag-quick button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+
+#khm-quick{position:fixed;z-index:121;left:50%;bottom:calc(max(.65rem,env(safe-area-inset-bottom)) + 48px);transform:translateX(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;max-width:calc(100vw - 8px);background:#142c3ef7;color:#eefaff;border:1px solid #9acbe3;border-radius:.55rem;padding:.3rem;box-shadow:0 4px 15px #0006;font:600 13px system-ui,sans-serif}
+#khm-quick[hidden],body:has(#native-national-panel[open]) #khm-quick,body:has(#khm-quick:not([hidden])) #dag-quick{display:none}
+#khm-quick button{min-height:35px;border-radius:.4rem;border:1px solid #a1c3d6;background:#d6edf6;color:#102c3d;padding:0 .38rem;font:600 13px system-ui,sans-serif;cursor:pointer}
+#khm-quick button:disabled{opacity:.55;cursor:default}
+#khm-quick button:focus-visible{outline:2px solid #ffdc92;outline-offset:2px}
 </style></head>
   <body>
     <div id="app">
@@ -100,6 +108,7 @@
       <div id="hud-root"></div>
     </div>
     <div id="dag-quick" role="group" aria-label="大港橋 3D 操作" hidden><span>大港橋</span><button id="dag-quick-top" type="button">俯視</button><button id="dag-quick-shore" type="button">岸邊</button><button id="dag-quick-toggle" type="button" aria-pressed="false">開啟 90°</button></div>
+    <div id="khm-quick" role="group" aria-label="高雄捷運及輕軌 3D 操作" hidden><span id="khm-qname">高雄軌道</span><button type="button" id="khm-qmenu">選車站</button><button type="button" id="khm-qs">地下剖面</button><button type="button" id="khm-qp">暫停</button></div>
     <nav id="model-data-nav" aria-label="原地圖全台擴展">
       <details id="native-national-panel">
         <summary id="nation-window-launch">全台 3D 地圖</summary>
@@ -128,6 +137,15 @@
             <div id="detail3d-status" aria-live="polite">開啟圖層，再拉近看道路及設施。</div>
             <small>保留原北、中部近景範圍，新增嘉義市／縣、台南、高雄、屏東、台東、花蓮、宜蘭。建築沿用公開輪廓；低畫質保留量體，中、高畫質拉近可看屋頂與入口細節。道路按公開中心線與分類補建，橋面、淨寬、標線與設施尺寸為示意，不是測量或行車導航。隧道不畫到地面；公園依輪廓畫界線、保留水面與航照；點位資料只顯示小型 3D 標誌，並非實測外形。公開補線含地面／高架鐵路、窄軌與輕軌；開啟既有捷運輕軌時不重複疊繪輕軌。渡輪站、遊艇港與碼頭點位只標示位置。高架高程與軌道寬度為示意。台中站周邊另用市府輪廓補建 6 筆，模型高度按公開樓層推估。以目前載入圖磚核對，未逐棟或逐設施實測。</small>
             <small><a href="https://data.gov.tw/dataset/7442" target="_blank" rel="noopener">國土測繪中心區界</a> · <a href="https://data.gov.tw/dataset/158889" target="_blank" rel="noopener">臺中市建物 GIS</a> · <a href="https://openmaptiles.org/docs/schema/" target="_blank" rel="noopener">OpenMapTiles 分層</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a></small>
+          </details>
+          <details class="county-audit" id="khm-panel">
+            <summary>高雄捷運・環狀輕軌｜3D 站體與車廂</summary>
+            <select id="khm-place" aria-label="高雄捷運與輕軌選站"></select>
+            <div class="nation-buttons"><button type="button" id="khm-on" aria-pressed="false">高雄軌道近景</button><button type="button" id="khm-stations" aria-pressed="true">站體</button><button type="button" id="khm-tracks" aria-pressed="true">軌道</button><button type="button" id="khm-trains" aria-pressed="true">車廂</button><button type="button" id="khm-section" aria-pressed="false">地下剖面</button><button type="button" id="khm-play" aria-pressed="true">暫停</button></div>
+            <select id="khm-stock" aria-label="輕軌車型"><option value="citadis">輕軌｜Alstom Citadis 305</option><option value="caf">輕軌｜CAF Urbos 3</option></select>
+            <div id="khm-status">選站可看高雄軌道近景。</div><small id="khm-brief"></small>
+            <small>紅線、橘線、環狀輕軌依公開線位選站。地下站預設不顯示列車；剖面是抬高示意，非地面位置。多數站體為標準化模型；月台深度、高架高程、車體外觀、停站時序皆非竣工或即時營運資料。</small>
+            <small><a href="https://www.krtc.com.tw/Guide/guide_map?OpBrowser=1" target="_blank" rel="noopener">高雄捷運營運路網</a> · <a href="https://data.gov.tw/dataset/73222" target="_blank" rel="noopener">國土測繪中心捷運線形</a> · <a href="https://data.gov.tw/dataset/102183" target="_blank" rel="noopener">環狀輕軌車站座標</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM contributors：部分出口與月台</a></small>
           </details>
           <details class="county-audit" id="dag-panel">
             <summary>高雄大港橋｜水平旋轉 3D</summary>
