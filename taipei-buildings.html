@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>台北車站・中山北路・市民大道｜官方 3D 建物</title>
+<link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/light/main.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#142533;color:#eaf3f7;font:15px system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}header{padding:.6rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}h1{font-size:1.15rem;margin:0}a{color:#b8e8ff}main{min-height:0;display:grid;grid-template-columns:minmax(235px,294px) minmax(0,1fr)}aside{overflow:auto;padding:1rem;background:#1c3344;overscroll-behavior:contain}#map{min-width:0;min-height:0;background:#334d5b}fieldset{border:1px solid #668598;margin:.4rem 0 .75rem;padding:.5rem .65rem;border-radius:8px}legend,label{font-weight:650}select,button{display:block;width:100%;min-height:42px;margin:.3rem 0;padding:.35rem .55rem;font:inherit;border-radius:7px;border:1px solid #9bb5c4}button{background:#d5f3ff;color:#143040;text-align:left;cursor:pointer}button[aria-pressed=true]{background:#ffda81;color:#2f2510}button:disabled{opacity:.6;cursor:default}summary{cursor:pointer;font-weight:650}p{margin:.45rem 0 .75rem;line-height:1.5}#status{min-height:3em;color:#c7f1d9}#status.err{color:#ffd493}small{display:block;line-height:1.5}#layers{display:flex;gap:.4rem}#layers button{text-align:center}a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffd171;outline-offset:2px}
+@media(max-width:720px){main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}aside{max-height:43dvh;padding:.55rem .75rem}header{padding:.45rem .75rem}h1{font-size:1rem}fieldset{margin:.2rem 0 .4rem}#status{min-height:0;margin:.25rem 0;font-size:.86rem}}
+</style></head><body>
+<header><a href="./" aria-label="返回南山 A21 主場景">← 原主場景</a><h1>台北車站・中山北路・市民大道｜官方 3D 建物</h1></header>
+<main><aside aria-label="圖層及視角">
+<label for="place">定位路段</label><select id="place">
+<optgroup label="台北車站"><option value="station">台北車站站房</option><option value="front">站前商圈</option><option value="q">京站・轉運站</option></optgroup>
+<optgroup label="中山北路"><option value="north1">中山北路・南京東路</option><option value="north2">中山北路・民權東路</option><option value="north3">中山北路・圓山</option><option value="north4">中山北路・士林</option><option value="north5">中山北路・天母</option></optgroup>
+<optgroup label="市民大道"><option value="west">市民大道・北門</option><option value="center">市民大道・中山北路口</option><option value="meshWest">市民大道・新生北路</option><option value="meshMid">市民大道・復興南路</option><option value="meshEast">市民大道・光復南路</option><option value="songshan">市民大道・松山車站</option><option value="nangang">市民大道・南港車站</option></optgroup>
+</select>
+<fieldset><legend>比較圖層</legend><div id="layers"><button id="lod" type="button" aria-pressed="true">114 年建物白模</button><button id="mesh" type="button" aria-pressed="false">市民大道實景</button></div></fieldset>
+<p id="coverage"></p><p id="status" role="status" aria-live="polite">正在連線至 3D 圖資服務…</p>
+<p><a id="earth" target="_blank" rel="noopener noreferrer" href="https://earth.google.com/web/@25.04772,121.51711,0a,850d,35y,0h,45t,0r">在 Google Earth 開啟同一位置 ↗</a></p>
+<details><summary>圖資來源與限制</summary><small><a href="https://uddtp.gitbook.io/tpgis/ch6/6.2" target="_blank" rel="noopener noreferrer">臺北市都發局 I3S</a>：114 年建物白模及市民大道沿線航測網格，直接串流。白模不是實際立面；實景網格覆蓋有限，範圍內亦可能有缺口或年代差。Google Earth 僅另開對照，本站不擷取其資料。僅供視覺查閱，不作現況測量或工程設計依據。<br><a href="https://historygis.udd.gov.taipei/" target="_blank" rel="noopener noreferrer">開啟臺北市官方歷史圖資圖台 ↗</a></small></details>
+</aside><div id="map" aria-label="官方 3D 圖台"></div></main>
+<script src="https://js.arcgis.com/4.34/"></script>
+<script>
+(() => {
+const bases='https://www.historygis.udd.gov.taipei/arcgis/rest/services/Hosted/';
+const src={lod:bases+'LOD1_2025/SceneServer/layers/0',mesh:bases+'mesh_202504/SceneServer/layers/0'};
+const bounds=[121.53259735,25.04135404,121.57860376,25.05153235];
+const points={
+ station:[121.51711,25.04772,560],front:[121.5159,25.04639,520],q:[121.51795,25.04916,510],
+ north1:[121.52205,25.05216,545],north2:[121.52250,25.06278,540],north3:[121.52237,25.07303,660],north4:[121.52589,25.09410,660],north5:[121.52932,25.11917,650],
+ west:[121.51063,25.04918,625],center:[121.52091,25.04931,550],meshWest:[121.53324,25.04713,620],meshMid:[121.54392,25.04589,610],meshEast:[121.55757,25.04499,620],
+ songshan:[121.57895,25.04977,620],nangang:[121.60709,25.05370,730]};
+const $=id=>document.getElementById(id), place=$('place'), status=$('status');
+if(Object.hasOwn(points,new URLSearchParams(location.search).get('site')))place.value=new URLSearchParams(location.search).get('site');
+let epoch=0,timer=0;
+function inside([x,y]){return x>=bounds[0]&&x<=bounds[2]&&y>=bounds[1]&&y<=bounds[3]}
+function setStatus(t,b=false){status.textContent=t;status.classList.toggle('err',b)}
+function coverage(){const p=points[place.value], inMesh=inside(p);$('mesh').disabled=!inMesh;$('coverage').textContent=inMesh?'此定位點在市府實景網格的外框內，可比較實景與白模；外框內不保證每處都有網格。':'此定位點在市府實景外框外，使用 114 年建物白模；不以模擬貼圖冒充實景。';$('earth').href='https://earth.google.com/web/@'+p[1]+','+p[0]+',0a,'+Math.round(p[2]*1.45)+'d,35y,0h,45t,0r';return inMesh}
+coverage();
+if(typeof window.require!=='function'){setStatus('3D 瀏覽元件未載入。請重新整理，或先用 Google Earth 對照。',true);return}
+timer=setTimeout(()=>setStatus('3D 瀏覽元件載入較久。請確認網路，也可先用 Google Earth 對照。',true),18000);
+require(['esri/Map','esri/views/SceneView','esri/layers/SceneLayer','esri/layers/IntegratedMeshLayer','esri/layers/TileLayer','esri/Basemap'],
+ (Map,SceneView,SceneLayer,IntegratedMeshLayer,TileLayer,Basemap)=>{
+ clearTimeout(timer);
+ const base=new Basemap({title:'Esri World Imagery',baseLayers:[new TileLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer'})]});
+ const lod=new SceneLayer({url:src.lod,title:'臺北市 114 年建物白模'});
+ const mesh=new IntegratedMeshLayer({url:src.mesh,title:'市民大道沿線實景網格',visible:false});
+ const layers={lod,mesh}, map=new Map({basemap:base,layers:[lod,mesh]});
+ function camera(){const [x,y,z]=points[place.value];return {position:{longitude:x,latitude:y-z*Math.tan(52*Math.PI/180)/111195,z,spatialReference:{wkid:4326}},heading:0,tilt:52}}
+ const view=new SceneView({container:'map',map,camera:camera(),viewingMode:'global',qualityProfile:'medium',environment:{atmosphereEnabled:true,starsEnabled:false}});
+ let desired=inside(points[place.value])&&/^mesh/.test(place.value)?'mesh':'lod';
+ function buttons(mode){for(const k of ['lod','mesh'])$(k).setAttribute('aria-pressed',String(k===mode))}
+ async function switchLayer(mode,move){
+  const id=++epoch;desired=mode;
+  const layer=layers[mode], inMesh=coverage();
+  if(mode==='mesh'&&!inMesh)return switchLayer('lod',move);
+  buttons(mode); setStatus('正在載入 '+layer.title+'…');let limit;
+  try{
+   if(move)await view.goTo(camera(),{animate:false});
+   await Promise.race([layer.load(),new Promise((_,reject)=>{limit=setTimeout(()=>reject(new Error('timeout')),18000)})]);
+   clearTimeout(limit);if(id!==epoch)return;
+   layers.lod.visible=mode==='lod';layers.mesh.visible=mode==='mesh';
+   const lv=await view.whenLayerView(layer);if(id!==epoch)return;
+   setStatus(layer.title+'｜圖層已連線，移動視角時仍會串流補載。');
+   window.a21Official={view,layers,active:mode,layerView:lv};
+  }catch(e){
+   clearTimeout(limit);if(id!==epoch)return;
+   if(mode==='mesh'){await switchLayer('lod',false);if(desired==='lod'&&id+1===epoch)setStatus('實景網格未能載入，已切回白模。',true)}
+   else setStatus('官方白模暫時無法載入。請重新整理，或用 Google Earth 對照。',true);
+  }
+ }
+ $('lod').onclick=()=>switchLayer('lod',false);$('mesh').onclick=()=>switchLayer('mesh',false);
+ place.onchange=()=>{const p=new URL(location.href);p.searchParams.set('site',place.value);history.replaceState(null,'',p);switchLayer(inside(points[place.value])&&/^mesh/.test(place.value)?'mesh':'lod',true)};
+ const initLimit=setTimeout(()=>{if(!view.ready)setStatus('3D 初始化較久，請確認網路與瀏覽器的硬體加速設定。',true)},25000);
+ view.when(()=>{clearTimeout(initLimit);switchLayer(desired,false)},()=>{clearTimeout(initLimit);setStatus('無法啟動 3D。請確認瀏覽器已開啟硬體加速，或用 Google Earth 對照。',true)});
+ },()=>{clearTimeout(timer);setStatus('3D 瀏覽元件未載入。請重新整理，或先用 Google Earth 對照。',true)});
+})();
+</script></body></html>
