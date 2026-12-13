@@ -17,10 +17,12 @@
     <script src="./a21-taipei-materials.js?v=tp2" defer></script>
     <script src="./a21-taipei-detail.js?v=tp2" defer></script>
     <script src="./a21-keelung-urban-data.js?v=kl1" defer></script>
-    <script src="./a21-keelung-urban.js?v=kl-ground1" defer></script>
+    <script src="./a21-keelung-urban.js?v=kl-fuxing1" defer></script>
     <script src="./a21-keelung-ship-routes.js?v=kl-ships1" defer></script>
     <script src="./a21-keelung-ships.js?v=kl-ships1" defer></script>
-    <script src="./a21-national.js?v=kl-ships1" defer></script>
+    <script src="./a21-fuxing-data.js?v=kl-fuxing1" defer></script>
+    <script src="./a21-fuxing.js?v=kl-fuxing1" defer></script>
+    <script src="./a21-national.js?v=kl-fuxing1" defer></script>
     <script type="module" src="./a21-national-launch.js?v=kl-ground1"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
@@ -123,6 +125,21 @@
           <button type="button" aria-pressed="false" id="a21-tp-colors">切換前版色調</button>
           <div id="a21-tp-card" aria-live="polite"></div>
           <small>色塊為模型近似色，非現場色票。配色切換不會改動幾何；青線為公開輪廓。</small>
+          </details>
+          <details class="county-audit" id="fx-panel"><summary>基隆｜復興路 × 德安路</summary>
+            <select id="fx-choose" aria-label="逐棟定位復興路模型">
+              <option value="all">復興路口總覽</option><option value="star">新橫濱星野區・8 棟</option><option value="dream">夢悅城・7 棟</option>
+            </select>
+            <div class="nation-buttons"><button type="button" id="fx-street">路口低角度</button><button type="button" id="fx-look">總覽定位</button><button type="button" id="fx-outline" aria-pressed="false">公開底層輪廓</button></div>
+            <div id="fx-status" role="status">選一棟可核對樓層級、估算高度與採用輪廓。</div>
+            <small>星野區的公開輪廓是 4 組連體外框，依空照拆成 8 塔；星野編號是圖台識別碼。夢悅城棟別依公開案場圖對位，非測繪。建照整案高度 49.9／72 m；各棟高度、陽台尺寸與材質均為展示值。附近其他建物保留原圖資。</small>
+            <small><a id="fx-outline-source" hidden target="_blank" rel="noopener">所選棟公開外框</a> ·
+              <a target="_blank" rel="noopener" href="https://master.klcg.gov.tw/bupic/IDCheck?canflag=1&amp;id=26822817266127872747&amp;index_key=10710005000">星野區建照</a> ·
+              <a target="_blank" rel="noopener" href="https://master.klcg.gov.tw/bupic/IDCheck?canflag=1&amp;id=26802815266227812748&amp;index_key=10710005100">夢悅城建照</a> ·
+              <a target="_blank" rel="noopener" href="https://www.runlong.com.tw/construction_page.php?SN=16">建商外觀資料</a> ·
+              <a target="_blank" rel="noopener" href="https://newhouse.591.com.tw/129772/album/view?cate=logo&amp;index=0">公開案場圖</a> ·
+              <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OSM 輪廓</a>
+            </small>
           </details>
           <details class="county-audit"><summary>基隆市區建物</summary>
             <select id="kl-urban-place" aria-label="基隆市區建物快速定位"><option value="">選擇基隆建物</option><option value="central">基隆市區一覽</option></select>

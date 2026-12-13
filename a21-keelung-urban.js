@@ -13,6 +13,7 @@
   return base.length!==t.buildings.length
  }
  function maskLive(r,x,y){
+  if(globalThis.A21Fuxing?.maskLive?.(r,x,y))return true;
   return ready&&D.masks.live.some(q=>+q[0]===x&&+q[1]===y&&Math.abs(q[2]-r.x)<1.2&&Math.abs(q[3]-r.z)<1.2&&Math.abs(q[4]-r.area)<9&&Math.abs(q[5]-r.h)<.015)
  }
  const review={
