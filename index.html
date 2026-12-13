@@ -35,7 +35,44 @@
 .nation-panel{position:absolute;bottom:calc(100% + 8px);left:0;width:min(340px,87vw);padding:.65rem;background:#142937f5;border:1px solid #8ab3cb;border-radius:.7rem;color:#ecf5fb;font:14px system-ui,sans-serif;box-shadow:0 5px 20px #0007}
 .nation-panel{max-height:65dvh;overflow:auto;overscroll-behavior:contain}.county-audit{margin:.3rem 0;padding:.34rem;border:1px solid #557482;border-radius:.4rem}.county-audit summary{padding:.3rem!important;background:transparent!important;border:0!important;box-shadow:none!important}.county-audit summary::before{content:"▸ "}.county-audit[open] summary::before{content:"▾ " }#a21-tp-card,#native-audit-card{line-height:1.45}#a21-tp-card b,#native-audit-card b{display:block;color:#ffdc9c}#a21-tp-card a,#native-audit-card a{display:inline-block;margin-right:.5rem}.nation-panel .nation-buttons{display:flex;flex-wrap:wrap;gap:4px}.nation-panel button,.nation-panel select{min-height:36px;color:#102c3e;background:#d2edf8;border:1px solid #8daec1;border-radius:6px;padding:4px 7px;font:600 13px system-ui,sans-serif}.nation-panel select{width:100%;margin:.35rem 0}.nation-panel button[aria-pressed=true]{background:#ffdb8a;color:#362614}.nation-panel button:focus-visible,.nation-panel select:focus-visible,#native-national-panel summary:focus-visible{outline:3px solid #ffd171;outline-offset:2px}.nation-panel small{font-size:11px;display:block;margin-top:2px}.nation-panel br{display:none}#native-building-info:not(:empty){color:#f9dc9e;border-left:2px solid #ffc46a;padding:.3rem .4rem;margin:.3rem 0}.nation-panel a{color:#b6e4ff!important;font-size:11px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 .tp-swatches{display:flex;gap:.35rem .65rem;flex-wrap:wrap;font-size:11px;margin:.35rem 0}.tp-swatches span{display:inline-flex;align-items:center;gap:.27rem}.tp-swatches i{width:.85rem;height:.85rem;border:1px solid #f5f0e1;border-radius:2px}.tp-material-note{margin:.38rem 0 0;color:#bce8ce}#a21-tp-card small{margin:.25rem 0 .4rem}
-@media(max-width:480px){.nation-panel{position:fixed;left:3vw;right:3vw;bottom:calc(max(.7rem,env(safe-area-inset-bottom)) + 43px);width:auto;transform:none}}
+/* The header is never inside the scroll region. Keep viewport anchoring even at high page zoom. */
+#model-data-nav{
+  --dock-edge:max(.65rem,env(safe-area-inset-bottom));
+  --panel-floor:calc(var(--dock-edge) + 48px);
+  left:0;right:0;width:max-content;margin-inline:auto;transform:none;bottom:var(--dock-edge);
+  max-width:calc(100vw - 12px);align-items:center;
+}
+#native-national-panel>.nation-panel{
+  position:fixed;left:0;right:0;margin-inline:auto;bottom:var(--panel-floor);
+  width:380px;max-width:calc(100vw - 18px);
+  max-height:min(76vh,calc(100vh - var(--panel-floor) - 10px));
+  max-height:min(76dvh,calc(100dvh - var(--panel-floor) - 10px));
+  box-sizing:border-box;padding:0;display:flex;flex-direction:column;overflow:hidden;
+}
+#native-national-panel:not([open])>.nation-panel{display:none}
+.nation-window-head{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:.3rem;
+  padding:.35rem .5rem;background:#1d3b4b;border-bottom:1px solid #557482;
+}
+.nation-window-head strong{font-size:13px;white-space:nowrap}
+.nation-window-actions{display:flex;gap:.3rem;flex:0 0 auto}
+.nation-window-actions button{
+  display:inline-flex;gap:.22rem;align-items:center;justify-content:center;
+  min-width:60px;min-height:36px;padding:2px 6px;white-space:nowrap;touch-action:manipulation;
+}
+.nation-window-actions button span{font-size:15px;line-height:1}
+.nation-window-body{
+  min-height:0;overflow:auto;overflow-x:hidden;padding:.6rem;
+  overscroll-behavior:contain;scrollbar-gutter:stable;
+}
+.nation-window-body[hidden]{display:none}
+.nation-panel[data-mini=true] .nation-window-head{border-bottom:0}
+@media(max-width:480px){
+  #native-national-panel>.nation-panel{width:auto;left:9px;right:9px}
+}
+@media(max-height:370px){
+  #native-national-panel>.nation-panel{max-height:calc(100dvh - var(--panel-floor) - 7px)}
+}
 </style></head>
   <body>
     <div id="app">
@@ -45,8 +82,16 @@
     </div>
     <nav id="model-data-nav" aria-label="原地圖全台擴展">
       <details id="native-national-panel">
-        <summary>全台 3D 地圖</summary>
-        <div class="nation-panel">
+        <summary id="nation-window-launch">全台 3D 地圖</summary>
+        <div class="nation-panel" id="nation-window" role="region" aria-labelledby="nation-window-title">
+          <div class="nation-window-head">
+            <strong id="nation-window-title">全台 3D 地圖工具</strong>
+            <div class="nation-window-actions">
+              <button type="button" id="nation-window-min" aria-controls="nation-window-body" aria-expanded="true"><span aria-hidden="true">−</span> 縮小</button>
+              <button type="button" id="nation-window-close"><span aria-hidden="true">×</span> 關閉</button>
+            </div>
+          </div>
+          <div class="nation-window-body" id="nation-window-body">
           <div class="nation-buttons"><button id="native-overview" type="button">拉遠看全台</button><button id="native-bridge" type="button">淡江大橋</button><button id="native-earth" type="button">Google Earth 對照</button></div>
           <select id="native-counties" aria-label="22 縣市快速定位">
             <option value="">22 縣市快速定位</option>
@@ -71,9 +116,43 @@
 </details>
           <div class="nation-buttons"><button id="native-estimates" type="button" aria-pressed="false">亮顯推估高度</button></div><small id="native-status">原地圖載入中…</small><small id="native-building-info" aria-live="polite"></small><small>拉近後點選外區建物，可看模型高度及外牆分類。金色僅在啟用時標示高度推估。</small><br>
           <small><a href="./taiwan-3d.html" target="_blank" rel="noopener">官方分棟／交通圖層來源</a> · <a href="https://openmaptiles.org/docs/schema/#building" target="_blank" rel="noopener">建物圖磚定義</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>
+          </div>
         </div>
       </details>
       <a href="./taipei-buildings.html">台北沿線官方圖層</a>
     </nav>
+    <script>
+    (() => {
+      const details = document.getElementById('native-national-panel');
+      const launcher = document.getElementById('nation-window-launch');
+      const panel = document.getElementById('nation-window');
+      const body = document.getElementById('nation-window-body');
+      const min = document.getElementById('nation-window-min');
+      const close = document.getElementById('nation-window-close');
+      const icon = min.querySelector('span');
+      const label = icon.nextSibling;
+      const setMini = mini => {
+        panel.dataset.mini = String(mini);
+        body.hidden = mini;
+        min.setAttribute('aria-expanded', String(!mini));
+        icon.textContent = mini ? '+' : '−';
+        label.textContent = mini ? ' 展開' : ' 縮小';
+      };
+      const closePanel = () => {
+        details.open = false;
+        setMini(false);
+        launcher.focus({preventScroll:true});
+      };
+      min.addEventListener('click', () => setMini(!body.hidden));
+      close.addEventListener('click', closePanel);
+      details.addEventListener('toggle', () => { if (!details.open) setMini(false); });
+      document.addEventListener('keydown', e => {
+        if (e.defaultPrevented || e.key !== 'Escape' || e.isComposing || !details.open) return;
+        if (e.target instanceof Element && e.target.closest('select, input, textarea, [contenteditable], dialog[open], [aria-modal=true]')) return;
+        e.preventDefault();
+        closePanel();
+      });
+    })();
+    </script>
   </body>
 </html>
