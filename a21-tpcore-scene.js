@@ -188,7 +188,7 @@ globalThis.A21TpFace=function(b,q,p,L,H,G,low,ex,opts){
  if(!opts?.lookOn||!ex||(!F&&!X)||B[0]-A[0]>-.78||B[2]-A[2]>-.12||L<(F?30:15))return face?.(...arguments);
  const at=(t,y,k)=>p(A[2]>p(1,0)[2]?t:1-t,y,k);
  const panel=(c,a,z,y,Y,d=.13,g=0)=>q.quad(c,at(a,y,d),at(z,y,d),at(z,Y,d),at(a,Y,d),g);
- const stone=F?0xad8975:0xb2ada1,light=F?0xc19f85:0xcdc7b8,glass=F?0x353640:0x3b4c58,cap=F?0x705545:0x665947;
+ const stone=F?0xad8975:0xb2ada1,light=F?0xc19f85:0xcdc7b8,glass=F?0x59565c:0x657683,cap=F?0x705545:0x665947;
  const fall=(H-G)/b.levels;
  panel(stone,0,1,G+.08,H+.11,.115);
  if(F){
@@ -198,10 +198,10 @@ globalThis.A21TpFace=function(b,q,p,L,H,G,low,ex,opts){
  const start=F?.029:.042,w=F?.243:.314;
  for(let j=0;j<3;j++){
   const a=start+j*w,u=a+w-(F?.021:.044),mid=(a+u)*.5,r=(u-a)*.5,L1=G+fall*1.31,Y=H-(F?r*L+1.44:fall*2.70);
-  panel(glass,a,u,L1,Y,.185,2);
+  panel(glass,a,u,L1,Y,.185,0);
   if(F)for(let k=0;k<18;k++){
    const arc=(t,e)=>at(mid+(r+e/L)*Math.cos(t*Math.PI/18),Y+(r*L+e)*Math.sin(t*Math.PI/18),.212);
-   q.tri(glass,at(mid,Y,.212),arc(k,0),arc(k+1,0),2);
+   q.tri(glass,at(mid,Y,.212),arc(k,0),arc(k+1,0),0);
    q.quad(light,arc(k,0),arc(k,.35),arc(k+1,.35),arc(k+1,0));
   }
   for(let n=2;n<b.levels;n++){
@@ -211,9 +211,9 @@ globalThis.A21TpFace=function(b,q,p,L,H,G,low,ex,opts){
    for(let k=1;k<5;k++){const t=a+(u-a)*k/5;panel(0x69727a,t,t+.053/L,y-2.48,y-.52,.248)}
   }
   for(const t of [a,u])panel(light,t-.105/L,t+.105/L,L1-.1,Y+.05,.258);
-  panel(0x2f393c,a,u,G+.13,L1-.23,.185,2);
+  panel(0x2f393c,a,u,G+.13,L1-.23,.185,0);
   if(X){
-   panel(0x744741,a,u,Y+.36,H-1.45,.19);panel(glass,a,u,Y+.61,H-2.8,.203,2);
+   panel(0x744741,a,u,Y+.36,H-1.45,.19);panel(glass,a,u,Y+.61,H-2.8,.203,0);
    for(const t of [a,a+(u-a)*.76])panel(light,t,t+.45/L,Y+.13,H-1.04,.24);
   }
  }
