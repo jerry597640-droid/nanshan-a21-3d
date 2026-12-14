@@ -27,7 +27,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  const rows=[...(D.buildings||[]),...(SHOT?.buildings||[])].map(proj).filter(Boolean), ctx=(D.context||[]).map(proj).filter(Boolean), fs=D.facilities||[], routes=D.roads||[];
  const markers=fs.filter(f=>f.kind==='bus'||(['parking','garage'].includes(f.kind)&&(f.surface===true||f.entrance===true))).flatMap(f=>[f.point,...(f.accessPts||[])].filter(v=>v?.length===2).map(v=>({p:pr(v),bus:f.kind==='bus'})));
  const masks=new Map(), courtMasks=new Map(), mat=new Map(), authoredMasks=new Map();
- const allowAuthored=/^Landmark_(taipei_101(?:_Ornament)?|nanshan_plaza_a20(?:_Canopy|_Detail)?|twtc_hall_1(?:_RoofTruss)?|att_4_fun|grand_hyatt|skm_a[589]|skm_a11|taipei_city_hall|vieshow_a16_a17)$/;
+ const allowAuthored=/^Landmark_(taipei_101(?:_Ornament)?|nanshan_plaza_a20(?:_Canopy|_Detail)?|twtc_hall_1(?:_RoofTruss)?|att_4_fun|grand_hyatt|skm_a[589]|skm_a11|taipei_city_hall|sky_taipei_a7(?:_Detail|_Ornament)?|vieshow_a16_a17)$/;
  function releaseAuthored(){
   for(const [obj,mask] of authoredMasks)obj.layers.mask=mask;
   authoredMasks.clear();
@@ -537,7 +537,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
    if(typeof url!=='string'||!url.startsWith('https://'))continue;
    const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';if(links.children.length)links.append(' · ');links.append(a)
   }
-  go({lon:v.point[0],lat:v.point[1],height:v.d||v.cameraHeight||118,approach:v.approach||[.47,.78],targetAbove:v.targetAbove||0});writes();return true
+  go({lon:v.point[0],lat:v.point[1],height:v.d||v.cameraHeight||118,approach:v.approach||[.47,.78],targetAbove:v.targetAbove||0,cameraPoint:v.cameraPoint,eyeAboveGround:v.eyeAboveGround});writes();return true
  }
  el('select').onchange=()=>focus(el('select').value);
  el('buildings').onclick=()=>{buildOn=!buildOn;update(true)};

@@ -169,10 +169,17 @@ window.installA21Nation=(api)=>{
    m.route?.toggle?.(false);m.cameraRig.setAutoOrbit(false);if(m.studio?.tracking)m.studio.close?.(false);m.cameraRig.districtFitActive=false;
    controls.maxDistance=950000;controls.maxTargetRadius=880000
  }
- function go({lon,lat,height=1060,national=false,approach,terrainHint,targetAbove=0}){
+ const usualPolarLimit=controls.maxPolarAngle;
+ function go({lon,lat,height=1060,national=false,approach,terrainHint,targetAbove=0,cameraPoint,eyeAboveGround=6}){
    picked=null;document.getElementById('native-building-info').textContent='';stopOtherFlights();const [x,z]=api.geoToWorld(lon,lat);
    const ground=national?0:(reliable(x,z)?.y??terrainHint??h(x,z));
-   const p=new Vector3(x,ground+targetAbove,z);const pos=new Vector3(x+height*(national?0:approach?.[0]??.58),p.y+height,z+height*(national?.09:approach?.[1]??.72));
+   const p=new Vector3(x,ground+targetAbove,z);let pos=new Vector3(x+height*(national?0:approach?.[0]??.58),p.y+height,z+height*(national?.09:approach?.[1]??.72));
+   controls.maxPolarAngle=usualPolarLimit;
+   if(!national&&Array.isArray(cameraPoint)&&cameraPoint.length===2&&cameraPoint.every(Number.isFinite)){
+     const [cx,cz]=api.geoToWorld(...cameraPoint),base=reliable(cx,cz)?.y??ground;
+     pos=new Vector3(cx,base+Math.max(2,Math.min(16,eyeAboveGround)),cz);
+     controls.maxPolarAngle=Math.max(usualPolarLimit,Math.atan2(Math.hypot(cx-x,cz-z),pos.y-p.y)+.01);
+   }
    m.cameraRig.flyTo(pos,p,1.5);
  }
  window.a21NativeGo=go;
