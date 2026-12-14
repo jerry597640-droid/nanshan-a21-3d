@@ -44,7 +44,11 @@
     <script src="./a21-keelung-communities-data.js?v=klc1" defer></script>
     <script src="./a21-keelung-neighborhood-data.js?v=klc1" defer></script>
     <script src="./a21-keelung-communities.js?v=klc1" defer></script>
-    <script src="./a21-national.js?v=tsmcklc1" defer></script>
+    <script src="./a21-yuemu-data.js?v=yuemu1" defer></script>
+    <script src="./a21-yuemu-complex.js?v=yuemu1" defer></script>
+    <script src="./a21-yuemu-phase2.js?v=yuemu1" defer></script>
+    <script src="./a21-yuemu.js?v=yuemu1" defer></script>
+    <script src="./a21-national.js?v=yuemu1" defer></script>
     <script src="./a21-google3d.js?v=google3d2" defer></script>
     <script type="module" src="./a21-national-launch.js?v=street2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
@@ -186,7 +190,7 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
           </select>
           <div class="nation-buttons"><button id="native-buildings" type="button" aria-pressed="true">外區建物</button><button id="native-roads" type="button" aria-pressed="false">交通底圖</button><button id="native-rail" type="button" aria-pressed="false">捷運輕軌</button><button id="native-ports" type="button" aria-pressed="false">港口</button></div>
           <details class="county-audit" id="detail3d-panel"><summary>全區近景｜建築、道路、設施與鐵路 3D</summary>
-            <select id="detail3d-place" aria-label="全區近景 3D 快速定位"><option value="">快速定位</option><option value="taipei">大台北｜台北車站</option><option value="taoyuan">桃園｜台鐵桃園站</option><option value="keelung">基隆｜基隆站、港區</option><option value="keelung-community">基隆｜深溪路、新豐街三社區</option><option value="fuxing">基隆｜復興路 × 德安路</option><option value="hsinchu">新竹市｜台鐵新竹站</option><option value="zhubei">新竹縣｜台鐵竹北站</option><option value="hsr">新竹縣｜高鐵新竹站</option><optgroup label="中部"><option value="miaoli">苗栗縣｜台鐵苗栗站</option><option value="sanyi">苗栗縣｜三義市街</option><option value="taichung">台中市｜台中車站</option><option value="changhua">彰化縣｜彰化車站</option><option value="bagua">彰化縣｜八卦山</option></optgroup><optgroup label="南部"><option value="chiayi">嘉義市｜台鐵嘉義站</option><option value="chiayi-hsr">嘉義縣｜高鐵嘉義站</option><option value="tainan">台南市｜台鐵台南站</option><option value="kaohsiung">高雄市｜高雄車站</option><option value="kpmc">高雄｜流行音樂中心</option><option value="kaohsiung-harbor">高雄市｜哈瑪星、鼓山渡輪</option><option value="pingtung">屏東縣｜台鐵屏東站</option><option value="donggang">屏東縣｜東港碼頭</option><option value="alishan">嘉義縣｜阿里山車站</option><option value="tainan-temple">台南市｜孔廟周邊</option></optgroup><optgroup label="東部"><option value="taitung">台東縣｜台鐵台東站</option><option value="hualien">花蓮縣｜台鐵花蓮站</option><option value="yilan">宜蘭縣｜台鐵宜蘭站</option><option value="hualien-town">花蓮縣｜花蓮市區</option><option value="fugang">台東縣｜富岡港</option></optgroup></select>
+            <select id="detail3d-place" aria-label="全區近景 3D 快速定位"><option value="">快速定位</option><option value="taipei">大台北｜台北車站</option><option value="yuemu">桃園楊梅｜月沐青一期</option><option value="taoyuan">桃園｜台鐵桃園站</option><option value="keelung">基隆｜基隆站、港區</option><option value="keelung-community">基隆｜深溪路、新豐街三社區</option><option value="fuxing">基隆｜復興路 × 德安路</option><option value="hsinchu">新竹市｜台鐵新竹站</option><option value="zhubei">新竹縣｜台鐵竹北站</option><option value="hsr">新竹縣｜高鐵新竹站</option><optgroup label="中部"><option value="miaoli">苗栗縣｜台鐵苗栗站</option><option value="sanyi">苗栗縣｜三義市街</option><option value="taichung">台中市｜台中車站</option><option value="changhua">彰化縣｜彰化車站</option><option value="bagua">彰化縣｜八卦山</option></optgroup><optgroup label="南部"><option value="chiayi">嘉義市｜台鐵嘉義站</option><option value="chiayi-hsr">嘉義縣｜高鐵嘉義站</option><option value="tainan">台南市｜台鐵台南站</option><option value="kaohsiung">高雄市｜高雄車站</option><option value="kpmc">高雄｜流行音樂中心</option><option value="kaohsiung-harbor">高雄市｜哈瑪星、鼓山渡輪</option><option value="pingtung">屏東縣｜台鐵屏東站</option><option value="donggang">屏東縣｜東港碼頭</option><option value="alishan">嘉義縣｜阿里山車站</option><option value="tainan-temple">台南市｜孔廟周邊</option></optgroup><optgroup label="東部"><option value="taitung">台東縣｜台鐵台東站</option><option value="hualien">花蓮縣｜台鐵花蓮站</option><option value="yilan">宜蘭縣｜台鐵宜蘭站</option><option value="hualien-town">花蓮縣｜花蓮市區</option><option value="fugang">台東縣｜富岡港</option></optgroup></select>
             <div class="nation-buttons"><button type="button" id="detail3d-buildings" aria-pressed="false">外區近景建築細節</button><button type="button" id="detail3d-roads" aria-pressed="false">3D 道路補線</button><button type="button" id="detail3d-facilities" aria-pressed="false">3D 設施</button><button type="button" id="detail3d-rail" aria-pressed="false">3D 鐵路補線</button></div>
             <div id="detail3d-status" aria-live="polite">開啟圖層，再拉近看道路及設施。</div>
             <small>保留原北、中部近景範圍，新增嘉義市／縣、台南、高雄、屏東、台東、花蓮、宜蘭。建築沿用公開輪廓；低畫質保留量體，中、高畫質拉近可看屋頂與入口細節。道路按公開中心線與分類補建，橋面、淨寬、標線與設施尺寸為示意，不是測量或行車導航。隧道不畫到地面；公園依輪廓畫界線、保留水面與航照；點位資料只顯示小型 3D 標誌，並非實測外形。公開補線含地面／高架鐵路、窄軌與輕軌；開啟既有捷運輕軌時不重複疊繪輕軌。渡輪站、遊艇港與碼頭點位只標示位置。高架高程與軌道寬度為示意。台中站周邊另用市府輪廓補建 6 筆，模型高度按公開樓層推估。以目前載入圖磚核對，未逐棟或逐設施實測。</small>
@@ -200,6 +204,15 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
             <small id="kpmc-note">園區外觀模型使用原地圖的 Three.js；Google 3D 為另開分頁的授權實景對照，不併入自建模型。</small>
             <small>使用公開輪廓、園區圖及官方照片；高度、材質、步道淨高與室外設施尺寸是視覺估算。未含室內設備、地下格局、私人設施清冊或即時營運資訊。</small>
             <small><a href="https://kpmc.com.tw/venue-info/" target="_blank" rel="noopener">高流官網場館圖</a> · <a href="https://kpmc.com.tw/transportation/" target="_blank" rel="noopener">交通與無障礙設施</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>
+          </details>
+          <details class="county-audit" id="ymc-panel">
+            <summary>桃園楊梅｜月沐青一期與金溪路 3D</summary>
+            <select id="ymc-place" aria-label="選擇月沐青或附近公共設施"></select>
+            <div class="nation-buttons"><button id="ymc-quick" type="button">一期近景</button><button id="ymc-on" type="button" aria-pressed="true">月沐青圖層</button><button id="ymc-estate" type="button" aria-pressed="true">一期建物</button><button id="ymc-buildings" type="button" aria-pressed="true">周邊外框</button><button id="ymc-roads" type="button" aria-pressed="false">3D 道路</button><button id="ymc-facilities" type="button" aria-pressed="true">公共設施</button><button id="ymc-google" type="button">所選地點｜Google 3D</button></div>
+            <div id="ymc-status" role="status">選擇月沐青一期，可在原地圖查看近景。</div>
+            <small id="ymc-note">一期在金溪路 285 巷；相鄰二期另列為示意量體，不代表完工。</small>
+            <small>周邊約 400 公尺。只使用可公開再利用的圖資；一期外觀、部分尺寸與高度採示意重建。道路沿用原有 3D 圖層；未收錄未確認建物、私人公設內部或地下配置。</small>
+            <small><a href="https://newhouse.591.com.tw/home/housingArticle/detail?id=1350" target="_blank" rel="noopener">一期外觀參考</a> · <a href="https://www.dyf.com.tw/archcase2.php?ID=511" target="_blank" rel="noopener">一期工程案例</a> · <a href="https://tour.tycg.gov.tw/zh-tw/event/newsdetail/6527" target="_blank" rel="noopener">桃園市政府停車設施</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps 歸屬與授權</a> · <a href="https://doi.org/10.5281/zenodo.8174931" target="_blank" rel="noopener">Qian Shi 等：East Asian Buildings（CC BY 4.0；已裁切）</a> · <a href="https://www.busnow.app/area/%E6%A1%83%E5%9C%92%E5%B8%82/%E6%A5%8A%E6%A2%85%E5%8D%80" target="_blank" rel="noopener">楊梅公車站點資料</a></small>
           </details>
           <details class="county-audit" id="klc-panel">
             <summary>基隆三社區｜信義城、早安國揚、第一特獎</summary>
