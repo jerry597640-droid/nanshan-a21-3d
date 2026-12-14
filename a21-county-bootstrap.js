@@ -5,7 +5,7 @@ const choices=document.getElementById('native-counties'),status=document.getElem
 const home=new Map();
 [...choices.options].slice(1).forEach((option,i)=>{home.set(codes[i],option.value.split(',').map(Number));option.value=codes[i]});
 const q=new URLSearchParams(location.search);
-const version='taipei-check1';
+const version='taipei-check2';
 const labels={east:'東南區',west:'西城區',north:'北區'};
 const zoneKeys=Object.keys(labels);
 const sortZones=items=>zoneKeys.filter(k=>items.includes(k));
