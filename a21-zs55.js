@@ -78,7 +78,7 @@ function render(api,{q,b,project,top,ground,groundAt,rect}){
       }
       // Their glass-to-solid ratio and projection depths are estimated from the supplied view.
       const core=kind==='p'&&j===9, wing=kind==='p'&&(j===7||j===11), lobby=kind==='o'&&j===3;
-      face(core?0x2b3745:glass,.12,L-.12,start+.04,y1-.22,.032,2);
+      face(core?0x2b3745:glass,.12,L-.12,start+.04,y1-.22,.032,0);
       if(kind==='p'&&L>5&&[7,9,11].includes(j)){
         const y=Y+step*1.47;
         ledge(0xbfbcb4,.02,L-.02,y,.33,1.82);
@@ -92,7 +92,7 @@ function render(api,{q,b,project,top,ground,groundAt,rect}){
         const z=Y+k*step, k1=z+step;
         if(kind==='h'){
           if(k===3||k===8||k===13)ledge(trim,0,L,k1,.39,.36);
-          face(k>7?0x4d7d9a:0x375465,.14,L-.14,z+.24,k1-.11,.054,2);
+          face(k>7?0x4d7d9a:0x375465,.14,L-.14,z+.24,k1-.11,.054,0);
           face(0x6c8c9e,.12,L-.12,k1-.16,k1,.078);continue;
         }
         if(kind==='o'){
@@ -127,7 +127,7 @@ function render(api,{q,b,project,top,ground,groundAt,rect}){
         pier(tone,Math.max(0,x-w),Math.min(L,x+w),start,y1+.14,outer?.19:kind==='h'?.094:.17);
       }
       if(kind==='y'&&j===1){
-        face(0x2a3541,L*.39,L*.61,Y+3.6,y1-.48,.187,2);
+        face(0x2a3541,L*.39,L*.61,Y+3.6,y1-.48,.187,0);
         pier(trim,L*.49,L*.51,Y+3.6,y1-.18,.22);
       }
       ledge(trim,0,L,y1+.19,.28,.21);
