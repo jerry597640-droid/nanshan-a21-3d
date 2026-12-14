@@ -75,13 +75,13 @@ try{
    .replace(originalCity,`${W}.isHome?${originalCity}:Promise.resolve([])`)
    .replace(cityExtras,`${W}.isHome?this.traffic.load():null,${W}.legacy?this.transit.load().catch(t=>console.warn("[transit] layer unavailable",t)):null,${W}.isHome?this.greenery.load().catch(t=>console.warn("[greenery] layer unavailable",t)):null,`)
    .replace(terrainOriginal,`${W}.legacy?${terrainOriginal}:null`)
-   .replace(countyEnd,`(${W}.id==="tpe"||${W}.id==="ntp")&&this.district?.load(this.terrain),${W}.legacy&&this.region?.load(),${W}.legacy&&this.region&&this.installAirport(),`)
+   .replace(countyEnd,`(${W}.ids.includes("tpe")||${W}.ids.includes("ntp"))&&this.district?.load(this.terrain),${W}.legacy&&this.region?.load(),${W}.legacy&&this.region&&this.installAirport(),`)
    .replace(massPacks,`for(const pack of ${W}.mass){`)
    .replace(massQueue,`const t=m.controls.target,r=m.camera.position.distanceTo(t),stamp=performance.now();if(r<26000&&stamp>(this.countyNext||0)){this.countyNext=stamp+85;let i=this.queue.length;while(i--&&performance.now()-start<5){const a=this.queue[i];if(Math.hypot(a.x-t.x,a.z-t.z)<Math.min(14000,5000+r*.7))this.make(this.queue.splice(i,1)[0])}}`)
    .replace('this.next=0;\n  }\n  this.ready=this.fetched&&!this.queue.length;', 'if(this.cacheDrawCount!==this.count){this.cacheDrawCount=this.count;this.next=0}\n  }\n  this.ready=this.fetched;')
    .replace('const pos=new Float32Array(10201*3),normal=new Int8Array(10201*3),tex=new Float32Array(10201*2);',`if(!${W}.terrainNearby(qo+(x0+(ix+.5)*step*100)/jo,Fr-(z0+(iz+.5)*step*100)/Yo))continue;const pos=new Float32Array(10201*3),normal=new Int8Array(10201*3),tex=new Float32Array(10201*2);`)
    .replace(defs,`if(!${nearWorld}(x,z))continue;${defs}`)
-   .replace(districtLoad,`if(${W}.id!=="tpe"&&${W}.id!=="ntp")return;for(const spec of areaSpec.blocks){`)
+   .replace(districtLoad,`if(!${W}.ids.includes("tpe")&&!${W}.ids.includes("ntp"))return;for(const spec of areaSpec.blocks){`)
    .replace(legacyLayers,`this.active=${W}.legacy&&l.district!==false;`)
    .replace(districtFrame,`${W}.legacy&&(${districtFrame})`)
    .replace(legacyTraffic,`${W}.isHome&&(${legacyTraffic})`)
@@ -100,6 +100,9 @@ try{
    .replace('this.ground,north);','this.ground,north.filter(keeps));')
    .replace('this.ground,west);','this.ground,west.filter(keeps));');
  }
+ // Outside Taipei the lightweight initializer does not populate city.landmarks.
+ // The native visibility callback must still resume the already-initialized county scene.
+ code=code.replace('this.city.landmarks.length>0&&(this.clock.getDelta()', '(this.city.landmarks.length>0||globalThis.a21Nation?.manager===this)&&!globalThis.A21CountyPickerOpen&&(this.clock.getDelta()');
  code=code.replace(domeMassMeta,domeMassMeta+'obj.userData.domeRows=buildings;');
  code=code.replace(domeDistrictRows,'row.domeSourceRows=t.buildings;'+domeDistrictRows);
  code=code.replace(roadDistrict,'m.userData.detailRoadPaths=surfaceRoads;'+roadDistrict)

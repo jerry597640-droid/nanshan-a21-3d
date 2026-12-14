@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#172f3e">
     <title>南山 A21（綠環塔）｜大台北＋桃園 3D 實境操作平台 · V3.2 建築實景對照</title>
     <script type="application/json" src="./assets/a21-studio-91f46dec9c.js"></script>
-    <script type="module" src="./a21-county-bootstrap.js?v=county-layer1"></script>
+    <script type="module" src="./a21-county-bootstrap.js?v=county-multi1"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
-    <style>#county-layer-status{margin:.4rem 0 .65rem;color:inherit;font-size:.82rem;line-height:1.4}#native-counties{max-width:100%;min-height:38px} #native-national-panel [data-county-hidden]{display:none!important}</style>
+    <style>#county-layer-status{margin:.4rem 0 .65rem;color:inherit;font-size:.82rem;line-height:1.4}#native-counties{max-width:100%;min-height:38px} #native-national-panel [data-county-hidden]{display:none!important}#county-checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.25rem .45rem;margin:.35rem 0 .55rem}#county-checklist label{display:flex;align-items:center;gap:.53rem;min-height:38px;padding:.16rem .5rem;border:1px solid #7a9eaa55;border-radius:.4rem;cursor:pointer}#county-checklist input{width:1.05rem;height:1.05rem;margin:0;accent-color:#157e89}#county-checklist label:has(input:checked){border-color:#38838b;background:#4397a52c}#county-checklist label:focus-within{outline:2px solid #67b4c0;outline-offset:2px}#county-layer-picker{margin:.55rem 0}#county-layer-picker summary{font-weight:650;cursor:pointer}#county-layer-picker .county-layer-tip{font-size:.8rem;opacity:.85;margin:.4rem 0}#county-layer-picker #county-count{font-size:.75rem;opacity:.8}#county-apply:disabled{opacity:.5;cursor:default}</style>
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
     <link rel="stylesheet" href="./assets/area-02ff80aae0.css">
     <link rel="stylesheet" href="./assets/metro-bd8c2f3c65.css">
@@ -156,8 +156,17 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
           </div>
           <div class="nation-window-body" id="nation-window-body">
           <div class="nation-buttons"><button id="native-overview" type="button">全臺輕量總覽</button><button id="county-a21-home" type="button">返回 A21 信義</button><button id="native-bridge" type="button">淡江大橋</button><button id="native-earth" type="button">Google Earth 對照</button><button id="native-google3d" type="button" aria-haspopup="dialog">Google 3D｜Three.js</button></div>
-          <select id="native-counties" aria-label="切換 22 縣市 3D 圖層">
-            <option value="">選擇 22 縣市 3D 圖層</option>
+          <details id="county-layer-picker" class="county-audit">
+            <summary>勾選縣市圖層 <span id="county-count"></span></summary>
+            <p class="county-layer-tip">可同時勾選多個縣市。建議只勾目前要看的地區。</p>
+            <div id="county-checklist"></div>
+            <div class="nation-buttons county-actions">
+              <button id="county-apply" type="button" disabled>套用勾選</button>
+              <button id="county-taipei-only" type="button">只選臺北市</button>
+            </div>
+          </details>
+          <select id="native-counties" aria-label="前往已開啟的縣市">
+            <option value="">前往已開啟的縣市</option>
             <optgroup label="北部"><option value="121.5171,25.0477">臺北市・台北車站</option><option value="121.4638,25.0143">新北市・板橋</option><option value="121.7469,25.1320">基隆市・基隆港</option><option value="121.3133,24.9890">桃園市・桃園站</option><option value="120.9717,24.8016">新竹市・新竹站</option><option value="121.0130,24.8342">新竹縣・竹北</option><option value="121.7578,24.7547">宜蘭縣・宜蘭站</option></optgroup>
             <optgroup label="中部"><option value="120.8228,24.5702">苗栗縣・苗栗站</option><option value="120.6849,24.1371">臺中市・台中站</option><option value="120.5387,24.0814">彰化縣・彰化站</option><option value="120.9670,23.9665">南投縣・埔里</option><option value="120.5412,23.7118">雲林縣・斗六站</option></optgroup>
             <optgroup label="南部"><option value="120.4410,23.4791">嘉義市・嘉義站</option><option value="120.2920,23.4590">嘉義縣・太保</option><option value="120.2129,22.9972">臺南市・台南站</option><option value="120.3023,22.6398">高雄市・高雄站</option><option value="120.4862,22.6692">屏東縣・屏東站</option></optgroup>

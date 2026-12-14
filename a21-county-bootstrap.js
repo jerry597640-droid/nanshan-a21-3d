@@ -5,8 +5,21 @@ const choices=document.getElementById('native-counties'),status=document.getElem
 const home=new Map();
 [...choices.options].slice(1).forEach((option,i)=>{home.set(codes[i],option.value.split(',').map(Number));option.value=codes[i]});
 const q=new URLSearchParams(location.search);
+const version='county-multi1';
+const menu=document.getElementById('county-layer-picker'), list=document.getElementById('county-checklist');
+const checkCount=document.getElementById('county-count'),apply=document.getElementById('county-apply');
+const sortCodes=(items)=>codes.filter(k=>items.includes(k));
+const urlFor=(k,ids,extra={})=>{
+ const url=new URL('./',location.href);
+ url.searchParams.set('county',k);
+ if(ids?.length>1)url.searchParams.set('layers',sortCodes(ids).join(','));
+ for(const [key,value] of Object.entries(extra))url.searchParams.set(key,value);
+ url.searchParams.set('v',version);
+ return url;
+};
 document.getElementById('county-a21-home').addEventListener('click',()=>{
- const u=new URL('./',location.href);u.search='county=tpe&detail3d=1&xinyi=site&v=county-layer1';location.assign(u);
+ const ids=[...new Set(['tpe',...(globalThis.A21CountyLayers?.ids||[])])];
+ location.assign(urlFor('tpe',ids,{detail3d:'1',xinyi:'site'}));
 });
 const regionGroups={
  tpe:'taipei tpcore pres xinyi dome daan north nccu miramar minsheng wanhua zsphoto maishuai',
@@ -17,22 +30,16 @@ const regionGroups={
 };
 const byScene=Object.fromEntries(Object.entries(regionGroups).flatMap(([k,v])=>v.split(' ').map(s=>[s,k])));
 const railCounty={'0990':'tpe','1000':'tpe','1010':'ntp','1020':'ty','1030':'hs','1035':'ml','1040':'tc','1043':'ch','1047':'yn','1050':'cc','1060':'tn','1070':'kh'};
-function navigate(k,xy){
+function navigate(k,xy,ids=globalThis.A21CountyLayers?.ids||[]){
  if(!home.has(k)&&k!=='all')return;
- const url=new URL('./',location.href);
- url.searchParams.set('county',k);
- if(k==='all')url.searchParams.set('view','taiwan');
- else{
-  const [lo,la]=xy||home.get(k);
-  url.searchParams.set('detail3d','1');url.searchParams.set('view','taiwan');
-  url.searchParams.set('x',lo.toFixed(6));url.searchParams.set('y',la.toFixed(6));
- }
- url.searchParams.set('v','county-layer1');
- location.assign(url);
+ if(k==='all')return location.assign(urlFor(k,[],{view:'taiwan'}));
+ const [lo,la]=xy||home.get(k);
+ const ready=[...new Set([...ids,k])];
+ location.assign(urlFor(k,ready,{detail3d:'1',view:'taiwan',x:lo.toFixed(6),y:la.toFixed(6)}));
 }
 const overview=document.getElementById('native-overview');
 choices.addEventListener('change',()=>{if(home.has(choices.value))navigate(choices.value)});
-overview.addEventListener('click',e=>{if(!globalThis.A21CountyLayers||globalThis.A21CountyLayers.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
+overview.addEventListener('click',e=>{if(globalThis.A21CountyLayers?.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
 const read=async file=>{
  const r=await fetch(new URL('./data/county/'+file+'?v=county-layer1',import.meta.url));
  if(!r.ok)throw new Error(file+' '+r.status);
@@ -75,44 +82,98 @@ try{
   else if(byScene[q.get('area')]||byScene[q.get('bridge')])id=byScene[q.get('area')]||byScene[q.get('bridge')];
   else if(q.has('hsr'))id=railCounty[q.get('hsr')]||'tpe';
   else if(q.has('x')&&q.has('y')&&x>=117.95&&x<=122.4&&y>=21.82&&y<=26.48)id=match(x,y)||nearest(x,y);
-  else if(![...q.keys()].some(k=>k!=='v'))id='all';
+  else if(![...q.keys()].some(k=>k!=='v'))id='tpe';
   else if(q.get('view')==='taiwan'&&!q.has('fwy')&&!q.has('venue')&&!q.has('tsmc'))id='all';
   // Shared route deep links retain their zoom and original operating panels.
   else if(q.has('fwy')||q.has('venue')||q.has('tsmc'))id='shared';
   else if(q.get('audit')?.startsWith('kl'))id='kl';
   else id='tpe';
  }
- const legacy=['tpe','ntp','kl','ty','hs'].includes(id)||id==='shared';
- const isHome=id==='tpe'||id==='shared';
- const allowed=(x,y)=>id==='shared'||(id!=='all'&&contains(id,x,y));
+ const requested=sortCodes((q.get('layers')||'').split(','));
+ const ids=Object.freeze(home.has(id)?sortCodes([...requested,id]):[]);
+ const has=k=>ids.includes(k);
+ const legacy=ids.some(k=>['tpe','ntp','kl','ty','hs'].includes(k))||id==='shared';
+ const isHome=has('tpe')||id==='shared';
+ const allowed=(x,y)=>id==='shared'||ids.some(k=>contains(k,x,y));
  // Bridges and port approaches can legitimately extend offshore or over a county line.
  const activeViewport=(x,y)=>allowed(x,y)||id!=='all'&&[[-.012,0],[.012,0],[0,-.012],[0,.012]].some(([a,b])=>allowed(x+a,y+b));
- const name=counties[codes.indexOf(id)]||(id==='all'?'全臺輕量總覽':'跨縣市專題');
- const enabled=(g,src)=>g==='*'||g==='!all'&&id!=='all'||g.split(' ').includes(id)||(id==='shared'&&!src.includes('-county-'));
- const terrainNearby=(x,y)=>{const b=bounds[id]?.bounds;if(!b||id==='ty'||id==='ntp')return true;return x>b[0]-.065&&x<b[2]+.065&&y>b[1]-.065&&y<b[3]+.065};
- const gates=Object.freeze({id,name,center:home.get(id),legacy,isHome,allowed,activeViewport,terrainNearby,match,navigate,shared:id==='shared',mass:mass[id]||[],hasDetail:id!=='all'});
+ const name=ids.length>1?'已開啟 '+ids.length+' 個縣市':counties[codes.indexOf(id)]||(id==='all'?'全臺輕量總覽':'跨縣市專題');
+ const enabled=(g,src)=>g==='*'||g==='!all'&&id!=='all'||g.split(' ').some(has)||(id==='shared'&&!src.includes('-county-'));
+ const terrainNearby=(x,y)=>!ids.length||ids.some(k=>{const b=bounds[k]?.bounds;return !b||x>b[0]-.065&&x<b[2]+.065&&y>b[1]-.065&&y<b[3]+.065});
+ const gates=Object.freeze({id,ids,name,center:home.get(id),legacy,isHome,allowed,activeViewport,terrainNearby,match,navigate,shared:id==='shared',mass:ids.flatMap(k=>mass[k]||[]),hasDetail:id!=='all'});
  globalThis.A21CountyLayers=gates;
  choices.value=home.has(id)?id:'';
- status.textContent=id==='all'?'只載入全臺地形底圖。選縣市後才開始載入近景 3D。':id==='shared'?'目前顯示跨縣市交通或景點專題。可切換單一縣市減少載入。':'已選擇 '+name+'。只載入本縣市附近的細部圖資；切換縣市會釋放上一個場景。';
- document.getElementById('nation-window-launch').textContent=home.has(id)?'縣市圖層｜'+name:'縣市圖層';
+ // Direct navigation is a camera destination; switching checkboxes changes loading scope.
+ for(const option of [...choices.options])if(option.value&&!has(option.value))option.remove();
+ for(const group of [...choices.querySelectorAll('optgroup')])if(!group.children.length)group.remove();
+ choices.disabled=!ids.length;
+ status.textContent=id==='all'?'目前為全臺輕量總覽。勾選縣市並套用，即可開啟近景 3D。':id==='shared'?'目前顯示跨縣市專題。勾選縣市並套用可改成區域圖層。':name+'｜只載入勾選區域的細部圖資。';
+ document.getElementById('nation-window-launch').textContent=ids.length?'縣市圖層｜'+name:'縣市圖層';
+ const boxes=new Map(), chosen=()=>codes.filter(k=>boxes.get(k)?.checked);
+ let lastOn=null;
+ const updateCheckState=()=>{
+  const next=chosen(),different=next.join()!==ids.join();
+  checkCount.textContent=different?'（待套用 '+next.length+'）':'（'+ids.length+'）';
+  apply.disabled=!different;apply.textContent=next.length?'套用勾選':'套用：只看全臺底圖';
+ };
+ for(const [i,k] of codes.entries()){
+  const label=document.createElement('label'),input=document.createElement('input');
+  input.type='checkbox';input.value=k;input.checked=has(k);input.dataset.county=k;
+  label.append(input,document.createTextNode(counties[i]));list.append(label);boxes.set(k,input);
+  input.addEventListener('change',()=>{if(input.checked&&!has(k))lastOn=k;updateCheckState()});
+ }
+ document.getElementById('county-taipei-only').onclick=()=>{for(const [k,input] of boxes)input.checked=k==='tpe';lastOn=has('tpe')?null:'tpe';updateCheckState()};
+ apply.onclick=()=>{
+  const next=chosen();
+  if(!next.length)return navigate('all');
+  const cam=globalThis.a21Nation?.comparisonCamera?.(),current=cam&&match(cam.lng,cam.lat);
+  const added=next.filter(k=>!has(k)),dest=added.includes(lastOn)?lastOn:added[0];
+  if(dest)return navigate(dest,undefined,next);
+  if(next.includes(current))return navigate(current,[cam.lng,cam.lat],next);
+  return navigate(next.includes('tpe')?'tpe':next[0],undefined,next);
+ };
+ updateCheckState();
+ // A full-screen checklist must remain responsive even if a dense mobile 3D frame is expensive.
+ // Pause the draw loop only while the expanded menu actually covers the map.
+ const outer=document.getElementById('native-national-panel'),body=document.getElementById('nation-window-body');
+ let pausedByMenu=false;
+ const syncPickerRender=()=>{
+  const cover=outer.open&&menu.open&&!body.hidden;
+  globalThis.A21CountyPickerOpen=cover;
+  const m=globalThis.a21Nation?.manager;
+  if(!m)return;
+  if(cover&&m.running){m.stopLoop();pausedByMenu=true}
+  else if(!cover&&pausedByMenu&&!document.hidden){pausedByMenu=false;m.clock.getDelta();m.startLoop()}
+ };
+ menu.addEventListener('toggle',syncPickerRender);
+ outer.addEventListener('toggle',syncPickerRender);
+ document.addEventListener('visibilitychange',syncPickerRender);
+ new MutationObserver(syncPickerRender).observe(body,{attributes:true,attributeFilter:['hidden']});
  const cityPanels={tpe:'dome xinyi wanhua zsphoto minsheng miramar north nccu daan pres tpc',ty:'taocity chp ltn apl skr ala ymc',ntp:'sha',kl:'zch klhub yk zs xf bcn klc kl-ship fx',tc:'sci tc7 tcm',kh:'kpmc khm dag'};
- for(const [k,p] of Object.entries(cityPanels))if(k!==id&&id!=='shared')for(const panel of p.split(' '))document.getElementById(panel+'-panel')?.setAttribute('data-county-hidden','');
+ for(const [k,p] of Object.entries(cityPanels))if(!has(k)&&id!=='shared')for(const panel of p.split(' '))document.getElementById(panel+'-panel')?.setAttribute('data-county-hidden','');
  if(id==='all'){
   for(const panel of ['detail3d','fwy','hsr','tsmc','venue'])document.getElementById(panel+'-panel')?.setAttribute('data-county-hidden','');
   for(const key of ['buildings','rail','ports'])document.getElementById('native-'+key)?.setAttribute('data-county-hidden','');
  }
  const places=document.getElementById('detail3d-place');
- for(const option of [...places.options])if(option.value&&byScene[option.value]&&id!=='shared'&&byScene[option.value]!==id&&!(id==='tpe'&&option.value==='north'))option.remove();
+ for(const option of [...places.options])if(option.value&&byScene[option.value]&&id!=='shared'&&!has(byScene[option.value]))option.remove();
  const bridge=document.getElementById('native-bridge');
- if(id!=='ntp'&&id!=='shared')bridge.addEventListener('click',e=>{e.stopImmediatePropagation();const url=new URL('./',location.href);url.search='county=ntp&detail3d=1&bridge=danjiang&v=county-layer1';location.assign(url)},true);
+ if(!has('ntp')&&id!=='shared')bridge.addEventListener('click',e=>{
+  e.stopImmediatePropagation();location.assign(urlFor('ntp',[...ids,'ntp'],{detail3d:'1',bridge:'danjiang'}))
+ },true);
  // Dynamically inserted classic scripts retain exact order and can download in parallel.
- const failures=[];
+ const failures=[],splitReady=[];
  await Promise.all(scripts.filter(([src,g])=>enabled(g,src)&&!(g==='shared'&&id!=='shared')).map(([src])=>new Promise(done=>{
   const tag=document.createElement('script');tag.async=false;tag.src=new URL(src,import.meta.url).href;
-  tag.onload=done;tag.onerror=()=>{failures.push(src);done()};document.head.append(tag);
+  tag.onload=()=>{
+   if(src.includes('a21-yuan-tao-data-county-'))splitReady.push(globalThis.A21LocalPhotoDataReady);
+   if(src.includes('a21-wanhua-data-county-'))splitReady.push(globalThis.A21WanhuaPhotoDataReady);
+   done();
+  };tag.onerror=()=>{failures.push(src);done()};document.head.append(tag);
  })));
+ await Promise.all(splitReady);
  if(failures.length){status.textContent+=' 部分細部檔案暫無法載入，可重新整理再試。';console.warn('A21 county assets:',failures)}
- await import('./a21-national-launch.js?v=county-layer1');
+ await import('./a21-national-launch.js?v=county-multi1');
 }catch(e){
  status.textContent='縣市圖層暫時無法啟動，請重新整理再試。';
  console.error('A21 county layers',e);
