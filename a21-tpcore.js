@@ -102,6 +102,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
    if(isZsPhoto&&(globalThis.A21ZhongshanSchools?.draw?.(api,opts)||globalThis.A21ZhongshanNorth?.draw?.(api,opts)))return true;
   }
   if(isDaan&&mode==='focus'){const options={b,q,ground:hg,groundAt:height,top,height,project:pr,rect,mode};
+    if(globalThis.A21Jingmei52?.draw?.(api,options))return true;
     if(globalThis.A21Rongjin?.draw?.(api,options)||globalThis.A21NtnuSouth?.draw?.(api,options)||globalThis.A21FuheBridge?.draw?.(api,options)||globalThis.A21TaipeiArena?.draw?.(api,options))return true;
     if(globalThis.A21CkHero?.draw?.(api,options)||globalThis.A21CkNtnu?.draw?.(api,options)||globalThis.A21CkEast?.draw?.(api,options))return true;
     if(globalThis.A21DaCulture?.draw?.(api,options)||globalThis.A21DaRenai?.draw?.(api,options)||globalThis.A21DaSuccess?.draw?.(api,options))return true;
@@ -367,7 +368,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   if(isMinsheng)globalThis.A21Minsheng51?.landscape?.(api,{q,height,project:pr,D});
   if(isWanhua){const t={q,height,project:pr,D};globalThis.A21WanhuaSite?.landscape?.(api,t);globalThis.A21WanhuaHeroes?.landscape?.(api,t);}
   if(isZsPhoto){const t={q,height,project:pr,D};globalThis.A21ZhongshanSchools?.landscape?.(api,t);globalThis.A21ZhongshanNorth?.landscape?.(api,t);}
-  if(isDaan){const y={q,height,project:pr,D};globalThis.A21Rongjin?.landscape?.(api,y);globalThis.A21NtnuSouth?.landscape?.(api,y);globalThis.A21FuheBridge?.landscape?.(api,y);globalThis.A21TaipeiArena?.landscape?.(api,y);globalThis.A21CkHero?.landscape?.(api,y);globalThis.A21CkNtnu?.landscape?.(api,y);globalThis.A21CkEast?.landscape?.(api,y);globalThis.A21DaCulture?.landscape?.(api,y);globalThis.A21DaRenai?.landscape?.(api,y);globalThis.A21DaSuccess?.landscape?.(api,y);}
+  if(isDaan){const y={q,height,project:pr,D};globalThis.A21Jingmei52?.landscape?.(api,y);globalThis.A21Rongjin?.landscape?.(api,y);globalThis.A21NtnuSouth?.landscape?.(api,y);globalThis.A21FuheBridge?.landscape?.(api,y);globalThis.A21TaipeiArena?.landscape?.(api,y);globalThis.A21CkHero?.landscape?.(api,y);globalThis.A21CkNtnu?.landscape?.(api,y);globalThis.A21CkEast?.landscape?.(api,y);globalThis.A21DaCulture?.landscape?.(api,y);globalThis.A21DaRenai?.landscape?.(api,y);globalThis.A21DaSuccess?.landscape?.(api,y);}
   if(isXinyi)globalThis.A21XyFoothill?.landscape?.(api,{q,height,project:pr,D});
   if(!isStation)for(const v of D.paths||[]){
    const p=clean(v.pts||v.points).map(pr),half=Math.min(2.4,Math.max(.42,(Number(v.width)||1.7)*.5));
