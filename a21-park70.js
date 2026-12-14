@@ -142,6 +142,18 @@ function draw(api,opt){
      }
     }
    }
+   if(pj&&nz<-.54&&L>5.6&&from<29){
+    // North-rear frame from photos 79 and 80. Keep the documented stepped sections.
+    const r=Math.max(.45,L*.095),edge=0x77868c;
+    panel(0x354654,r,L-r,low+.19,high-.17,.115);
+    const rows=Math.max(1,Math.round((high-low)/h));
+    for(let f=0;f<rows;f++){
+     const z=low+f*h,top=z+h;
+     panel(0x576b7c,r+.2,L-r-.2,z+.85,top-.52,.141,0);
+     panel(0x9ca1a0,.14,L-.14,top-.11,top-.015,.163);
+    }
+    for(const d of [r,L*.38,L*.60,L-r])postAt(d,.135,low+.03,high-.13,.204,edge);
+   }
    if(pj&&L>3.4){
     for(const end of [false,true]){
      const x=end?L-.27:.27,w=porch?.56:.28;
