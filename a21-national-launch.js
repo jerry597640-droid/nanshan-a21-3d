@@ -25,10 +25,12 @@ globalThis.A21MaishuaiClearance=(t)=>{
  }
  return corrected;
 };
+const domeMassMeta="obj.name='Regional_Polygon_'+part.key;";
 const massMark='o.updateMatrix();mesh.setMatrixAt(slot,o.matrix);';
 const massDetail='const buildings=part.complex.map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));';
 const terrainLOD='if(!obj.visible)continue;\n  const idx=near&&d<detail+3410?m.dem.lod0:d<11800&&range<14200?m.dem.lod1:m.dem.far;';
 const stationRoof='roof.castShadow=roof.receiveShadow=true;root.add(roof);k.finish();';
+const domeDistrictRows='this.blocks.add(m);row.buildings=m;this.count+=g.userData.roofs;';
 const roadDistrict='this.streets.add(m);\n      row.road=m;';
 const roadRegion='this.road.add(m);meshes.push(m);';
 const massStrip="g.deleteAttribute('unitPanel');";
@@ -44,11 +46,13 @@ try{
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bin)),x=>x.toString(16).padStart(2,'0')).join('');
  if(hash!==expected)throw Error('A21 source changed: native extension disabled to protect original');
  let code=new TextDecoder().decode(bin);
- if([hook,loop,decoder,regionGuard,rowMarker,footprintFeed,blockMarker,massMark,massDetail,roadDistrict,roadRegion,massStrip,massDraw,nearbyGuard,facadeDetail,facadePlacement].some(x=>code.split(x).length!==2))throw Error('A21 integration anchor changed');
- code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop).replace(decoder,'function studioFootprints(raw,tx,ty,allTaiwan=false){').replace(regionGuard,'if((!allTaiwan&&!inRegion(x,z))||Math.hypot(x,z)<1080)continue;').replace(rowMarker,rowMarker+'if(allTaiwan)owner.rawHeight=height;').replace(footprintFeed,'const selected=surveySelect(pts.filter(row=>!globalThis.A21CountyAudit?.omitAboveGround?.(row,cell.x,cell.y,studioCoords)&&!globalThis.A21TaipeiDetail?.skipLive?.(row,cell.x,cell.y)&&!globalThis.A21KeelungUrban?.maskLive?.(row,cell.x,cell.y)),this.mass),buildings=selected.add;');
+ if([hook,loop,decoder,regionGuard,rowMarker,footprintFeed,blockMarker,massMark,massDetail,roadDistrict,roadRegion,massStrip,massDraw,nearbyGuard,facadeDetail,facadePlacement,domeDistrictRows,domeMassMeta].some(x=>code.split(x).length!==2))throw Error('A21 integration anchor changed');
+ code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop).replace(decoder,'function studioFootprints(raw,tx,ty,allTaiwan=false){').replace(regionGuard,'if((!allTaiwan&&!inRegion(x,z))||Math.hypot(x,z)<1080)continue;').replace(rowMarker,rowMarker+'if(allTaiwan)owner.rawHeight=height;').replace(footprintFeed,'const selected=surveySelect(pts.filter(row=>!globalThis.A21CountyAudit?.omitAboveGround?.(row,cell.x,cell.y,studioCoords)&&!globalThis.A21TaipeiDetail?.skipLive?.(row,cell.x,cell.y)&&!globalThis.A21KeelungUrban?.maskLive?.(row,cell.x,cell.y)),this.mass),buildings=selected.add;cell.domeSourceRows=buildings;');
  code=code.replace(blockMarker,'const loadedTile={x,z,buildings,roads,areas}; globalThis.A21MaishuaiClearance?.(loadedTile); globalThis.A21TaipeiDetail?.filterDistrict?.(loadedTile); globalThis.A21KeelungUrban?.maskDistrict?.(loadedTile); tiles.push(loadedTile);')
- .replace(massMark,'rec.skip=globalThis.A21TaipeiDetail?.skipMass?.(mode,x,z,i)||globalThis.A21KeelungUrban?.maskMass?.(mode,x,z,i);if(rec.skip)o.scale.setScalar(.0001);'+massMark)
+ .replace(massMark,'rec.skip=globalThis.A21TaipeiDetail?.skipMass?.(mode,x,z,i)||globalThis.A21KeelungUrban?.maskMass?.(mode,x,z,i);if(rec.skip)o.scale.setScalar(.0001);if(!rec.skip&&Math.hypot(X+500,Z+690)<850)(mesh.userData.domeRows??=[]).push({rec,slot});'+massMark)
  .replace(massDetail,'const buildings=part.complex.filter(r=>!r.skip).map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));if(!buildings.length)return;');
+ code=code.replace(domeMassMeta,domeMassMeta+'obj.userData.domeRows=buildings;');
+ code=code.replace(domeDistrictRows,'row.domeSourceRows=t.buildings;'+domeDistrictRows);
  code=code.replace(roadDistrict,'m.userData.detailRoadPaths=surfaceRoads;'+roadDistrict)
    .replace(roadRegion,'m.userData.detailRoadPaths=t.roads;'+roadRegion)
    .replace(massStrip,'/* Preserve unitPanel for the existing near facade shader. */')
