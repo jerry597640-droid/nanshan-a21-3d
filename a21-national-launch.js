@@ -78,6 +78,9 @@ try{
     .replace(roof49Old,roof49New);
  }else console.warn('Taipei Main roof anchors differ; preserved original roof.');
  code=code.replace('0xb7b3aa,0xb3aba1,0xbfbab1,0xc3b9a9,0xa99d90,0x858381','0xbca899,0xb5a194,0xc1b09e,0xc7b3a0,0xaa9281,0x8c7b74');
+ // Only the two overlong, default circular Xinhai bores are superseded.
+ const hpBore='if(bore)tunnel(path,line,width*.5,L);';
+ if(code.split(hpBore).length===2)code=code.replace(hpBore,'if(bore){if(!globalThis.A21Heping56?.replace?.(line))tunnel(path,line,width*.5,L);}');
  const stationFrame='this.studio?.before(),this.useComposer()';
  if(code.split(stationFrame).length===2)code=code.replace(stationFrame,'this.studio?.before(),this.studio?.stationBuildings&&studioEnvelopeView(this),this.useComposer()');
  if(code.split(terrainLOD).length===2)code=code.replace(terrainLOD,'const kl=globalThis.a21Nation,kb=kl?.keelungBounds,full=kb&&kl.usesKeelungGround()&&cell.x+2250>=kb[0]&&cell.x-2250<=kb[2]&&cell.z+2250>=kb[1]&&cell.z-2250<=kb[3];if(full)obj.visible=true;if(!obj.visible)continue;const idx=full||near&&d<detail+3410?m.dem.lod0:d<11800&&range<14200?m.dem.lod1:m.dem.far;');

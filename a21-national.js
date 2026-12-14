@@ -291,6 +291,8 @@ window.installA21Nation=(api)=>{
   if(lo>=121.516&&lo<121.5373&&la>=25.0490&&la<25.0658)return 'zsphoto';
   if(lo>=121.482&&lo<121.5395&&la>=25.0592&&la<25.095)return 'north';
   if(lo>=121.300&&lo<121.327&&la>=24.975&&la<25.005)return 'taocity';
+  if(lo>=121.5478&&lo<121.5550&&la>=25.0119&&la<25.0173)return 'daan';
+  if(lo>=121.5428&&lo<121.5512&&la>=25.0161&&la<25.0254)return 'daan';
   if(lo>=121.5140&&lo<121.5428&&la>=25.0070&&la<25.0254)return 'daan';
   if(lo>=121.5348&&lo<121.5588&&la>=25.04695&&la<25.059)return 'daan';
   if(lo>=121.5112&&lo<121.5372&&la>=25.0200&&la<25.03715)return 'daan';
