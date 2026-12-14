@@ -73,7 +73,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
  ];
  const nearbyRows=rows(nearbyThemes,project);
  const externalAuthored=(isZhongshan||isYoko)?(window.A21FuxingData?.sites||[]).map(v=>(v.plan?.ring||[]).map(([x,z])=>[x+v.origin[0],z+v.origin[1]])).filter(p=>p.length>2):[];
- const neighborhood=rows(data.buildings||[],project,isIndustrial?100000:isKeelung?32000:10500).filter(v=>covered([v.x,v.z])&&![...units,...phase,...nearbyRows].some(u=>match(v,u.pts))&&!externalAuthored.some(p=>match(v,p)));
+ const neighborhood=rows(data.buildings||[],project,isIndustrial?100000:isKeelung?32000:10500).filter(v=>covered([v.x,v.z])&&![...units,...phase,...nearbyRows].some(u=>match(v,u.pts))&&(isYoko&&v.authoredGapVerified===true||!externalAuthored.some(p=>match(v,p))));
  const rawFacilities=(data.facilities||[]).slice();
  if(isBarcelona&&complex.courtyard?.pavilion){
   for(const f of rawFacilities.filter(f=>f.id==='garden')){f.kind='gazebo'}
