@@ -9,7 +9,7 @@ const MODELS={
   crown:{height:21,above:80,approach:[-2.12,-2.03],label:'頂層近看'}
  }},
  a20:{id:'xy-ns',title:'台北南山廣場 A20｜單棟 3D',desc:'玻璃帷幕與雙翼塔冠・外觀示意',center:[121.56714,25.034405],label:'台北南山廣場 A20',poses:{
-  orbit:{height:166,above:137,approach:[2.12,-.88],label:'全棟'},
+  orbit:{height:184,above:132,approach:[2.12,-.88],label:'全棟'},
   terraces:{height:52,above:116,approach:[.83,-3.42],label:'側面近看'},
   crown:{height:41,above:241,approach:[-1.68,-1.57],label:'塔冠近看'}
  }},

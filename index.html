@@ -89,7 +89,7 @@
     <script src="./a21-xy25-heroes.js?v=tao-detail1" defer></script>
     <script src="./a21-xy-civic-hero.js?v=xyphoto1" defer></script>
     <script src="./a21-xy-foothill.js?v=xyphoto1" defer></script>
-    <script src="./a21-xy-towers.js?v=xinyi1" defer></script>
+    <script src="./a21-xy-towers.js?v=a20-detail2" defer></script>
     <script src="./a21-xy-sky.js?v=sky1" defer></script>
     <script src="./a21-xy-neighbors.js?v=xinyi1" defer></script>
     <script src="./a21-daan-style.js?v=xinyi1" defer></script>
@@ -99,7 +99,7 @@
     <script src="./a21-sys-hero.js?v=dome1" defer></script>
     <script src="./a21-dome-blocks.js?v=dome1" defer></script>
     <script src="./a21-tpcore.js?v=tao-detail1" defer></script>
-    <script src="./a21-tao-isolate.js?v=tao-detail1" defer></script>
+    <script src="./a21-tao-isolate.js?v=tao-detail2" defer></script>
     <script src="./a21-national.js?v=tao-detail1" defer></script>
     <script src="./a21-google3d.js?v=google3d2" defer></script>
     <script type="module" src="./a21-national-launch.js?v=ckphoto1"></script>
@@ -218,6 +218,7 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
 #tao-solo :focus-visible{outline:2px solid #ffdf99;outline-offset:2px}
 #tao-solo small{display:block;margin-top:8px;color:#b7ccc2;font-size:11px;line-height:1.35}
 @media(max-width:415px){#tao-solo{padding:11px 12px}#tao-solo button{padding:7px 8px;min-height:36px}#tao-solo-exit{margin-left:0}#tao-solo header{align-items:flex-start}#tao-solo strong{font-size:15px}}
+@media(min-width:850px){#tao-solo{left:18px;transform:none;width:322px}}
 </style></head>
   <body>
     <div id="app">
@@ -270,7 +271,7 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
             <summary>信義區｜市府、富邦 A25、雙塔與象山 3D</summary>
             <select id="xinyi-select" aria-label="信義區六張照片與街廓定位"></select>
             <div class="nation-buttons"><button type="button" id="xinyi-site" data-scene="site">雙塔全景</button><button type="button" id="xinyi-xy-101" data-scene="xy-101">台北 101</button><button type="button" id="xinyi-xy-ns" data-scene="xy-ns">台北南山廣場</button><button type="button" id="xinyi-plaza" data-scene="plaza">廣場／道路</button><button type="button" id="xinyi-parking" data-scene="parking">周邊停車</button></div>
-            <div class="nation-buttons"><button type="button" data-scene="photo-1">照片 1・雙塔</button><button type="button" data-scene="photo-2">照片 2・富邦</button><button type="button" data-scene="photo-3">照片 3・象山</button><button type="button" data-scene="photo-4">照片 4・博愛</button><button type="button" data-scene="photo-5">照片 5・陶朱</button><button type="button" data-scene="photo-6">照片 6・市府</button><button type="button" data-scene="xy-taozhu">陶朱外牆</button><button type="button" id="tao-solo-start" aria-controls="tao-solo" aria-pressed="false">陶朱・單棟精細檢視</button><button type="button" id="a20-solo-start" hidden aria-controls="tao-solo" aria-pressed="false">南山 A20・單棟</button><button type="button" data-scene="sky-aerial">天空塔空拍</button><button type="button" data-scene="sky-street">天空塔街景</button></div>
+            <div class="nation-buttons"><button type="button" data-scene="photo-1">照片 1・雙塔</button><button type="button" data-scene="photo-2">照片 2・富邦</button><button type="button" data-scene="photo-3">照片 3・象山</button><button type="button" data-scene="photo-4">照片 4・博愛</button><button type="button" data-scene="photo-5">照片 5・陶朱</button><button type="button" data-scene="photo-6">照片 6・市府</button><button type="button" data-scene="xy-taozhu">陶朱外牆</button><button type="button" id="tao-solo-start" aria-controls="tao-solo" aria-pressed="false">陶朱・單棟精細檢視</button><button type="button" id="a20-solo-start" aria-controls="tao-solo" aria-pressed="false">南山 A20・單棟</button><button type="button" data-scene="sky-aerial">天空塔空拍</button><button type="button" data-scene="sky-street">天空塔街景</button></div>
             <div class="nation-buttons"><button id="xinyi-buildings" type="button" aria-pressed="true">建物外觀</button><button id="xinyi-facilities" type="button" aria-pressed="true">公共設施與停車</button><button id="xinyi-roads" type="button" aria-pressed="true">道路標線</button><button id="xinyi-google" type="button">Google 3D 對照</button></div>
             <div id="xinyi-status" role="status"></div><small id="xinyi-note"></small><small id="xinyi-links"></small><small id="xinyi-sources"></small>
           </details>

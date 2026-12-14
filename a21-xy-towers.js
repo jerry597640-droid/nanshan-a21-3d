@@ -164,68 +164,243 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
   return true;
  }
  if(kind==='xy-ns'){
-  // The two inboard recesses face north/south. The floor plate tapers
-  // on its east & west glazed planes; side lights flank a darker slot.
-  const outline=(x,z,s)=>w([[-x,-z+5.15],[-s-3.24,-z],[-s,-z+3.39],[s,-z+3.39],[s+3.24,-z],[x,-z+5.15],[x,z-5.15],[s+3.24,z],[s,z-3.39],[-s,z-3.39],[-s-3.24,z],[-x,z-5.15]]);
-  const steel=0x7c8999,alum=0xb6bec7,slim=0x708195,storm=0x4c627f,deep=0x2d425c,ice=0x638998;
-  const front=(y,t,n)=>(put,L,i,P)=>{
-   const isEnd=i===2||i===8, side=i===5||i===11;
-   if(i%6===3||i%6===1){put(alum,.13,.3,y,t,.15);return}
-   const a=(t-y)/n;
-   for(let j=1;j<=n;j++){const top=y+j*a;
-    put(isEnd?slim:deep,0,1,top-(isEnd?1.84:1.05),top,.06);
-    put(isEnd?alum:steel,0,1,top-.36,top-.06,.16);
-    if(side)put(steel,0,1,top-a*.54,top-a*.54+.12,.135);
-   }
-   if(!isEnd){
-    const N=Math.max(4,Math.round(L/1.85));
+  // A20 only. Taipei Nanshan Plaza, MJD 27998 (completion photography) and
+  // TW Architect, 臺北南山廣場的結構挑戰: the principal section narrows
+  // east-west 55→31 m but widens north-south 50→58 m from 5F to 48F.
+  // Separately articulated north/south returns project beyond those axes.
+  // Floor registration, ornamental screen and glazing tones are estimates.
+  const obs=0x25323f,alu=0xb9c6ce,rim=0x8996a4,seam=0x526273,cool=0x34485e,
+    glass=0x435d75,mirror=0x627e92,silver=0x929baa,sky=0x779aaf,shade=0x1c2b3b,
+    topGlass=0x6c8fa6,stone=0xaaaeb0,warm=0xd2b185,trim=0x8f7459;
+  const v=(x,z,h)=>V(pt(x,z),h),clamp=t=>Math.max(0,Math.min(1,t));
+  function board(a,b,c,d,col,m=0){q.quad(col,a,b,c,d,m)}
+  function join(A,B,u){return A.map((x,i)=>x+(B[i]-x)*u)}
+  function strip(A,B,C,D,t,u,col,m=0){
+   board(join(A,D,t),join(B,C,t),join(B,C,u),join(A,D,u),col,m)
+  }
+  // Use a true shallow arc on the broad east/west glazing. The forty-one
+  // standard pitches remain 4.8 m high, independent of the inclined skin.
+  function section(h){
+   const f=clamp((h-24.4)/210),g=clamp((24.4-h)/24.2);
+   return [27.5-12*f+2.3*g,25+4*f+.53*g,7.30+.12*f,30.47-.2*f,27.1-2.15*f,10.46-.46*f]
+  }
+  const outline=h=>{const [x,z,s,r,d,e]=section(h);
+   return w([[-x,-z],[-e,-r],[-s,-d],[s,-d],[e,-r],[x,-z],[x,z],[e,r],[s,d],[-s,d],[-e,r],[-x,z]])};
+  const bow=(a,h)=>.45*(1-a*a)*clamp((h-.2)/24.2);
+  const GF=(sign,u,h,e=0)=>{const [x,z]=section(h);return v(sign*(x+bow(u,h)+e),u*z,h)};
+  for(const sign of [-1,1]){
+   const F=(u,h,e=0)=>GF(sign,u,h,e),N=32;
+   function pane(col,u,r,a,t,e=0,m=0){board(F(u,a,e),F(r,a,e),F(r,t,e),F(u,t,e),col,m)}
+   const zones=[[.2,24.4,4],[24.4,221.2,41],[221.2,234.4,3]];
+   for(const [a,t,n] of zones){
+    const high=a>211,base=a===.2;
+    const dh=(t-a)/n;
     for(let j=0;j<N;j++){
-     const u=j/N;put(slim,u,u+.096/L,y,t,.105);
-     if(!side&&j%4===2)put(steel,u,u+.22/L,y,t,.13)
+     const u=j*2/N-1,r=(j+1)*2/N-1;
+     if(base){
+      const lower=u=>{const p=F(u,.2),gy=groundAt(p[0],p[2]);p[1]=Math.min(Y,Number.isFinite(gy)?gy:Y)-.32;return p};
+      board(lower(u),lower(r),F(r,.2),F(u,.2),seam)
+     }
+     for(let l=0;l<n;l++){
+      const hi=a+(l+1)*dh,lo=hi-dh,cut=hi-(high?.32:base?1.05:1.08);
+      const seed=(l*239+j*11+sign*13+310)%29;
+      // Broad areas of reflected sky, slight panel-to-panel variation.
+      const tint=high?0x92b1bf:base?cool:seed===1?0x95a2a8:
+       hi<87?seed%5===0?mirror:glass:seed%6===0?glass:seed%3===0?0x8096a3:mirror;
+      pane(tint,u,r,lo,cut,0,2);
+      pane(high?mirror:obs,u,r,cut,hi,0,2);
+      pane(high?alu:seam,u,r,hi-.119,hi,.08);
+      if(!base){
+       pane(rim,u,r,cut-.048,cut+.027,.092);
+       if(high)pane(alu,u,r,lo+.21,lo+.29,.09)
+      }
+     }
+     const d=(j%4===0?.0065:.005),depth=j%4===0?.249:.174;
+     pane(high?alu:obs,u,u+d,a,t,depth);
+     if(!high)pane(j%4===0?alu:rim,u+d,u+d+.0029,a,t,depth);
+     board(F(u,a,.011),F(u,a,depth),F(u,t,depth),F(u,t,.011),obs);
+     if(base&&j%4===0)pane(seam,u,u+.014,a,t,.245)
+    }
+    for(const u of [-1,1])pane(alu,u,u-Math.sign(u)*.011,a,t,.22);
+   }
+  }
+  // Keep the end returns separate, rather than a full-width rectangular
+  // prism. Opaque louver fields sit between recessed blue-black reveals.
+  for(const [a,t,n] of [[.2,24.4,4],[24.4,120.4,20],[120.4,139.6,4],[139.6,197.2,12],[197.2,221.2,5]]){
+   const r=outline(a),s=outline(t);
+   for(let i=0;i<12;i++){
+    if(i===5||i===11)continue;
+    const j=(i+1)%12,A=r[i],B=r[j],C=s[j],D=s[i];
+    const dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),
+      P=(u,h,o=0)=>{const p=mix(mix(A,B,u),mix(D,C,u),(h-a)/(t-a));return [p[0]+o*dz/L,Y+h,p[1]-o*dx/L]},
+      put=(color,u,b,l,v,o=.08,m=0)=>board(P(u,l,o),P(b,l,o),P(b,v,o),P(u,v,o),color,m);
+    const slot=i===2||i===8,crease=i%6===1||i%6===3,feet=a===.2;
+    if(crease)put(shade,0,1,a,t,0,2);
+    if(feet){
+     const low=p=>{const g=groundAt(...p);return [p[0],Math.min(Y,Number.isFinite(g)?g:Y)-.32,p[1]]};
+     board(low(A),low(B),P(1,.2),P(0,.2),seam)
+    }
+    const dh=(t-a)/n;
+    if(slot){
+     const h1=.067,h2=1-h1;
+     // Panel breaks formed in the surface, not overlaid above a duplicate
+     // dark sheet (important at oblique city-view camera distances).
+     put(shade,0,h1,a,t);put(shade,h2,1,a,t);
+     for(let l=0;l<n;l++){
+      const h=a+l*dh,top=h+.76*dh;
+      if(!feet||l>0){
+       put(silver,h1,h2,h,top);
+       put(shade,h1,h2,top,h+dh);
+       for(let k=1;k<5;k++){const y=h+k*.15*dh;put(rim,h1,h2,y-.037,y+.035,.17)}
+       put(alu,h1,h2,top-.10,top,.19);
+      }else{
+       put(glass,h1,h2,h,h+dh,.08,2);
+       for(let u=0;u<6;u++)put(rim,.10+u*.13,.11+u*.13,h,top+.25,.21)
+      }
+     }
+     for(const u of [.025,.934])put(obs,u,u+.041,a,t,.23);
+    }else if(crease){
+     put(obs,0,1,a,t,.05);
+     for(let l=0;l<n;l++){
+      const h=a+l*dh;
+      put(seam,.1,.94,h+.25,h+.72*dh,.08);
+     }
+     put(rim,i%6===1?.02:.87,i%6===1?.13:.98,a,t,.16)
+    }else{
+     const N=8;
+     for(let l=0;l<n;l++){
+      const h=a+l*dh,top=h+dh;
+      put(l%4===2?mirror:glass,0,1,h,top-1.25,0,2);
+      put(obs,0,1,top-1.25,top,0,2);put(seam,0,1,top-.14,top-.024,.068);
+     }
+     for(let m=0;m<N;m++){
+      const u=m/N;
+      put(m%2?seam:rim,u,u+.0085,a,t,.12)
+     }
+     if(a===197.2){
+      const c=i%6===0?0:1;
+      board(P(c,t,.143),P(1-c,t,.143),P(1-c,a,.143),P(1-c,a+.28,.143),sky,2);
+      board(P(c,t-.4,.18),P(c,t,.18),P(1-c,a+.39,.18),P(1-c,a,.18),alu);
+      for(let m=1;m<N;m++){
+       const u=m/N,lo=t-(t-a)*u;
+       put(rim,Math.min(c+(1-2*c)*u,.991),Math.min(c+(1-2*c)*u+.008,1),lo,t,.19)
+      }
+     }
+     put(alu,0,.018,a,t,.24);put(rim,.974,1,a,t,.21)
     }
    }
-   for(const u of [0,1]){const r=(u===0?1:-1)/L;
-    put(isEnd?deep:slate,u,u+r*1.14,y,t,.166);
-    put(alum,u,u+r*.42,y,t,.206)
-   }
-  };
-  const base=outline(29.86,30.71,7.27),knee=outline(26.48,29.45,6.76),neck=outline(22.48,27.4,6.25);
-  const colors=i=>[2,8].includes(i)?deep:[5,11].includes(i)?storm:i%3===0||i%3===1?0x435970:0x42566b;
-  skin(base,base,.2,12.64,blue,bands(2,.2,12.64,slate,alum,.78,2.19),2,true);
-  skin(base,knee,12.64,117.3,colors,front(12.64,117.3,21));
-  skin(knee,neck,117.3,221.2,colors,front(117.3,221.2,20));
-  cap(neck,221.2,steel);
-  // Two independent blades surround a recessed bar & exterior deck;
-  // no triangular solid roof bridges the north-south notch.
+  }
+  cap(outline(221.2),221.2,seam);
+  // Folded crest: a central grid-wrapped sky lobby and light through the
+  // final screen, with no opaque roof spanning both fins.
+  const headY=234.4,N=32;
   for(const sign of [-1,1]){
-   const blade=(e,x,z)=>w([[sign*e,-z+3.9],[sign*(e+2.37),-z],[sign*x,-z+5.15],[sign*x,z-5.15],[sign*(e+2.37),z],[sign*e,z-3.9]]);
-   const foot=blade(6.25,22.48,27.4),shoulder=blade(5.74,21.48,26.7),rim=blade(5.5,20.65,26.4);
-   function topBand(a,t,n,r,R){
-    skin(r,R,a,t,i=>i===2?ice:i===5?deep:blue,(put,L,i)=>{
-     if(i===2||i===5){
-      const N=18;for(let j=0;j<=N;j++)put(steel,Math.max(0,j/N-.003),Math.min(1,j/N+.003),a,t,.16);
-      for(let k=1;k<n;k++){const h=a+k*(t-a)/n;put(slate,0,1,h-.36,h+.36,.13)}
-     }else{put(alum,.06,.13,a,t,.18);put(steel,.78,.91,a,t,.19)}
-     put(alum,0,.34/L,a,t,.21)
-    });
+   const H=(h,z,offset=0)=>v(sign*(15.5-2.83*clamp((h-headY)/37.6)+offset),z,h);
+   const leaf=h=>{const t=clamp((h-221.2)/13.2),[x,z]=section(h);
+    return w([[sign*(7.43+1.18*t),-24.94-t*2.45],[sign*(10.06+.37*t),-30.23],[sign*x,-z],[sign*x,z],[sign*(10.06+.37*t),30.23],[sign*(7.43+1.18*t),24.94+t*2.45]])};
+   const A=leaf(221.2),B=leaf(headY);
+   for(let j=0;j<6;j++){
+    if(j===2)continue;const k=(j+1)%6;
+    board(V(A[j],221.2),V(A[k],221.2),V(B[k],headY),V(B[j],headY),j===5?shade:0x92b1bf,2);
+    for(let l=1;l<=3;l++){
+     const d=l/3;strip(V(A[j],221.2),V(A[k],221.2),V(B[k],headY),V(B[j],headY),d-.019,d,rim)
+    }
    }
-   topBand(221.2,234.1,2,foot,shoulder);topBand(234.1,271.4,6,shoulder,rim);
-   ledge(rim,rim,271.4,272,alum);
+   cap(B,headY,seam);
+   // Visually open aluminum lattice around the crown. Night-black backing
+   // is confined to the solid service floor, not the upper truss bays.
+   for(let j=0;j<N;j++){
+    const z=-29+58*j/N,t=z+58/N;
+    board(H(headY,z),H(headY,t),H(239.4,t),H(239.4,z),j%3?mirror:cool,2);
+    if(j===0||j===N-1)board(H(239.4,z),H(239.4,t),H(271.4,t),H(271.4,z),cool,2);
+    const g=j%4===0?.215:.125;
+    board(H(headY,z,.16),H(headY,z+g,.16),H(272,z+g,.16),H(272,z,.16),j%4===0?alu:seam);
+    board(H(headY,z,-.29),H(headY,z,.16),H(272,z,.16),H(272,z,-.29),obs)
+   }
+   for(const top of [239.4,244,248.6,253.2,257.8,262.4,267,272]){
+    const W=top===272?.64:top===253.2?.56:.28;
+    board(H(top-W,-29),H(top-W,29),H(top,29),H(top,-29),top===272?alu:seam);
+    board(H(top,-29),H(top,29),H(top,29,-.75),H(top,-29,-.75),rim);
+   }
+   for(let j=0;j<8;j++){
+    const a=-28.7+j*7.175,c=a+7.175,h=j%2?249:239.6,t=j%2?239.6:249;
+    board(H(h,a,-.44),H(h+.6,a,-.44),H(t+.6,c,-.44),H(t,c,-.44),obs);
+   }
+   for(let s of [-1,1]){
+    const blade=h=>{
+     const f=clamp((h-headY)/37.6);
+     return w([[sign*(8.61+.95*f),s*27.39],[sign*(10.43-.7*f),s*30.23],[sign*(15.5-2.83*f),s*29],[sign*(15.5-2.83*f),s*26.7]])};
+    const r=blade(headY),d=blade(271.58);
+    skin(r,d,headY,271.58,i=>i===0?obs:i===1?glass:mirror,(put,L,i)=>{
+     put(alu,0,Math.min(.16,.16/L),headY,271.58,.14);
+     if(i===1||i===0)for(let l=1;l<8;l++)put(seam,0,1,headY+l*4.61,headY+l*4.61+.22,.07)
+    });
+    ledge(d,d,271.58,272,alu);
+   }
   }
-  const upper=box(0,0,14.1,35.75),terrace=box(0,0,12.6,24.5);
-  podium(upper,221.2,238,3,blue,deep,steel);podium(terrace,238,247.8,2,blue,dark,alum);
-  for(const z of [-1,1])for(const x of [-1,1]){
-   const A=V(pt(x*5.83,z*19.1),268.5),B=V(pt(x*5.83,z*19.1),266.2),D=V(pt(-x*5.83,z*19.1),238.55),E=V(pt(-x*5.83,z*19.1),240.85);
-   q.quad(steel,A,B,D,E);
+  const core=get(1339257445),roof=get(1339257444);
+  const corset=(r,a,t,n)=>{
+   skin(r,r,a,t,0x88a5bb,(put,L,i)=>{
+    if(L<1)return;
+    const count=Math.round(L/1.76);
+    for(let j=0;j<count;j++)put(j%3?seam:alu,j/count,j/count+.112/L,a,t,.09);
+    for(let j=1;j<=n;j++){
+     const h=a+j*(t-a)/n;
+     put(obs,0,1,h-.66,h,.08);put(rim,0,1,h-.155,h,.115)
+    }
+   });cap(r,t,rim)
+  };
+  corset(core,221.2,246.6,5);
+  corset(roof,246.6,252.5,2);
+  slab(box(0,-.85,10.65,16.1),252.48,253.1,seam);
+  for(let i=0;i<5;i++)slab(box(0,-6.9+i*3.12,9.86,1.61),253.1,253.31,rim);
+  // Fasten both crown skins to the roof with opposed triangular stays.
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+   const bars=[[8.16,223.6,13.67,245.2],[8.15,246.25,14.42,241.1],[6.44,251.8,12.95,265.9]];
+   for(const [x,y,u,h] of bars){
+    const P=(a,t,b)=>v(sx*a,sz*(b?11.44:16.88),t),m=y>250;
+    board(P(x,y,m),P(u,h,m),P(u,h+.47,m),P(x,y+.47,m),rim);
+    board(P(x,y,m),P(u,h,m),P(u-.31,h,m),P(x-.31,y,m),obs);
+   }
   }
-  // East cultural entrance: two intersecting, folded eaves over glazing.
-  const art=get(446150951),join=get(1339257671),centre=mid(art),under=sc(art,.78,.68,centre);
-  podium(join,.22,15.95,3,blue,dark,steel,true);
-  podium(under,.22,10.92,2,ice,slate,steel,true);
-  const lips=art.map((p,i)=>[p[0],Y+[21.1,23.7,22.4,22,21.45,21.8,22.7,23.8,21.5][i],p[1]]),apex=V(pt(65,-1.6),24.61);
+  // East cultural entrance. The upper shell is opaque folded aluminum on
+  // the two sides and a glazed lantern facing Songren Road.
+  const art=get(446150951),joiner=get(1339257671),center=mid(art),under=sc(art,.78,.68,center);
+  podium(joiner,.22,15.95,3,glass,dark,rim,true);
+  const lips=art.map((p,i)=>V(p,[15.15,16.7,20.3,21.65,23.7,23.7,20.3,16.7,15.15][i])),apex=V(pt(66,-1.3),19.9);
   for(let i=0;i<art.length;i++){
-   const j=(i+1)%art.length,a=V(under[i],10.92),c=V(under[j],10.92);
-   q.tri(i%2?grey:alum,a,c,lips[i]);q.tri(i%2?0xc2c9cd:steel,c,lips[j],lips[i]);q.tri(i%2?pale:alum,lips[i],lips[j],apex);
+   const j=(i+1)%art.length,A=V(under[i],.2),B=V(under[j],.2),C=lips[j],D=lips[i];
+   const base=p=>{const h=groundAt(...p);return [p[0],Math.min(Y,Number.isFinite(h)?h:Y)-.32,p[1]]};
+   board(base(under[i]),base(under[j]),B,A,seam);
+   const gl= i===4||i===3||i===5,low=join(A,D,.58),high=join(B,C,.58);
+   if(gl){
+    board(A,B,C,D,i===4?0x6f655d:cool,2);
+    const R=(u,t,d=0)=>{const p=join(join(A,B,u),join(D,C,u),t);return [p[0]+C0*d,p[1],p[2]+S*d]};
+    const C0=cos(theta);
+    const fill=(col,u,b,l,h,e)=>board(R(u,l,e),R(b,l,e),R(b,h,e),R(u,h,e),col);
+    if(i===4){
+     for(let n=0;n<8;n++){
+      const x=n/8;
+      fill(n%3?0x8d7b6b:trim,x,x+.125,.029,.48,.075);
+      if(n===1||n===6)fill(warm,x+.012,x+.11,.21,.41,.096);
+      fill(obs,x,x+.006,0,1,.19)
+     }
+     fill(shade,.31,.69,0,.18,.27);fill(alu,.495,.505,0,.18,.31);
+     fill(trim,0,1,.865,1,.13);
+     for(let k=1;k<6;k++)fill(k===3?warm:seam,0,1,k*.145,k*.145+.008,.21);
+     fill(dark,0,1,.493,.54,.43);
+     for(let k=0;k<9;k++)fill(k%2?stone:trim,k/9,(k+1)/9,.979,.99,.34)
+    }
+    for(const u of [0,.977])fill(rim,u,u+.023,0,1,.27)
+   }else{
+    q.tri(i%2?grey:stone,A,B,low);q.tri(i%2?0xc2c9cd:rim,B,high,low);
+    board(low,high,C,D,i%2?pale:stone);
+    for(let k=0;k<8;k++){
+     const t=k/8,offset=p=>[p[0],p[1],p[2]+(i<4?-.038:.038)];
+     board(offset(join(A,B,t)),offset(join(A,B,t+.003)),offset(join(D,C,t+.003)),offset(join(D,C,t)),rim)
+    }
+   }
+   q.tri(i%2?pale:alu,D,C,apex)
   }
   return true;
  }
