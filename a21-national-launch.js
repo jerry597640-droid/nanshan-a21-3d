@@ -95,8 +95,21 @@ try{
      loadedTile.roads=loadedTile.roads.filter(r=>lineIn(r.pts));
      loadedTile.areas=loadedTile.areas.filter(r=>lineIn(r.rings[0]));
     }
+    if(sharedDistrict){
+     const book=sharedDistrict.keys;
+     const key=x+','+z;
+     let seen=book.get(key);
+     if(!seen){seen=new Set();book.set(key,seen)}
+     const unique=(kind,row)=>{const key=kind+JSON.stringify(row);if(seen.has(key)){sharedDistrict.duplicates++;return false}seen.add(key);return true};
+     loadedTile.roads=loadedTile.roads.filter(r=>unique('r',r));
+     loadedTile.areas=loadedTile.areas.filter(r=>unique('a',r));
+    }
     tiles.push(loadedTile);`)
+   .replace('function readDistrictBlock(buffer,off=[0,0]){','function readDistrictBlock(buffer,off=[0,0],sharedDistrict){')
+   .replace('tiles=readDistrictBlock(data);',`tiles=readDistrictBlock(data,undefined,${W}.districtFiles&&${W}.taipeiZones.length>1?(this.sharedDistrict??={keys:new Map(),duplicates:0}):null);`)
+   .replace("const retry=document.getElementById('district-retry');","if(!fail.length)this.sharedDistrict?.keys.clear();const retry=document.getElementById('district-retry');")
    .replace('surveySelect(pts.filter(row=>','surveySelect(pts.filter(row=>'+gateWorld+'(row.x,row.z)&&')
+   .replace("this.roof?.register(t.x+','+t.z,t.buildings);",`this.roof?.register(t.x+','+t.z+(${W}.taipeiZones.length>1?':'+this.rows.length:''),t.buildings);`)
    .replace(guanghuaLink,`const inCounty=${gateWorld}; const keeps=line=>line.pts?.some(([a,b])=>inCounty(a,b)); const lines=north.concat(west).filter(l=>l.name!=='龍壽陸橋'&&keeps(l));`)
    .replace('this.ground,north);','this.ground,north.filter(keeps));')
    .replace('this.ground,west);','this.ground,west.filter(keeps));');
