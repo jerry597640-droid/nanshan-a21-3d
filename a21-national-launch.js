@@ -91,6 +91,6 @@ try{
  const tip=document.getElementById('native-status');
  if(tip)tip.textContent='全台擴展未能啟動；原 A21 場景仍可使用。';
 }
- await Promise.all([globalThis.A21XinyiDataReady,globalThis.A21DaanDataReady,globalThis.A21LocalPhotoDataReady,globalThis.A21WanhuaPhotoDataReady,globalThis.A21Minsheng51Ready]);
+ await Promise.all([globalThis.A21XinyiDataReady,globalThis.A21DaanDataReady,globalThis.A21LocalPhotoDataReady,globalThis.A21WanhuaPhotoDataReady,globalThis.A21Minsheng51Ready,globalThis.A21NccuReady]);
 await import(objectUrl||source.href);
 if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
