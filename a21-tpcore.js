@@ -75,8 +75,11 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     const t=[p[0]*.88+b.c[0]*.12,p[1]*.88+b.c[1]*.12];q.solid(trim,rect(t,.22,.22),topY,v=>height(...v)??hg)
    }return true
   }
-  if(isDome&&mode==='focus'){const h={b,q,ground:hg,groundAt:height,top,height,project:pr,rect,mode};if(globalThis.A21DomeHero?.(api,h)||globalThis.A21SysHero?.(api,h)||globalThis.A21DomeBlocks?.draw?.(api,h))return true;}
+  if((isDome||(isXinyi&&b.sharedPrevious))&&mode==='focus'){const h={b,q,ground:hg,groundAt:height,top,height,project:pr,rect,mode};if(globalThis.A21DomeHero?.(api,h)||globalThis.A21SysHero?.(api,h)||globalThis.A21DomeBlocks?.draw?.(api,h))return true;}
   if(isXinyi&&mode==='focus'&&globalThis.A21XinyiTowers?.(api,{b,q,ground:hg,groundAt:height,project:pr,rect,mode}))return true;
+  if(isXinyi&&mode==='focus'){const options={b,q,ground:hg,groundAt:height,top,height,project:pr,rect,mode};
+    if(globalThis.A21XY25Heroes?.(api,options)||globalThis.A21XYCivicHero?.(api,options)||globalThis.A21XyFoothill?.draw?.(api,options))return true;
+  }
   if(isXinyi&&mode==='focus'&&globalThis.A21XinyiNeighbors?.draw?.(api,{b,q,ground:hg,top,height,project:pr,rect,mode}))return true;
   if(isPres&&globalThis.A21PresExterior?.(api,{b,q,ground:hg,top,height,project:pr,rect,mode}))return true;
   if(P&&SHOT?.roof(q,b,top,{mode}))profilesDrawn++;else q.polygon(roof,b.p,b.holes,topY);
@@ -89,7 +92,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     const low=Math.max(hg+Math.min(3.25,.27*h),...ground);
     q.quad(base,pt(0,(height(...a)??hg)-.24),pt(1,(height(...z)??hg)-.24),pt(1,low),pt(0,low));
     q.quad(wall,pt(0,low),pt(1,low),pt(1,top),pt(0,top));
-    const regional=isXinyi?globalThis.A21XinyiNeighbors:isPres?globalThis.A21PresNeighbors:regionID==='daan'?globalThis.A21DaanStyle:isDome?globalThis.A21DomeBlocks:null;
+    const regional=isXinyi?(b.photoFacade?globalThis.A21XYPhotoBlocks:globalThis.A21XinyiNeighbors):isPres?globalThis.A21PresNeighbors:regionID==='daan'?globalThis.A21DaanStyle:isDome?globalThis.A21DomeBlocks:null;
     if(mode!=='context'&&regional?.face(b,q,pt,L,top,hg,low,ring===b.p))continue;
     if(mode!=='context'&&globalThis.A21TpFace?.(b,q,pt,L,top,hg,low,ring===b.p,{lookOn}))continue;
     if(L<2.4||ring!==b.p&&mode==='context')continue;
@@ -107,7 +110,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     }
    }
   }
-  if(mode!=='context'&&(isXinyi?globalThis.A21XinyiNeighbors:isPres?globalThis.A21PresNeighbors:regionID==='daan'?globalThis.A21DaanStyle:isDome?globalThis.A21DomeBlocks:null)?.roof(b,q,top,hg))return true;
+  if(mode!=='context'&&(isXinyi?(b.photoFacade?globalThis.A21XYPhotoBlocks:globalThis.A21XinyiNeighbors):isPres?globalThis.A21PresNeighbors:regionID==='daan'?globalThis.A21DaanStyle:isDome?globalThis.A21DomeBlocks:null)?.roof(b,q,top,hg))return true;
   if(mode!=='context'&&globalThis.A21TpRoof?.(b,q,top,hg,pr,{lookOn}))return true;
   if(mode!=='context'&&roofStyles.has(type)){
    const best=b.p.reduce((s,p,i)=>{const r=b.p[(i+1)%b.p.length],v=Math.hypot(p[0]-r[0],p[1]-r[1]);return v>s[0]?[v,Math.atan2(r[1]-p[1],r[0]-p[0])]:s},[0,0]);
@@ -126,8 +129,8 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  }
  const nearbyMesh=()=>{
   const k=[];for(const o of m.region?.urban?.children||[])if(o.visible&&o.userData?.survey?.rows?.length)k.push([o,o.userData.survey.rows]);
-  if(m.district?.root?.visible&&m.district?.blocks?.visible)for(const r of m.district.rows||[])if(r.buildings?.visible){const rows=isDome?r.domeSourceRows:r.buildingRows;if(rows?.length)k.push([r.buildings,rows]);}
-  if(isDome)for(const c of m.studio?.live?.cells?.values()||[])if(c.obj?.visible&&c.domeSourceRows?.length)k.push([c.obj,c.domeSourceRows]);
+  if(m.district?.root?.visible&&m.district?.blocks?.visible)for(const r of m.district.rows||[])if(r.buildings?.visible){const rows=(isDome||isXinyi)?r.domeSourceRows:r.buildingRows;if(rows?.length)k.push([r.buildings,rows]);}
+  if(isDome||isXinyi)for(const c of m.studio?.live?.cells?.values()||[])if(c.obj?.visible&&c.domeSourceRows?.length)k.push([c.obj,c.domeSourceRows]);
   return k
  };
  const legacySources=()=>[
@@ -161,11 +164,11 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   domeLegacyMass.clear();domeMaskPoll=0
  }
  function syncDomeMass(now){
-  if(!isDome)return;
+  if(!isDome&&!isXinyi)return;
   if(!siteOK||!buildOn){if(domeLegacyMass.size)releaseDomeMass();return}
   if(now<domeMaskPoll)return;domeMaskPoll=now+1350;
   const mL=m.studio?.mass;
-  const heroes=rows.filter(r=>r.heroModule&&shownIDs.includes(r.id));
+  const heroes=rows.filter(r=>(isDome?r.heroModule:r.photoMassMask)&&shownIDs.includes(r.id));
   if(!heroes.length||!mL?.root?.visible)return;
   const close=queryIndex(heroes);
   const match=(p)=>{if(p.length<3)return false;const b=box(p),c=center(p);
@@ -238,7 +241,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   const preserved=queryIndex(preserve.map(p=>({p,b:box(p)})));
   const old=[], possible=[];
   for(const [mesh,r] of original)for(const row of r){
-   if(row.pts?.length>=3&&Math.hypot((row.x??row.pts[0][0])-local[0],(row.z??row.pts[0][1])-local[1])<1450)old.push({p:row.pts,b:box(row.pts),row,mesh})
+   if(row.pts?.length>=3&&Math.hypot((row.x??row.pts[0][0])-local[0],(row.z??row.pts[0][1])-local[1])<(isXinyi?2020:1450))old.push({p:row.pts,b:box(row.pts),row,mesh})
   }
   const lookup=queryIndex(old),hide=new Map(), chosen=[];
   const mass=m.studio?.mass;const activeMass=(mass?.parts||[]).filter(a=>a.show&&a.mesh.visible&&Math.hypot(a.x-local[0],a.z-local[1])<5200);
@@ -255,7 +258,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   const group=batch(buildings);
   for(const b of rows){
    if(isXinyi&&['xy-101','xy-ns','xy-breeze'].includes(b.variant)&&typeof globalThis.A21XinyiTowers!=='function')continue;
-   if(isDome&&((b.heroModule==='dome'&&typeof globalThis.A21DomeHero!=='function')||(b.heroModule==='sys'&&typeof globalThis.A21SysHero!=='function')))continue;
+   if((isDome||(isXinyi&&b.sharedPrevious))&&((b.heroModule==='dome'&&typeof globalThis.A21DomeHero!=='function')||(b.heroModule==='sys'&&typeof globalThis.A21SysHero!=='function')))continue;
    const xyHero=((regionID==='daan'||isDome)&&b.replace===true)||isXinyi&&(b.replace===true||['xy-101','xy-ns','xy-breeze'].includes(b.variant));
    if(!xyHero&&overlaps(b,b.style==='canopy'?.75:.22))continue;
    const hits=[...lookup(b.b)].filter(r=>coverage(r.p,b.p)>.39||coverage(b.p,r.p)>.44);
@@ -316,6 +319,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  function rebuildF(){
   facCount=0;clear(fac);clear(scenery);if(lookOn&&SHOT)lookStats=SHOT.landscape(api,{root:scenery,height,project:pr,batch});
   const q=batch(fac);
+  if(isXinyi)globalThis.A21XyFoothill?.landscape?.(api,{q,height,project:pr,D});
   if(!isStation)for(const v of D.paths||[]){
    const p=clean(v.pts||v.points).map(pr),half=Math.min(2.4,Math.max(.42,(Number(v.width)||1.7)*.5));
    for(let i=1;i<p.length;i++){
@@ -365,7 +369,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
    }
    // Xinyi: the survey points are public; dimensions, trim and inactive lenses are illustrative.
    // A YouBike sign at a registered station point, not a dock count or live availability.
-   if(isDome&&f.kind==='bike'&&f.render!==false){
+   if((isDome||isXinyi)&&f.kind==='bike'&&f.render!==false){
     const post=(dx,dz,w,l,lo,hi,c)=>q.solid(c,rect([x+dx,z+dz],w,l),()=>g+hi,()=>g+lo);
     post(0,0,.12,.12,-.1,2.12,0x394f53);post(0,0,.68,.13,1.69,2.23,0xe9802a);
     post(0,0,.68,.135,1.69,1.75,0x9cba3f);
@@ -523,7 +527,8 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   document.getElementById('native-national-panel').open=true;
   el('note').textContent=v.note||D.site.note;
   const links=el('links');links.replaceChildren();
-  const earth='https://earth.google.com/web/@'+v.point[1].toFixed(6)+','+v.point[0].toFixed(6)+',0a,'+(v.id==='site'?640:280)+'d,35y,0h,53t,0r';
+  const pose=isXinyi&&v.id.startsWith('photo-')&&v.approach?{bearing:(Math.atan2(-v.approach[0],v.approach[1])*180/Math.PI+360)%360,tilt:Math.atan(Math.hypot(...v.approach))*180/Math.PI,d:Math.round(v.d*Math.hypot(1,...v.approach))}:null;
+  const earth='https://earth.google.com/web/@'+v.point[1].toFixed(6)+','+v.point[0].toFixed(6)+',0a,'+(pose?.d??(v.id==='site'?640:280))+'d,35y,'+(pose?.bearing.toFixed(1)??0)+'h,'+(pose?.tilt.toFixed(1)??53)+'t,0r';
   for(const [i,url,label] of [[0,v.source,'圖資／外觀來源'],[1,earth,'Google Earth 同點']]){
    if(typeof url!=='string'||!url.startsWith('https://'))continue;
    const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';if(links.children.length)links.append(' · ');links.append(a)
@@ -542,7 +547,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  function update(force=false){
   const now=performance.now();if(!force&&now<last)return;last=now+530;
   const t=m.controls.target,d=m.camera.position.distanceTo(t);
-  inside=owns(t.x,t.z)&&Math.hypot(t.x-local[0],t.z-local[1])<1120&&d<2400&&!m.studio?.rail?.isolated;
+  inside=owns(t.x,t.z)&&Math.hypot(t.x-local[0],t.z-local[1])<(isXinyi?1820:1120)&&d<2400&&!m.studio?.rail?.isolated;
   siteOK=inside&&Number.isFinite(height(...local));root.visible=siteOK;
   buildings.visible=context.visible=siteOK&&buildOn;
   roads.visible=siteOK&&roadsOn;fac.visible=siteOK&&facOn;scenery.visible=siteOK&&facOn&&lookOn;

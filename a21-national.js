@@ -271,7 +271,9 @@ window.installA21Nation=(api)=>{
  const dmDist=api.geoToWorld(121.5599,25.0414);
  const districtOwner=(x,z)=>{
   const xy=Math.hypot(x-xyDist[0],z-xyDist[1]),da=Math.hypot(x-daDist[0],z-daDist[1]),dm=Math.hypot(x-dmDist[0],z-dmDist[1]);
-  return dm<1110&&dm+14<Math.min(xy,da)?'dome':xy<1240?'xinyi':da<1090?'daan':Math.hypot(x-prDist[0],z-prDist[1])+5<Math.hypot(x-tpDist[0],z-tpDist[1])?'pres':'tpc';
+  const [lo,la]=api.worldToGeo(x,z);
+  const xinyiCivic=lo>121.56045&&lo<121.5801&&la<25.0466&&la>25.0377;
+  return !xinyiCivic&&dm<1110&&dm+14<Math.min(xy,da)?'dome':xy<1820?'xinyi':da<1090?'daan':Math.hypot(x-prDist[0],z-prDist[1])+5<Math.hypot(x-tpDist[0],z-tpDist[1])?'pres':'tpc';
  };
  const tpcore=window.A21TpCore?.install?.(api,{go,grade,streets:()=>street3d,owns:(x,z)=>districtOwner(x,z)==='tpc'})||null;
  const pres=window.A21TpCore?.install?.(api,{go,grade,streets:()=>street3d,regionID:'pres',owns:(x,z)=>districtOwner(x,z)==='pres'})||null;
@@ -332,13 +334,13 @@ window.installA21Nation=(api)=>{
  }
  globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,dagang,kmr,tcm,hsr,fwy,venues,kpmc,tsmc,community,yuemu,alila,sakura,oxford,apple,longtan,zhongchuan,barcelona,shenao,chpt,xinfeng,zhongshan,yokohama,klhub,tpcore,pres,xinyi,daan,dome,river,openExistingCruise,street3d,scope,nearDetails,bRoot,state,goNation,go,comparisonCamera,tick(){
     try{
-     const now=performance.now();if(!first&&m.running){first=true;
+     const now=performance.now();if(!first&&m.running&&(!new URLSearchParams(location.search).has('xinyi')||m.region?.dem&&m.region?.ready)){first=true;
        const q=new URLSearchParams(location.search);
        if(q.has('detail3d')){nation.open=true;const p=document.getElementById('detail3d-panel');if(p)p.open=true;}
        if(q.has('audit')&&audit){audit.select(q.get('audit'));nation.open=true}
        else if(q.has('maishuai')){focusMaishuai(q.get('maishuai'))}
        else if(q.has('dome')&&dome){dome.focus(q.get('dome'))}
-       else if(q.has('xinyi')&&xinyi){xinyi.focus(q.get('xinyi'))}
+       else if(q.has('xinyi')&&xinyi){xinyi.focus(q.get('xinyi'));nation.open=false}
        else if(q.has('daan')&&daan){daan.focus(q.get('daan'))}
        else if(q.has('pres')&&pres){pres.focus(q.get('pres'))}
        else if(q.has('tpcore')&&tpcore){tpcore.focus(q.get('tpcore'))}
