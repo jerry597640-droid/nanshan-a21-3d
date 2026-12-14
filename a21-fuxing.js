@@ -2,7 +2,11 @@
 (()=>{
  const D=globalThis.A21FuxingData;if(!D)return;
  let installed=false;
- const palettes=[0x9b9a96,0xa9a8a3,0x303539,0x4e626a,0xc8c6bd,0x888a89,0x6c6b64,0x882d28,0x575955];
+ const palettes={
+  star:[0x928e88,0xb3b2af,0x282d32,0x475363,0xd2d1cc,0x71777b,0x70716f,0x815039,0x575955],
+  dream:[0x91949a,0xb2b5bb,0x22262e,0x445366,0xd4d7dc,0x71767f,0x6a6e75,0x79553c,0x555b61]
+ };
+ // Exterior tones are independent visual interpretations, not measured paint codes.
  const sources={
  'star':'https://master.klcg.gov.tw/bupic/IDCheck?canflag=1&id=26822817266127872747&index_key=10710005000',
  'dream':'https://master.klcg.gov.tw/bupic/IDCheck?canflag=1&id=26802815266227812748&index_key=10710005100'
@@ -111,13 +115,13 @@
   if(!panel)return null;
   const root=new api.Group();root.name='復興路 × 德安路｜新橫濱';root.visible=false;
   const groupBy={},bySite=new Map(),byTower=new Map(),outline=new api.Group();root.add(outline);
-  const mats=palettes.map((color,i)=>new api.MeshStandardMaterial({color,side:2,roughness:i===3?.60:.90}));
+  const mats=Object.fromEntries(Object.entries(palettes).map(([k,v])=>[k,v.map((color,i)=>new api.MeshStandardMaterial({color,side:2,roughness:i===3?.60:.90}))]));
   try{
    for(const s of D.sites){
-    const g=make(api,mats,s);g.position.set(s.origin[0],0,s.origin[1]);g.visible=false;root.add(g);bySite.set(s.id,g)
+    const g=make(api,mats[s.group]||mats.star,s);g.position.set(s.origin[0],0,s.origin[1]);g.visible=false;root.add(g);bySite.set(s.id,g)
    }
    for(const t of D.towers){
-    const g=make(api,mats,t);bySite.get(t.site).add(g);byTower.set(t.id,g)
+    const g=make(api,mats[t.group]||mats.star,t);bySite.get(t.site).add(g);byTower.set(t.id,g)
    }
   }catch(e){console.warn('Fuxing detailed models not installed',e);return null}
   for(const key of Object.keys(labels)){
