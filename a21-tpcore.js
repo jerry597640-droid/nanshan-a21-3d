@@ -81,6 +81,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     if(globalThis.A21XY25Heroes?.(api,options)||globalThis.A21XYCivicHero?.(api,options)||globalThis.A21XyFoothill?.draw?.(api,options))return true;
   }
   if(isDaan&&mode==='focus'){const options={b,q,ground:hg,groundAt:height,top,height,project:pr,rect,mode};
+    if(globalThis.A21Rongjin?.draw?.(api,options)||globalThis.A21NtnuSouth?.draw?.(api,options)||globalThis.A21FuheBridge?.draw?.(api,options)||globalThis.A21TaipeiArena?.draw?.(api,options))return true;
     if(globalThis.A21CkHero?.draw?.(api,options)||globalThis.A21CkNtnu?.draw?.(api,options)||globalThis.A21CkEast?.draw?.(api,options))return true;
     if(globalThis.A21DaCulture?.draw?.(api,options)||globalThis.A21DaRenai?.draw?.(api,options)||globalThis.A21DaSuccess?.draw?.(api,options))return true;
   }
@@ -159,6 +160,11 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
    else{if(o.geometry===v.g){o.geometry=v.original;if(!o.parent)v.original.dispose()}v.g.dispose()}
   }courtMasks.clear();
  }
+ // Dunhua Elementary: the renovated campus plan is not a 1:1 replacement.
+ // Superseded OSM ways 278136698/281745645/281745646/832122536 only, not a campus-wide deletion.
+ const thpsOld=isDaan?[[[121.5475382,25.0496683],[121.548539,25.0496631],[121.5485384,25.0495684],[121.5479632,25.0495715],[121.5479629,25.0495359],[121.547855,25.0495365],[121.5478541,25.0493977],[121.5478988,25.0493975],[121.5478989,25.0494151],[121.5484967,25.049412],[121.5484966,25.0493926],[121.548536,25.0493924],[121.5485354,25.0492932],[121.5479692,25.0492962],[121.547969,25.0492599],[121.5478559,25.0492605],[121.5478537,25.0489299],[121.548533,25.0489263],[121.5485322,25.0488105],[121.5476474,25.0488152],[121.5476484,25.048978],[121.5476923,25.0489778],[121.547692,25.0489317],[121.5478262,25.048931],[121.5478263,25.0489402],[121.5477473,25.0489406],[121.5477495,25.0492798],[121.5477137,25.04928],[121.5477136,25.049261],[121.5476521,25.0492613],[121.5476521,25.0492489],[121.5476197,25.0492491],[121.5476199,25.0492786],[121.5475663,25.0492789],[121.5475664,25.049281],[121.5475356,25.0492812],[121.5475364,25.0493966],[121.5477006,25.0493957],[121.5477006,25.0493942],[121.5477045,25.0493942],[121.5477045,25.0493916],[121.5477213,25.0493915],[121.5477216,25.049443],[121.547722,25.0495013],[121.5477223,25.0495532],[121.547706,25.0495533],[121.547706,25.049552],[121.5477019,25.049552],[121.5477019,25.0495487],[121.5475788,25.0495493],[121.5475785,25.0495004],[121.5475488,25.0495006],[121.5475492,25.0495516],[121.5475375,25.0495517]],[[121.5475547,25.0500323],[121.5475875,25.0500318],[121.5475874,25.0500279],[121.5477178,25.0500258],[121.5477183,25.0500491],[121.5477773,25.0500481],[121.5477768,25.0500233],[121.5480379,25.0500191],[121.5480336,25.0498021],[121.548036,25.0498021],[121.5480353,25.0497664],[121.5479405,25.049768],[121.5479406,25.0497733],[121.5478655,25.0497745],[121.5478634,25.0496684],[121.5478205,25.0496691],[121.5478226,25.0497754],[121.5477687,25.0497763],[121.5477682,25.0497524],[121.5477105,25.0497533],[121.5477109,25.0497774],[121.5475833,25.0497794],[121.547585,25.0498652],[121.5475755,25.0498653],[121.5475767,25.0499266],[121.547585,25.0499264],[121.5475851,25.0499291],[121.5475527,25.0499297]],[[121.5480742,25.050023],[121.5485481,25.050012],[121.5485445,25.0498852],[121.5481779,25.0498937],[121.5481775,25.0498792],[121.5481414,25.04988],[121.5481418,25.0498944],[121.5480706,25.049896]],[[121.5484113,25.0483909],[121.5484113,25.0484834],[121.5482443,25.0484835],[121.5482444,25.0485083],[121.5481203,25.0485084],[121.5481203,25.0484876],[121.5478916,25.0484877],[121.5478917,25.0485083],[121.5477696,25.0485084],[121.5477696,25.0484907],[121.5476918,25.0484907],[121.5476918,25.0485636],[121.5477119,25.0485636],[121.547712,25.0487677],[121.5475665,25.0487678],[121.5475663,25.048464],[121.5475316,25.048464],[121.5475315,25.0483913]]].map(r=>proj({ring:r})).filter(Boolean):[];
+ const thpsReady=()=>isDaan&&[0,1,2,3,4].every(i=>shownIDs.includes('tpa-thps-'+i));
+ const sameOld=(v,p,b)=>overlap(v.b,b)&&coverage(p,v.p)>.85&&coverage(v.p,p)>.85;
  const domeLegacyMass=new Map();let domeMaskPoll=0;
  function releaseDomeMass(){
   for(const [obj,rec] of domeLegacyMass){
@@ -174,8 +180,9 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   const mL=m.studio?.mass;
   const heroes=rows.filter(r=>(isDome?r.heroModule:r.photoMassMask)&&shownIDs.includes(r.id));
   if(!heroes.length||!mL?.root?.visible)return;
-  const close=queryIndex(heroes);
+  const close=queryIndex(heroes), renovated=thpsReady();
   const match=(p)=>{if(p.length<3)return false;const b=box(p),c=center(p);
+   if(renovated&&thpsOld.some(v=>sameOld(v,p,b)))return true;
    return [...close(b)].some(v=>has(v.p,c[0],c[1])&&coverage(p,v.p)>.74&&coverage(v.p,p)>.64);
   };
   for(const [obj,rec] of domeLegacyMass)if(!obj.parent){if(rec.out)rec.out.dispose();domeLegacyMass.delete(obj)}
@@ -245,7 +252,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   const preserved=queryIndex(preserve.map(p=>({p,b:box(p)})));
   const old=[], possible=[];
   for(const [mesh,r] of original)for(const row of r){
-   if(row.pts?.length>=3&&Math.hypot((row.x??row.pts[0][0])-local[0],(row.z??row.pts[0][1])-local[1])<(isDaan?3210:isXinyi?2020:1450))old.push({p:row.pts,b:box(row.pts),row,mesh})
+   if(row.pts?.length>=3&&Math.hypot((row.x??row.pts[0][0])-local[0],(row.z??row.pts[0][1])-local[1])<(isDaan?3860:isXinyi?2020:1450))old.push({p:row.pts,b:box(row.pts),row,mesh})
   }
   const lookup=queryIndex(old),hide=new Map(), chosen=[];
   const mass=m.studio?.mass;const activeMass=(mass?.parts||[]).filter(a=>a.show&&a.mesh.visible&&Math.hypot(a.x-local[0],a.z-local[1])<5200);
@@ -276,6 +283,13 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
    total++;chosen.push(b);shownIDs.push(b.id);
    for(const r of usable){if(!hide.has(r.mesh))hide.set(r.mesh,new Set());hide.get(r.mesh).add(r.row)}
   }
+  if(thpsReady()){
+   for(const v of thpsOld)for(const r of lookup(v.b)){
+    if(r.mesh.userData?.survey?.pending||!sameOld(v,r.p,r.b))continue;
+    if(!hide.has(r.mesh))hide.set(r.mesh,new Set());
+    hide.get(r.mesh).add(r.row);
+   }
+  } else if(isDaan&&domeLegacyMass.size)releaseDomeMass();
   group.finish();
   for(const [o,raw] of original){
    const h=hide.get(o);if(!h||!o.parent||o.userData?.survey?.pending)continue;
@@ -323,7 +337,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  function rebuildF(){
   facCount=0;clear(fac);clear(scenery);if(lookOn&&SHOT)lookStats=SHOT.landscape(api,{root:scenery,height,project:pr,batch});
   const q=batch(fac);
-  if(isDaan){const y={q,height,project:pr,D};globalThis.A21CkHero?.landscape?.(api,y);globalThis.A21CkNtnu?.landscape?.(api,y);globalThis.A21CkEast?.landscape?.(api,y);globalThis.A21DaCulture?.landscape?.(api,y);globalThis.A21DaRenai?.landscape?.(api,y);globalThis.A21DaSuccess?.landscape?.(api,y);}
+  if(isDaan){const y={q,height,project:pr,D};globalThis.A21Rongjin?.landscape?.(api,y);globalThis.A21NtnuSouth?.landscape?.(api,y);globalThis.A21FuheBridge?.landscape?.(api,y);globalThis.A21TaipeiArena?.landscape?.(api,y);globalThis.A21CkHero?.landscape?.(api,y);globalThis.A21CkNtnu?.landscape?.(api,y);globalThis.A21CkEast?.landscape?.(api,y);globalThis.A21DaCulture?.landscape?.(api,y);globalThis.A21DaRenai?.landscape?.(api,y);globalThis.A21DaSuccess?.landscape?.(api,y);}
   if(isXinyi)globalThis.A21XyFoothill?.landscape?.(api,{q,height,project:pr,D});
   if(!isStation)for(const v of D.paths||[]){
    const p=clean(v.pts||v.points).map(pr),half=Math.min(2.4,Math.max(.42,(Number(v.width)||1.7)*.5));
@@ -552,7 +566,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  function update(force=false){
   const now=performance.now();if(!force&&now<last)return;last=now+530;
   const t=m.controls.target,d=m.camera.position.distanceTo(t);
-  inside=owns(t.x,t.z)&&Math.hypot(t.x-local[0],t.z-local[1])<(isDaan?3000:isXinyi?1820:1120)&&d<2400&&!m.studio?.rail?.isolated;
+  inside=owns(t.x,t.z)&&Math.hypot(t.x-local[0],t.z-local[1])<(isDaan?3520:isXinyi?1820:1120)&&d<2400&&!m.studio?.rail?.isolated;
   siteOK=inside&&Number.isFinite(height(...local));root.visible=siteOK;
   buildings.visible=context.visible=siteOK&&buildOn;
   roads.visible=siteOK&&roadsOn;fac.visible=siteOK&&facOn;scenery.visible=siteOK&&facOn&&lookOn;
