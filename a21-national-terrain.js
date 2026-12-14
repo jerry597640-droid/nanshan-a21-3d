@@ -49,6 +49,31 @@
     let disposed=false, lastGate=0, selected=[], queued=[], roads=false, baseVisible=true, running=0, roadQueue=0, seenAt=0, displayZ=-1,surfaceRevision=0;
     const kl=api.legacyKeelungBounds;
     const klCoverage={value:0}, klTest=(x,z)=>kl&&x>=kl[0]&&x<=kl[2]&&z>=kl[1]&&z<=kl[3];
+    const blendMeters=440;
+    const smooth=(t)=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+    const edgeOffsets=[-28,0,15,32,58,90,145,210,290,365,440];
+    function joinElevation(x,z,demSurface){
+      if(!klCoverage.value||!kl||!api.legacyKeelungHeight)return demSurface;
+      const X=clamp(x,kl[0],kl[2]),Z=clamp(z,kl[1],kl[3]),d=Math.hypot(x-X,z-Z);
+      if(d>=blendMeters)return demSurface;
+      const legacy=api.legacyKeelungHeight(X,Z);
+      return Number.isFinite(legacy)?legacy+(demSurface-legacy)*smooth(d/blendMeters):demSurface;
+    }
+    function worldBox(tile){
+      const [west,north]=ll(tile.x,tile.y,tile.n),[east,south]=ll(tile.x+1,tile.y+1,tile.n);
+      const [x0,z0]=geoToWorld(Math.max(west,bounds[0]),Math.min(north,bounds[3])),[x1,z1]=geoToWorld(Math.min(east,bounds[2]),Math.max(south,bounds[1]));
+      return [x0,z0,x1,z1];
+    }
+    function touchesJoint(tile,box=worldBox(tile)){
+      if(!kl||tile.z<10)return false;
+      const [x0,z0,x1,z1]=box,wide=x1>=kl[0]-blendMeters&&x0<=kl[2]+blendMeters,long=z1>=kl[1]-blendMeters&&z0<=kl[3]+blendMeters;
+      return long&&([kl[0],kl[2]].some(v=>x0<=v+blendMeters&&x1>=v-blendMeters))||
+             wide&&([kl[1],kl[3]].some(v=>z0<=v+blendMeters&&z1>=v-blendMeters));
+    }
+    function knots(vs,extra){
+      const x0=vs[0],x1=vs.at(-1);
+      return [...vs,...extra.filter(v=>v>x0+.003&&v<x1-.003)].sort((a,b)=>a-b).filter((v,i,a)=>!i||v-a[i-1]>.003);
+    }
     function clipLegacy(mat){
       if(!kl)return;
       mat.onBeforeCompile=sh=>{
@@ -84,22 +109,29 @@
       }finally{clearTimeout(timer);inFlight.delete(ctrl)}
     }
     function geometry(tile,data,useOriginal=false,isRoad=false){
-      const {x,y,n}=tile, [west,north]=ll(x,y,n),[east,south]=ll(x+1,y+1,n);
-      const [u0,v0]=xy(Math.max(west,bounds[0]),Math.min(north,bounds[3]),n);
-      const [u1,v1]=xy(Math.min(east,bounds[2]),Math.max(south,bounds[1]),n);
-      const segments=tile.z<=9?32:24,p=[],uv=[],index=[];
-      for(let j=0;j<=segments;j++){
-        for(let i=0;i<=segments;i++){
-          const u=u0+(u1-u0)*i/segments,v=v0+(v1-v0)*j/segments;
-          const [lon,lat]=ll(u,v,n), coords=geoToWorld(lon,lat);
-          const original=isRoad&&klCoverage.value&&klTest(...coords)?api.legacyKeelungHeight(...coords):
-            useOriginal&&originalHeightAt?originalHeightAt(...coords):undefined;
-          const y0=Number.isFinite(original)?original:sample(data,u-x,v-y)??0;
-          p.push(coords[0],y0-.65,coords[1]);uv.push(u-x,1-(v-y));
-          if(i&&j){const k=j*(segments+1)+i;index.push(k-1,k,k-segments-2,k,k-segments-1,k-segments-2)}
-        }
+      const {x,y,n}=tile, box=worldBox(tile), [x0,z0,x1,z1]=box;
+      const [west,north]=worldToGeo(x0,z0),[east,south]=worldToGeo(x1,z1);
+      const [u0,v0]=xy(west,north,n),[u1,v1]=xy(east,south,n);
+      const joint=klCoverage.value===1&&touchesJoint(tile,box);
+      const density=joint?48:tile.z<=9?32:24, p=[],uv=[],index=[];
+      const baseX=[],baseZ=[];
+      for(let i=0;i<=density;i++){
+        const A=ll(u0+(u1-u0)*i/density,v0,n),B=ll(u0,v0+(v1-v0)*i/density,n);
+        baseX.push(geoToWorld(...A)[0]);baseZ.push(geoToWorld(...B)[1]);
       }
-      if(!isRoad)tile.vertices={p,segments};
+      const xs=joint?knots(baseX,edgeOffsets.flatMap(d=>[kl[0]-d,kl[2]+d])):baseX;
+      const zs=joint?knots(baseZ,edgeOffsets.flatMap(d=>[kl[1]-d,kl[3]+d])):baseZ;
+      const step=xs.length;
+      for(let j=0;j<zs.length;j++)for(let i=0;i<step;i++){
+        const X=xs[i],Z=zs[j],[u,v]=xy(...worldToGeo(X,Z),n);
+        const original=isRoad&&klCoverage.value&&klTest(X,Z)?api.legacyKeelungHeight(X,Z):
+          useOriginal&&originalHeightAt?originalHeightAt(X,Z):undefined;
+        const raw=(sample(data,u-x,v-y)??0)-.65;
+        const surface=Number.isFinite(original)?original:joint?joinElevation(X,Z,raw):raw;
+        p.push(X,surface,Z);uv.push(clamp(u-x,0,1),clamp(1-(v-y),0,1));
+        if(i&&j){const k=j*step+i;index.push(k-1,k,k-step-1,k,k-step,k-step-1)}
+      }
+      if(!isRoad){tile.vertices={p,xs,zs,joint};tile.baseKL=klCoverage.value}
       const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('uv',new Float32BufferAttribute(uv,2));g.setIndex(index);g.computeBoundingSphere?.();
       return g;
     }
@@ -112,7 +144,7 @@
       if(disposed||!selected.length)return;
       const requestedZ=selected[0].z;
       const loaded=selected.filter(t=>cache.get(t.key)?.mesh);
-      if(loaded.length>=Math.min(3,selected.length)||displayZ<0&&loaded.length){
+      if(requestedZ!==displayZ&&(loaded.length>=Math.min(3,selected.length)||displayZ<0&&loaded.length)){
         displayZ=requestedZ;surfaceRevision++;
       }
       const selectedKeys=new Set(selected.map(t=>t.key));
@@ -175,29 +207,35 @@
         if(r?.dem)return sample(r.dem,u-tx,v-ty)
       }
     }
+    function axisCell(values,q){
+      let lo=0,hi=values.length-1;
+      while(hi-lo>1){const k=(lo+hi)>>1;if(values[k]<=q)lo=k;else hi=k}
+      return lo;
+    }
     function surfaceAt(x,z){
       if(!baseVisible||displayZ<0)return;
       const [lon,lat]=worldToGeo(x,z);if(!inside(lon,lat)||klCoverage.value&&klTest(x,z))return;
       const [u,v]=xy(lon,lat,1<<displayZ),tx=Math.floor(u),ty=Math.floor(v);
       const r=cache.get(displayZ+'/'+tx+'/'+ty),g=r?.vertices;if(!r?.present||!g)return;
-      const {p,segments:n}=g;const step=n+1;
-      const i=clamp(Math.floor((x-p[0])/(p[n*3]-p[0])*n),0,n-1);
-      let lo=0,hi=n;
-      while(hi-lo>1){const k=(lo+hi)>>1;if(p[k*step*3+2]<=z)lo=k;else hi=k}
-      const j=lo,k=(j*step+i)*3,e=k+step*3;
+      const {p,xs,zs,joint}=g;const step=xs.length;
+      const i=axisCell(xs,x),j=axisCell(zs,z),k=(j*step+i)*3,e=k+step*3;
       const a=clamp((x-p[k])/(p[k+3]-p[k]),0,1),b=clamp((z-p[k+2])/(p[e+2]-p[k+2]),0,1);
       const y=a<=b?p[k+1]*(1-b)+p[e+1]*(b-a)+p[e+4]*a:
         p[k+1]*(1-a)+p[k+4]*(a-b)+p[e+4]*b;
-      if(Number.isFinite(y))return {key:r.key+':'+(r.dem?'dem':'flat'),y};
+      if(Number.isFinite(y))return {key:r.key+(joint?'/stitched':'')+':'+(r.dem?'dem':'flat'),y};
     }
     function setLegacyKeelung(on){
       const n=on?1:0;if(klCoverage.value===n)return;
-      klCoverage.value=n;apply();
+      klCoverage.value=n;
+      for(const rec of cache.values())if(rec.mesh&&rec.baseKL!==n&&touchesJoint(rec)){
+        const g=rec.mesh.geometry;rec.mesh.geometry=geometry(rec,rec.dem);g.dispose();
+      }
+      surfaceRevision++;apply();
     }
     function setRoads(on){roads=!!on;lastGate=0;apply();update()}
     function setBaseVisible(on){if(baseVisible===!!on)return;baseVisible=!!on;apply()}
     function dispose(){disposed=true;for(const c of inFlight)c.abort();for(const r of [...cache.values()])release(r);root.removeFromParent?.()}
-    return {root,sources,bounds,update,heightAt,surfaceAt,setLegacyKeelung,setRoads,setBaseVisible,dispose,stats:()=>({cached:cache.size,pending:running,active:[...cache.values()].filter(r=>r.mesh?.visible).length,dem:[...cache.values()].filter(r=>r.dem).length,roads,zoom:displayZ,surfaceRevision})}
+    return {root,sources,bounds,update,heightAt,surfaceAt,setLegacyKeelung,setRoads,setBaseVisible,dispose,stats:()=>({cached:cache.size,pending:running,active:[...cache.values()].filter(r=>r.mesh?.visible).length,dem:[...cache.values()].filter(r=>r.dem).length,roads,zoom:displayZ,surfaceRevision,stitched:[...cache.values()].filter(r=>r.present&&r.vertices?.joint).length})}
   }
   install.internals={decode,plan,xy,ll,inside,bounds,sample};
   globalThis.installA21NationTerrain=install;
