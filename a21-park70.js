@@ -23,14 +23,14 @@ function sunlight({b,q,height,project,top,ground},k){
   const foot=p=>[p[0],(height(p[0],p[2])??ground)-.15,p[2]];
   for(let n=0;n<steps;n++){
    let t=n*2/steps-1,T=t+2/steps;
-   q.quad(n%4===0?0x89a7b5:glass,pt(0,t),pt(1,t),pt(1,T),pt(0,T),2);
+   q.quad(n%4===0?0x89a7b5:glass,pt(0,t),pt(1,t),pt(1,T),pt(0,T),0);
    for(let j=0;j<=bays;j++){let s=j/bays,w=(isTower?.17:.13)/(u-l),s0=Math.max(0,s-w/2),s1=Math.min(1,s+w/2);
     q.quad(isTower&&j%3!==0?slat:steel,pt(s0,t,.052),pt(s1,t,.052),pt(s1,T,.052),pt(s0,T,.052))}
    if(n%2===0||isTower)q.quad(isTower?slat:edge,pt(0,t,.028),pt(1,t,.028),pt(1,t+.016,.028),pt(0,t+.016,.028));
-   for(const s of [0,1]){const A=pt(s,t),B=pt(s,T);q.quad(0x617e8a,A,B,foot(B),foot(A),2)}
+   for(const s of [0,1]){const A=pt(s,t),B=pt(s,T);q.quad(0x617e8a,A,B,foot(B),foot(A),0)}
   }
   for(const t of [-1,1]){
-   const A=pt(0,t),B=pt(1,t);q.quad(0x547381,foot(A),foot(B),B,A,2);
+   const A=pt(0,t),B=pt(1,t);q.quad(0x547381,foot(A),foot(B),B,A,0);
    for(let j=0;j<=bays;j++){
     const a=pt(Math.max(0,(j-.04)/bays),t,.06),b=pt(Math.min(1,(j+.04)/bays),t,.06);
     q.quad(steel,a,b,foot(b),foot(a))
@@ -111,7 +111,7 @@ function draw(api,opt){
     porch=pj&&isFront&&L>7&&!middle;
    if(pj||rib||school||ter){
     const pad=Math.min(L*.19,(post?.92:pj?.16:school?.54:.24));
-    panel(middle?0x324c68:glass,pad,L-pad,low+(from?.03:.26),high-.27,.045,2);
+    panel(middle?0x324c68:glass,pad,L-pad,low+(from?.03:.26),high-.27,.045,0);
     if(L>2.5)for(let m=1;m<bays;m++)postAt(m*L/bays,pj?.104:post?.16:school?.28:.097,low+.03,high-.14,.079,pj?0x8998a0:post?0xc6d1bf:trim)
    }
    for(let s=from;s<to;s++){

@@ -81,6 +81,8 @@ try{
  // Only the two overlong, default circular Xinhai bores are superseded.
  const hpBore='if(bore)tunnel(path,line,width*.5,L);';
  if(code.split(hpBore).length===2)code=code.replace(hpBore,'if(bore){if(!globalThis.A21Heping56?.replace?.(line))tunnel(path,line,width*.5,L);}');
+ const guanghuaLink="const lines=north.concat(west).filter(l=>l.name!=='龍壽陸橋');";
+ if(code.split(guanghuaLink).length===2)code=code.replace(guanghuaLink,guanghuaLink+"globalThis.A21Guanghua72?.alignLink?.(lines,this.ground);");
  const stationFrame='this.studio?.before(),this.useComposer()';
  if(code.split(stationFrame).length===2)code=code.replace(stationFrame,'this.studio?.before(),this.studio?.stationBuildings&&studioEnvelopeView(this),this.useComposer()');
  if(code.split(terrainLOD).length===2)code=code.replace(terrainLOD,'const kl=globalThis.a21Nation,kb=kl?.keelungBounds,full=kb&&kl.usesKeelungGround()&&cell.x+2250>=kb[0]&&cell.x-2250<=kb[2]&&cell.z+2250>=kb[1]&&cell.z-2250<=kb[3];if(full)obj.visible=true;if(!obj.visible)continue;const idx=full||near&&d<detail+3410?m.dem.lod0:d<11800&&range<14200?m.dem.lod1:m.dem.far;');
