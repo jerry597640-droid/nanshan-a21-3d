@@ -5,7 +5,9 @@ const choices=document.getElementById('native-counties'),status=document.getElem
 const home=new Map();
 [...choices.options].slice(1).forEach((option,i)=>{home.set(codes[i],option.value.split(',').map(Number));option.value=codes[i]});
 const q=new URLSearchParams(location.search);
-const version='county-multi1';
+const version='taipei-zones1';
+const labels={east:'東南區',west:'西城區',north:'北區'};
+const zoneCenters={east:[121.56522,25.03481],west:[121.5171,25.0477],north:[121.52531,25.08096]};
 const menu=document.getElementById('county-layer-picker'), list=document.getElementById('county-checklist');
 const checkCount=document.getElementById('county-count'),apply=document.getElementById('county-apply');
 const sortCodes=(items)=>codes.filter(k=>items.includes(k));
@@ -13,13 +15,14 @@ const urlFor=(k,ids,extra={})=>{
  const url=new URL('./',location.href);
  url.searchParams.set('county',k);
  if(ids?.length>1)url.searchParams.set('layers',sortCodes(ids).join(','));
+ if(ids?.includes('tpe')&&globalThis.A21CountyLayers?.taipeiZone)url.searchParams.set('tpzone',globalThis.A21CountyLayers.taipeiZone);
  for(const [key,value] of Object.entries(extra))url.searchParams.set(key,value);
  url.searchParams.set('v',version);
  return url;
 };
 document.getElementById('county-a21-home').addEventListener('click',()=>{
  const ids=[...new Set(['tpe',...(globalThis.A21CountyLayers?.ids||[])])];
- location.assign(urlFor('tpe',ids,{detail3d:'1',xinyi:'site'}));
+ location.assign(urlFor('tpe',ids,{detail3d:'1',xinyi:'site',tpzone:'east'}));
 });
 const regionGroups={
  tpe:'taipei tpcore pres xinyi dome daan north nccu miramar minsheng wanhua zsphoto maishuai',
@@ -33,7 +36,7 @@ const railCounty={'0990':'tpe','1000':'tpe','1010':'ntp','1020':'ty','1030':'hs'
 function navigate(k,xy,ids=globalThis.A21CountyLayers?.ids||[]){
  if(!home.has(k)&&k!=='all')return;
  if(k==='all')return location.assign(urlFor(k,[],{view:'taiwan'}));
- const [lo,la]=xy||home.get(k);
+ const [lo,la]=xy||(k==='tpe'?zoneCenters[globalThis.A21CountyLayers?.taipeiZone||'east']:null)||home.get(k);
  const ready=[...new Set([...ids,k])];
  location.assign(urlFor(k,ready,{detail3d:'1',view:'taiwan',x:lo.toFixed(6),y:la.toFixed(6)}));
 }
@@ -70,8 +73,9 @@ function insideRing(x,y,r){
  return b;
 }
 try{
- const [bounds,mass,scripts]=await Promise.all([read('boundaries.json'),read('mass-index.json'),read('scripts.json')]);
- const contains=(k,x,y)=>{const d=bounds[k];return !!d&&inBox(x,y,d.bounds)&&d.polygons.some(([b,r,holes])=>inBox(x,y,b)&&insideRing(x,y,r)&&!holes.some(h=>insideRing(x,y,h)))};
+ const [bounds,mass,scripts,taipei]=await Promise.all([read('boundaries.json'),read('mass-index.json'),read('scripts.json'),read('taipei-zones.json')]);
+ const inShape=(d,x,y)=>!!d&&inBox(x,y,d.bounds)&&d.polygons.some(([b,r,holes])=>inBox(x,y,b)&&insideRing(x,y,r)&&!holes.some(h=>insideRing(x,y,h)));
+ const contains=(k,x,y)=>inShape(bounds[k],x,y);
  const match=(x,y)=>codes.find(k=>contains(k,x,y));
  const nearest=(x,y)=>[...home].sort((a,b)=>(x-a[1][0])**2+(y-a[1][1])**2-(x-b[1][0])**2-(y-b[1][1])**2)[0]?.[0];
  let id=q.get('county');
@@ -92,16 +96,37 @@ try{
  const requested=sortCodes((q.get('layers')||'').split(','));
  const ids=Object.freeze(home.has(id)?sortCodes([...requested,id]):[]);
  const has=k=>ids.includes(k);
+ const scopeGroup={daan:'west',tpcore:'west',pres:'west',wanhua:'west',taipei:'west',zsphoto:'north',north:'north',miramar:'north',xinyi:'east',nccu:'east',dome:'east',minsheng:'east',maishuai:'east'};
+ const linkedScope=Object.keys(scopeGroup).find(k=>q.has(k));
+ const jingmei=q.get('daan')==='photo-52';
+ const gx=Number(q.get('x')),gy=Number(q.get('y'));
+ const explicit=q.get('tpzone');
+ const matched=q.has('x')&&q.has('y')&&Object.keys(labels).find(k=>inShape(taipei[k],gx,gy));
+ const expectedStation=q.get('view')==='taiwan'&&q.has('x')&&Math.abs(gx-121.5171)<.000025&&Math.abs(gy-25.0477)<.000025;
+ const taipeiZone=Object.hasOwn(labels,explicit)?explicit:jingmei?'east':linkedScope?scopeGroup[linkedScope]:scopeGroup[q.get('area')]||(expectedStation?'west':matched)||'east';
+ const currentTaipei=taipei[taipeiZone];
  const legacy=ids.some(k=>['tpe','ntp','kl','ty','hs'].includes(k))||id==='shared';
- const isHome=has('tpe')||id==='shared';
- const allowed=(x,y)=>id==='shared'||ids.some(k=>contains(k,x,y));
- // Bridges and port approaches can legitimately extend offshore or over a county line.
- const activeViewport=(x,y)=>allowed(x,y)||id!=='all'&&[[-.012,0],[.012,0],[0,-.012],[0,.012]].some(([a,b])=>allowed(x+a,y+b));
- const name=ids.length>1?'已開啟 '+ids.length+' 個縣市':counties[codes.indexOf(id)]||(id==='all'?'全臺輕量總覽':'跨縣市專題');
- const enabled=(g,src)=>g==='*'||g==='!all'&&id!=='all'||g.split(' ').some(has)||(id==='shared'&&!src.includes('-county-'));
- const terrainNearby=(x,y)=>!ids.length||ids.some(k=>{const b=bounds[k]?.bounds;return !b||x>b[0]-.065&&x<b[2]+.065&&y>b[1]-.065&&y<b[3]+.065});
- const gates=Object.freeze({id,ids,name,center:home.get(id),legacy,isHome,allowed,activeViewport,terrainNearby,match,navigate,shared:id==='shared',mass:ids.flatMap(k=>mass[k]||[]),hasDetail:id!=='all'});
+ const isHome=has('tpe')&&taipeiZone==='east'||id==='shared';
+ const allowed=(x,y)=>id==='shared'||ids.some(k=>k==='tpe'?inShape(currentTaipei,x,y):contains(k,x,y));
+ // Allow the active camera to straddle edges; the packed solid building scope is stricter.
+ const activeViewport=(x,y)=>allowed(x,y)||id!=='all'&&[[-.012,0],[.012,0],[0,-.012]].some(([a,b])=>allowed(x+a,y+b));
+ const name=ids.length>1?'已開啟 '+ids.length+' 個縣市':id==='tpe'?'臺北市・'+labels[taipeiZone]:counties[codes.indexOf(id)]||(id==='all'?'全臺輕量總覽':'跨縣市專題');
+ const enabled=(g,src,zone)=>id==='shared'?(!src.includes('-county-')&&!/a21-wanhua-data-tpe-(west|north)/.test(src)):g==='*'||g==='!all'&&id!=='all'||g.split(' ').some(has)&&(!zone||zone.split(' ').includes(taipeiZone)||(jingmei&&zone.split(' ').includes('jingmei')));
+ const terrainNearby=(x,y)=>!ids.length||ids.some(k=>{const b=(k==='tpe'?currentTaipei:bounds[k])?.bounds;return !b||x>b[0]-.065&&x<b[2]+.065&&y>b[1]-.065&&y<b[3]+.065});
+ const districtFiles=has('tpe')&&!has('ntp')?currentTaipei.district:null;
+ const gates=Object.freeze({id,ids,name,taipeiZone,center:id==='tpe'?zoneCenters[taipeiZone]:home.get(id),legacy,isHome,allowed,activeViewport,terrainNearby,match,navigate,shared:id==='shared',mass:ids.flatMap(k=>k==='tpe'?currentTaipei.mass:mass[k]||[]),districtFiles,hasDetail:id!=='all'});
  globalThis.A21CountyLayers=gates;
+ const zonePanel=document.getElementById('taipei-zone-panel');
+ zonePanel.hidden=!has('tpe');
+ const chooseZone=(k,extra={})=>{
+  const [x,y]=zoneCenters[k];
+  location.assign(urlFor('tpe',ids,{detail3d:'1',view:'taiwan',x,y,tpzone:k,...extra}));
+ };
+ for(const button of zonePanel.querySelectorAll('[data-taipei-zone]')){
+  const k=button.dataset.taipeiZone;
+  button.setAttribute('aria-pressed',String(k===taipeiZone));
+  button.onclick=()=>{if(k!==taipeiZone||id!=='tpe')chooseZone(k)};
+ }
  choices.value=home.has(id)?id:'';
  // Direct navigation is a camera destination; switching checkboxes changes loading scope.
  for(const option of [...choices.options])if(option.value&&!has(option.value))option.remove();
@@ -150,30 +175,41 @@ try{
  document.addEventListener('visibilitychange',syncPickerRender);
  new MutationObserver(syncPickerRender).observe(body,{attributes:true,attributeFilter:['hidden']});
  const cityPanels={tpe:'dome xinyi wanhua zsphoto minsheng miramar north nccu daan pres tpc',ty:'taocity chp ltn apl skr ala ymc',ntp:'sha',kl:'zch klhub yk zs xf bcn klc kl-ship fx',tc:'sci tc7 tcm',kh:'kpmc khm dag'};
- for(const [k,p] of Object.entries(cityPanels))if(!has(k)&&id!=='shared')for(const panel of p.split(' '))document.getElementById(panel+'-panel')?.setAttribute('data-county-hidden','');
+ const panelZone={tpc:'west',...scopeGroup};
+ for(const [k,p] of Object.entries(cityPanels))if(id!=='shared')for(const panel of p.split(' ')){
+  if(!has(k)||k==='tpe'&&panelZone[panel]&&panelZone[panel]!==taipeiZone&&!(jingmei&&panel==='daan'))document.getElementById(panel+'-panel')?.setAttribute('data-county-hidden','');
+ }
  if(id==='all'){
   for(const panel of ['detail3d','fwy','hsr','tsmc','venue'])document.getElementById(panel+'-panel')?.setAttribute('data-county-hidden','');
   for(const key of ['buildings','rail','ports'])document.getElementById('native-'+key)?.setAttribute('data-county-hidden','');
  }
  const places=document.getElementById('detail3d-place');
  for(const option of [...places.options])if(option.value&&byScene[option.value]&&id!=='shared'&&!has(byScene[option.value]))option.remove();
+ if(has('tpe'))places.addEventListener('change',e=>{
+  const scene=places.value,k=scopeGroup[scene];
+  if(k&&k!==taipeiZone){
+   e.stopImmediatePropagation();
+   if(scene==='taipei')chooseZone(k,{tpcore:'main'});
+   else chooseZone(k,{[scene]:'site'});
+  }
+ },true);
  const bridge=document.getElementById('native-bridge');
  if(!has('ntp')&&id!=='shared')bridge.addEventListener('click',e=>{
   e.stopImmediatePropagation();location.assign(urlFor('ntp',[...ids,'ntp'],{detail3d:'1',bridge:'danjiang'}))
  },true);
  // Dynamically inserted classic scripts retain exact order and can download in parallel.
  const failures=[],splitReady=[];
- await Promise.all(scripts.filter(([src,g])=>enabled(g,src)&&!(g==='shared'&&id!=='shared')).map(([src])=>new Promise(done=>{
+ await Promise.all(scripts.filter(([src,g,zone])=>enabled(g,src,zone)&&!(g==='shared'&&id!=='shared')).map(([src])=>new Promise(done=>{
   const tag=document.createElement('script');tag.async=false;tag.src=new URL(src,import.meta.url).href;
   tag.onload=()=>{
    if(src.includes('a21-yuan-tao-data-county-'))splitReady.push(globalThis.A21LocalPhotoDataReady);
-   if(src.includes('a21-wanhua-data-county-'))splitReady.push(globalThis.A21WanhuaPhotoDataReady);
+   if(src.includes('a21-wanhua-data-county-')||src.includes('a21-wanhua-data-tpe-'))splitReady.push(globalThis.A21WanhuaPhotoDataReady);
    done();
   };tag.onerror=()=>{failures.push(src);done()};document.head.append(tag);
  })));
  await Promise.all(splitReady);
  if(failures.length){status.textContent+=' 部分細部檔案暫無法載入，可重新整理再試。';console.warn('A21 county assets:',failures)}
- await import('./a21-national-launch.js?v=county-multi1');
+ await import('./a21-national-launch.js?v=taipei-zones1');
 }catch(e){
  status.textContent='縣市圖層暫時無法啟動，請重新整理再試。';
  console.error('A21 county layers',e);
