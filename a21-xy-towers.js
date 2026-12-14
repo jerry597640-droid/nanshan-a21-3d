@@ -182,7 +182,7 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
   // standard pitches remain 4.8 m high, independent of the inclined skin.
   function section(h){
    const f=clamp((h-24.4)/210),g=clamp((24.4-h)/24.2);
-   return [27.5-12*f+2.3*g,25+4*f+.53*g,7.30+.12*f,30.47-.2*f,27.1-2.15*f,10.46-.46*f]
+   return [27.5-12*f+2.3*g,25+4*f+.53*g,7.30+.12*f+2.238*clamp((h-207.35)/13.85),30.47-.2*f,27.1-.24*f,10.46-.46*f]
   }
   const outline=h=>{const [x,z,s,r,d,e]=section(h);
    return w([[-x,-z],[-e,-r],[-s,-d],[s,-d],[e,-r],[x,-z],[x,z],[e,r],[s,d],[-s,d],[-e,r],[-x,z]])};
@@ -224,95 +224,147 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
     for(const u of [-1,1])pane(alu,u,u-Math.sign(u)*.011,a,t,.22);
    }
   }
-  // Keep the end returns separate, rather than a full-width rectangular
-  // prism. Opaque louver fields sit between recessed blue-black reveals.
-  for(const [a,t,n] of [[.2,24.4,4],[24.4,120.4,20],[120.4,139.6,4],[139.6,197.2,12],[197.2,221.2,5]]){
+  // Reflected light and mullion lines on the narrow ends are drawn as
+  // adjoining panels, not a stack of coincident dark glass sheets.
+  const frost=0xbddded,chrome=0xdce7f0,reflect=0x93aec6,lapis=0x57749c,
+    dusk=0x344968,foil=0xb2b8c8,crown=0x7a9cc3;
+  function beam(A,B,r,col){
+   // Prismatic rails hold their apparent thickness from both street and roof.
+   const dx=B[0]-A[0],dy=B[1]-A[1],dz=B[2]-A[2],
+    l=Math.hypot(dx,dy,dz),n=Math.hypot(dx,dz);
+   if(l<.001)return;
+   const H=n>1e-5?[dz/n,0,-dx/n]:[1,0,0],
+    K=[(H[1]*dz-H[2]*dy)/l,(H[2]*dx-H[0]*dz)/l,(H[0]*dy-H[1]*dx)/l];
+   const pt=(p,u,w)=>p.map((a,i)=>a+r*(H[i]*u+K[i]*w));
+   const ring=p=>[pt(p,-1,-1),pt(p,1,-1),pt(p,1,1),pt(p,-1,1)];
+   const a=ring(A),b=ring(B);
+   for(let i=0;i<4;i++){const j=(i+1)%4;board(a[i],a[j],b[j],b[i],col)}
+   board(...a,col);board(...b,col)
+  }
+  for(const [a,t,n] of [[.2,24.4,4],[24.4,120.4,20],[120.4,197.2,16],[197.2,206.8,2],[206.8,221.2,3]]){
    const r=outline(a),s=outline(t);
    for(let i=0;i<12;i++){
     if(i===5||i===11)continue;
     const j=(i+1)%12,A=r[i],B=r[j],C=s[j],D=s[i];
     const dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),
       P=(u,h,o=0)=>{const p=mix(mix(A,B,u),mix(D,C,u),(h-a)/(t-a));return [p[0]+o*dz/L,Y+h,p[1]-o*dx/L]},
-      put=(color,u,b,l,v,o=.08,m=0)=>board(P(u,l,o),P(b,l,o),P(b,v,o),P(u,v,o),color,m);
+      put=(color,u,b,l,v,o=0,m=0)=>board(P(u,l,o),P(b,l,o),P(b,v,o),P(u,v,o),color,m);
     const slot=i===2||i===8,crease=i%6===1||i%6===3,feet=a===.2;
-    if(crease)put(shade,0,1,a,t,0,2);
     if(feet){
      const low=p=>{const g=groundAt(...p);return [p[0],Math.min(Y,Number.isFinite(g)?g:Y)-.32,p[1]]};
      board(low(A),low(B),P(1,.2),P(0,.2),seam)
     }
     const dh=(t-a)/n;
     if(slot){
-     const h1=.067,h2=1-h1;
-     // Panel breaks formed in the surface, not overlaid above a duplicate
-     // dark sheet (important at oblique city-view camera distances).
-     put(shade,0,h1,a,t);put(shade,h2,1,a,t);
+     const u=.051,r=1-u;
+     put(shade,0,u,a,t);put(shade,r,1,a,t);
      for(let l=0;l<n;l++){
-      const h=a+l*dh,top=h+.76*dh;
-      if(!feet||l>0){
-       put(silver,h1,h2,h,top);
-       put(shade,h1,h2,top,h+dh);
-       for(let k=1;k<5;k++){const y=h+k*.15*dh;put(rim,h1,h2,y-.037,y+.035,.17)}
-       put(alu,h1,h2,top-.10,top,.19);
-      }else{
-       put(glass,h1,h2,h,h+dh,.08,2);
-       for(let u=0;u<6;u++)put(rim,.10+u*.13,.11+u*.13,h,top+.25,.21)
+      const h=a+l*dh,top=h+.744*dh;
+      if(h>211.4){put(shade,u,r,h,h+dh);continue}
+      if(feet&&!l){
+       put(glass,u,r,h,h+dh,0,2);
+       for(let k=0;k<6;k++)put(rim,.10+k*.13,.11+k*.13,h,h+dh,.18);
+       continue;
       }
+      // Silver fluted panels, narrow black reveal, shaded upper transom.
+      put(foil,u,r,h,top-.14);put(chrome,u,r,top-.14,top);
+      put(shade,u,r,top,top+.16);put(obs,u,r,top+.16,h+dh);
+      for(let k=1;k<7;k++){
+       const y=h+(top-h)*k/7;put(k%2?rim:silver,u,r,y-.042,y+.044,.078)
+      }
+      for(let k=0;k<4;k++)put(seam,.13+.203*k,.138+.203*k,top+.1,h+dh,.09)
      }
-     for(const u of [.025,.934])put(obs,u,u+.041,a,t,.23);
+     for(const u of [.01,.968])put(seam,u,u+.022,a,t,.148);
     }else if(crease){
-     put(obs,0,1,a,t,.05);
      for(let l=0;l<n;l++){
-      const h=a+l*dh;
-      put(seam,.1,.94,h+.25,h+.72*dh,.08);
+      const h=a+l*dh,d=h+.74*dh;
+      put(silver,0,1,h,d);put(obs,0,1,d,h+dh)
      }
-     put(rim,i%6===1?.02:.87,i%6===1?.13:.98,a,t,.16)
+     put(shade,i%6===1?.71:0,i%6===1?1:.29,a,t,.12);
+     put(rim,i%6===1?.02:.91,i%6===1?.09:.98,a,t,.19)
     }else{
-     const N=8;
+     const N=feet?10:a===24.4?8:5;
      for(let l=0;l<n;l++){
-      const h=a+l*dh,top=h+dh;
-      put(l%4===2?mirror:glass,0,1,h,top-1.25,0,2);
-      put(obs,0,1,top-1.25,top,0,2);put(seam,0,1,top-.14,top-.024,.068);
-     }
-     for(let m=0;m<N;m++){
-      const u=m/N;
-      put(m%2?seam:rim,u,u+.0085,a,t,.12)
-     }
-     if(a===197.2){
-      const c=i%6===0?0:1;
-      board(P(c,t,.143),P(1-c,t,.143),P(1-c,a,.143),P(1-c,a+.28,.143),sky,2);
-      board(P(c,t-.4,.18),P(c,t,.18),P(1-c,a+.39,.18),P(1-c,a,.18),alu);
-      for(let m=1;m<N;m++){
-       const u=m/N,lo=t-(t-a)*u;
-       put(rim,Math.min(c+(1-2*c)*u,.991),Math.min(c+(1-2*c)*u+.008,1),lo,t,.19)
+      const h=a+l*dh,top=h+dh,cut=h+dh*.51;
+      for(let k=0;k<N;k++){
+       const u=k/N,r=(k+1)/N,seed=(k*3+l*13+i*11)%17;
+       const gl=h<94?seed%3?lapis:crown:h<143?seed%4?reflect:crown:
+        seed===1?frost:seed%3===0?crown:lapis;
+       put(gl,u,r,h,cut,0,2);put(h<140?cool:dusk,u,r,cut,top-.19,0,2);
+       put(obs,u,r,top-.19,top);
+       put(rim,u,r,cut-.046,cut+.05,.104)
       }
      }
-     put(alu,0,.018,a,t,.24);put(rim,.974,1,a,t,.21)
+     for(let k=1;k<N;k++){
+      const u=k/N;
+      put(obs,u-.012,u+.011,a,t,.125);put(silver,u+.011,u+.019,a,t,.18)
+     }
+     if(t===221.2){
+      // The silver seams meet the exterior high, then drop towards the slot.
+      const c=i%6===0?0:1,d=1-c,U=u=>c+(d-c)*u,
+       F=(u,h,e=.255)=>P(U(u),h,e),base=u=>t-13.85*u;
+      for(let k=0;k<4;k++){
+       const u=k/4,p=(k+1)/4;
+       if(k===0)q.tri(crown,F(u,t),F(p,base(p)),F(p,t),2);
+       else board(F(u,base(u)),F(p,base(p)),F(p,t),F(u,t),k===3?crown:reflect,2);
+       if(k>0)beam(F(u,base(u),.31),F(u,t,.31),.062,seam);
+      }
+      beam(F(0,t,.36),F(1,base(1),.36),.148,chrome)
+     }
+     for(const u of [0,1])beam(P(u,a,.172),P(u,t,.172),.122,chrome);
     }
    }
   }
-  cap(outline(221.2),221.2,seam);
-  // Folded crest: a central grid-wrapped sky lobby and light through the
-  // final screen, with no opaque roof spanning both fins.
+  cap(outline(221.2),221.2,shade);
+  // North–south end returns: the two leaf tips occupy only their own
+  // narrow strips at 272 m. Inner edges and outer edges both run inward.
   const headY=234.4,N=32;
+  function outer(h){return h<=headY?section(h)[0]:15.5-2.83*(h-headY)/37.6}
+  function inner(h){return h<=headY?9.65-.12*(h-221.2)/13.2:9.53-.59*(h-headY)/37.6}
   for(const sign of [-1,1]){
-   const H=(h,z,offset=0)=>v(sign*(15.5-2.83*clamp((h-headY)/37.6)+offset),z,h);
-   const leaf=h=>{const t=clamp((h-221.2)/13.2),[x,z]=section(h);
-    return w([[sign*(7.43+1.18*t),-24.94-t*2.45],[sign*(10.06+.37*t),-30.23],[sign*x,-z],[sign*x,z],[sign*(10.06+.37*t),30.23],[sign*(7.43+1.18*t),24.94+t*2.45]])};
+   const H=(h,z,offset=0)=>v(sign*(outer(h)+offset),z,h);
+   const leaf=h=>{
+    const [x,z]=section(h),u=inner(h),a=10.03-.27*(h-221.2)/13.2;
+    return w([[sign*u,-26.86],[sign*a,-30.23],[sign*x,-z],[sign*x,z],[sign*a,30.23],[sign*u,26.86]])};
    const A=leaf(221.2),B=leaf(headY);
-   for(let j=0;j<6;j++){
-    if(j===2)continue;const k=(j+1)%6;
-    board(V(A[j],221.2),V(A[k],221.2),V(B[k],headY),V(B[j],headY),j===5?shade:0x92b1bf,2);
-    for(let l=1;l<=3;l++){
-     const d=l/3;strip(V(A[j],221.2),V(A[k],221.2),V(B[k],headY),V(B[j],headY),d-.019,d,rim)
-    }
-   }
+   board(V(A[5],221.2),V(A[0],221.2),V(B[0],headY),V(B[5],headY),cool,2);
    cap(B,headY,seam);
+   for(const s of [-1,1]){
+    const L=(u,h,o=0)=>{
+     const t=clamp((h-221.2)/13.2),z=section(Math.min(headY,h))[1],l=inner(h);
+     const sx=l+.24+.14*(1-t),end=outer(h);
+     return v(sign*(sx+(end-sx)*u),s*(30.23+(z-30.23)*u+o),h)
+    };
+    const E=(h,z)=>v(sign*inner(h),s*z,h);
+    // Both faces of the narrow wedge meet the full-width glazed screens.
+    const breaks=[221.2,225.6,230,234.4,239.4,244,248.6,253.2,257.8,262.4,267,272];
+    for(let j=1;j<breaks.length;j++){
+     const a=breaks[j-1],t=breaks[j],solid=a<239.4,
+      low=solid?reflect:lapis,high=solid?crown:dusk;
+     board(E(a,26.86),L(0,a),L(0,t),E(t,26.86),rim);
+     if(a>=headY){
+      board(E(a,26.86),H(a,s*26.86),H(t,s*26.86),E(t,26.86),cool,2);
+      board(H(a,s*26.86),H(a,s*29),H(t,s*29),H(t,s*26.86),dark,2)
+     }
+     for(let k=0;k<4;k++){
+      const u=k/4,r=(k+1)/4;
+      board(L(u,a),L(r,a),L(r,t-.27),L(u,t-.27),k===0||k===3?low:high,2);
+      board(L(u,t-.27),L(r,t-.27),L(r,t),L(u,t),j===11?chrome:obs)
+     }
+     for(let k=0;k<=4;k++){
+      const u=k/4,heavy=k===0||k===4;
+      beam(L(u,a,.116),L(u,Math.min(t,271.985),.116),heavy?.12:.055,heavy?chrome:seam)
+     }
+    }
+    const narrowEnd=h=>[E(h,26.86),L(0,h),L(1,h),H(h,s*26.86)];
+    board(...narrowEnd(272),alu)
+   }
    // Visually open aluminum lattice around the crown. Night-black backing
    // is confined to the solid service floor, not the upper truss bays.
    for(let j=0;j<N;j++){
     const z=-29+58*j/N,t=z+58/N;
     board(H(headY,z),H(headY,t),H(239.4,t),H(239.4,z),j%3?mirror:cool,2);
-    if(j===0||j===N-1)board(H(239.4,z),H(239.4,t),H(271.4,t),H(271.4,z),cool,2);
+
     const g=j%4===0?.215:.125;
     board(H(headY,z,.16),H(headY,z+g,.16),H(272,z+g,.16),H(272,z,.16),j%4===0?alu:seam);
     board(H(headY,z,-.29),H(headY,z,.16),H(272,z,.16),H(272,z,-.29),obs)
@@ -326,21 +378,13 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
     const a=-28.7+j*7.175,c=a+7.175,h=j%2?249:239.6,t=j%2?239.6:249;
     board(H(h,a,-.44),H(h+.6,a,-.44),H(t+.6,c,-.44),H(t,c,-.44),obs);
    }
-   for(let s of [-1,1]){
-    const blade=h=>{
-     const f=clamp((h-headY)/37.6);
-     return w([[sign*(8.61+.95*f),s*27.39],[sign*(10.43-.7*f),s*30.23],[sign*(15.5-2.83*f),s*29],[sign*(15.5-2.83*f),s*26.7]])};
-    const r=blade(headY),d=blade(271.58);
-    skin(r,d,headY,271.58,i=>i===0?obs:i===1?glass:mirror,(put,L,i)=>{
-     put(alu,0,Math.min(.16,.16/L),headY,271.58,.14);
-     if(i===1||i===0)for(let l=1;l<8;l++)put(seam,0,1,headY+l*4.61,headY+l*4.61+.22,.07)
-    });
-    ledge(d,d,271.58,272,alu);
-   }
   }
+  // Stepped roof behind the end glazing follows OSM parts 1339257445/44.
+  // The final glazed bay, rails and stays are visual reconstruction of
+  // the supplied street photograph, not new occupiable floors or decks.
   const core=get(1339257445),roof=get(1339257444);
   const corset=(r,a,t,n)=>{
-   skin(r,r,a,t,0x88a5bb,(put,L,i)=>{
+   skin(r,r,a,t,reflect,(put,L,i)=>{
     if(L<1)return;
     const count=Math.round(L/1.76);
     for(let j=0;j<count;j++)put(j%3?seam:alu,j/count,j/count+.112/L,a,t,.09);
@@ -350,17 +394,45 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
     }
    });cap(r,t,rim)
   };
-  corset(core,221.2,246.6,5);
-  corset(roof,246.6,252.5,2);
+  corset(core,221.2,246.6,5);corset(roof,246.6,252.5,2);
   slab(box(0,-.85,10.65,16.1),252.48,253.1,seam);
   for(let i=0;i<5;i++)slab(box(0,-6.9+i*3.12,9.86,1.61),253.1,253.31,rim);
-  // Fasten both crown skins to the roof with opposed triangular stays.
-  for(const sx of [-1,1])for(const sz of [-1,1]){
-   const bars=[[8.16,223.6,13.67,245.2],[8.15,246.25,14.42,241.1],[6.44,251.8,12.95,265.9]];
-   for(const [x,y,u,h] of bars){
-    const P=(a,t,b)=>v(sx*a,sz*(b?11.44:16.88),t),m=y>250;
-    board(P(x,y,m),P(u,h,m),P(u,h+.47,m),P(x,y+.47,m),rim);
-    board(P(x,y,m),P(u,h,m),P(u-.31,h,m),P(x-.31,y,m),obs);
+  const paneTints=[frost,0xaacfe4,frost,0x91b7d7,0x83aac8,0x719bc1,lapis,dusk,0x6f9ab8];
+  for(const end of [-1,1]){
+   // Setback glazing in front of the roof core: nine bands in eight bays.
+   const f=(x,h,d=0)=>v(x,end*(24.27+d),h),w0=6.90;
+   for(let row=0;row<9;row++){
+    const h=221.2+4*row,t=h+4;
+    for(let k=0;k<8;k++){
+     const x=-w0+k*w0/4,r=x+w0/4;
+     board(f(x,h),f(r,h),f(r,t),f(x,t),paneTints[row],2)
+    }
+    beam(f(-w0,t-.135,.136),f(w0,t-.135,.136),row===2||row===6?.129:.097,seam)
+   }
+   for(let k=0;k<=8;k++){
+    const x=-w0+k*w0/4;
+    beam(f(x,221.2,.172),f(x,257.24,.172),k%4===0?.105:.073,seam)
+   }
+   beam(f(-w0,221.4,.18),f(w0,221.4,.18),.175,obs);
+   const capBack=(x,h)=>v(x,end*12.34,h);
+   board(f(-w0,257.2),f(w0,257.2),capBack(w0,257.2),capBack(-w0,257.2),rim);
+   for(const sx of [-1,1]){
+    const x=sx*w0;
+    board(f(x,221.2),capBack(x,221.2),capBack(x,257.2),f(x,257.2),glass,2);
+    for(let j=0;j<10;j++){
+     const h=221.2+j*4;
+     beam(f(x,h),capBack(x,h),.084,seam)
+    }
+    // Visible daylight between glass box and leaves. Open alternating
+    // struts lead to the two silver high stays on each of the four corners.
+    const left=h=>f(x,h,.03),right=h=>v(sx*(inner(h)+.11),end*27.52,h);
+    for(let j=0;j<5;j++){
+     const h=242.6+j*2.28;beam(j%2?right(h):left(h),j%2?left(h+2.28):right(h+2.28),.205,obs)
+    }
+    beam(left(256.87),right(264.94),.126,alu);
+    beam(left(253.24),right(261.24),.103,seam);
+    beam(f(x,257.18),v(sx*11.42,end*19.5,263.3),.12,seam);
+    beam(f(x,223.2),right(228.2),.137,obs)
    }
   }
   // East cultural entrance. The upper shell is opaque folded aluminum on
