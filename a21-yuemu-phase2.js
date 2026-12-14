@@ -17,7 +17,7 @@
     ['中庭側・東南段',[[-51.6,-27.8],[-36,-27.8],[-36,-26.8],[-27.8,-26.8],[-27.8,-7.2],[-51.6,-7.2]]]
   ];
   window.A21YuemuAdjacent = parts.map(([label,p],i)=>({
-    id:'yuemu2-'+(i+1),label:'月沐青2｜'+label,ring:p.map(wgs),levels:7,height:23.4,estimated:true,
+    id:'yuemu2-'+(i+1),storefronts:[{5:5,4:2},{5:4},{4:2},{}][i],label:'月沐青2｜'+label,ring:p.map(wgs),levels:7,height:23.4,estimated:true,
     source:'https://market.591.com.tw/5934064/overview',
     note:'周邊另案「月沐青2」：地上7層、地下2層，含店面。四棟地上外觀、分棟位置與高度推估，非一期或竣工測量。'
   }));
