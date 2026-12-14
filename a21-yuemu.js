@@ -17,8 +17,8 @@ function rows(raw,project,maxArea=10500){
    const p=ring(r.ring).map(project);if(p.length<3)return null;
    const a=Math.abs(signedArea(p)), c=center(p), level=Number(r.levels), known=Number(r.height);
    const exterior=Number.isFinite(known)&&known>1?known:level>0&&level<55?level*3.15:Math.min(11,Math.max(3.2,2.55+Math.sqrt(a)*.30));
-   if(a<9||a>maxArea||exterior>120)return null;
-   return {...r,pts:p,holes:(r.holes||[]).map(ring).filter(v=>v.length>=3).map(v=>v.map(project)),x:c[0],z:c[1],h:exterior,area:a,b:bounds(p),meta:0,baseH:0,colour:0xc5b9a6}
+   if(a<9||a>maxArea||exterior>(r.variant==='kl-crown'?152:120))return null;
+   return {...r,pts:p,roofPts:ring(r.roofRing).map(project),holes:(r.holes||[]).map(ring).filter(v=>v.length>=3).map(v=>v.map(project)),x:c[0],z:c[1],h:exterior,area:a,b:bounds(p),meta:0,baseH:0,colour:0xc5b9a6}
  }).filter(Boolean);
 }
 function match(a,p){
@@ -30,10 +30,10 @@ function match(a,p){
  return k>.28&&(inRing(a.x,a.z,p)||inRing(...center(p),a.pts)||k>.86);
 }
 function install(api,{go,grade,streets},kind='yuemu'){
- const isAlila=kind==='alila', isSakura=kind==='sakura', isMoon=kind==='yuemu', isOxford=kind==='oxford', isApple=kind==='apple', isLongtan=kind==='longtan',isChpt=kind==='chpt',isIndustrial=isLongtan||isChpt,isZhong=kind==='zhongchuan',isBarcelona=kind==='barcelona',isShenao=kind==='shenao',isXinfeng=kind==='xinfeng',isZhongshan=kind==='zhongshan',isYoko=kind==='yokohama',isKeelung=isZhong||isBarcelona||isShenao||isXinfeng||isZhongshan||isYoko,isBulk=isApple||isIndustrial||isKeelung;
+ const isAlila=kind==='alila', isSakura=kind==='sakura', isMoon=kind==='yuemu', isOxford=kind==='oxford', isApple=kind==='apple', isLongtan=kind==='longtan',isChpt=kind==='chpt',isIndustrial=isLongtan||isChpt,isZhong=kind==='zhongchuan',isBarcelona=kind==='barcelona',isShenao=kind==='shenao',isXinfeng=kind==='xinfeng',isZhongshan=kind==='zhongshan',isYoko=kind==='yokohama',isHub=kind==='klhub',isKeelung=isZhong||isBarcelona||isShenao||isXinfeng||isZhongshan||isYoko||isHub,isBulk=isApple||isIndustrial||isKeelung;
  const finish=isMoon?window.A21YuemuFinish:null;
- const data=isAlila?window.A21AlilaData:isSakura?window.A21SakuraData:isApple?window.A21AppleData:isLongtan?window.A21LongtanData:isChpt?window.A21ChptData:isZhong?window.A21ZhongchuanData:isBarcelona?window.A21BarcelonaData:isShenao?window.A21ShenaoData:isXinfeng?window.A21XinfengData:isZhongshan?window.A21ZhongshanData:isYoko?window.A21YokohamaData:isOxford?{radius:400,buildings:[],facilities:[]}:window.A21YuemuData;
- const complex=isAlila?window.A21AlilaComplex:isSakura?window.A21SakuraComplex:isApple?window.A21AppleComplex:isLongtan?window.A21LongtanComplex:isChpt?window.A21ChptComplex:isZhong?window.A21ZhongchuanComplex:isBarcelona?window.A21BarcelonaComplex:isShenao?window.A21ShenaoComplex:isXinfeng?window.A21XinfengComplex:isZhongshan?window.A21ZhongshanComplex:isYoko?window.A21YokohamaComplex:isOxford?window.A21OxfordComplex:window.A21YuemuComplex;
+ const data=isAlila?window.A21AlilaData:isSakura?window.A21SakuraData:isApple?window.A21AppleData:isLongtan?window.A21LongtanData:isChpt?window.A21ChptData:isZhong?window.A21ZhongchuanData:isBarcelona?window.A21BarcelonaData:isShenao?window.A21ShenaoData:isXinfeng?window.A21XinfengData:isZhongshan?window.A21ZhongshanData:isYoko?window.A21YokohamaData:isHub?window.A21KlHubData:isOxford?{radius:400,buildings:[],facilities:[]}:window.A21YuemuData;
+ const complex=isAlila?window.A21AlilaComplex:isSakura?window.A21SakuraComplex:isApple?window.A21AppleComplex:isLongtan?window.A21LongtanComplex:isChpt?window.A21ChptComplex:isZhong?window.A21ZhongchuanComplex:isBarcelona?window.A21BarcelonaComplex:isShenao?window.A21ShenaoComplex:isXinfeng?window.A21XinfengComplex:isZhongshan?window.A21ZhongshanComplex:isYoko?window.A21YokohamaComplex:isHub?window.A21KlHubComplex:isOxford?window.A21OxfordComplex:window.A21YuemuComplex;
  const fu=isSakura?window.A21SakuraFu:isOxford?window.A21OxfordPhase2:null;
  if(!data||!complex)return null;
  const site=complex.site,R=data.radius||400;
@@ -51,8 +51,22 @@ function install(api,{go,grade,streets},kind='yuemu'){
  const outline=isIndustrial?ring(data.boundary).map(project):[];
  const covered=p=>Math.hypot(p[0]-O[0],p[1]-O[1])<=R;
  const units=rows(complex.buildings,project,isIndustrial?100000:isKeelung?32000:10500).filter(v=>!isYoko||!['star','dream'].includes(v.community)).map((v,i)=>({...v,n:i+1}));
- const retired=isZhong?rows((data.retiredRings||[]).map((record,i)=>({id:'retired-'+i,ring:record.ring||record})),project):[];
+ const retired=(isZhong||isHub)?rows(((isHub?data.maskOnly:data.retiredRings)||[]).map((record,i)=>({id:'retired-'+i,ring:record.ring||record})),project,isHub?15000:10500):[];
  const replaced=[...units,...retired];
+ // A small rooftop overlapping part of a building is not reason to hide the rest of that building.
+ function hubReplace(u,r){
+  if(!match(u,r.pts))return false;
+  if(retired.includes(u)&&((Number.isFinite(r.h)&&r.h>10)||Math.abs(signedArea(r.pts))/u.area<.85||Math.abs(signedArea(r.pts))/u.area>1.14))return false;
+  const [X,Z,x,z]=bounds(r.pts);let total=0,hit=0;
+  for(let j=0;j<12;j++)for(let i=0;i<12;i++){
+   const a=X+(x-X)*(i+.5)/12,b=Z+(z-Z)*(j+.5)/12;
+   if(!inRing(a,b,r.pts))continue;total++;
+   if(inRing(a,b,u.pts)&&!u.holes.some(p=>inRing(a,b,p)))hit++;
+  }
+  return total>0&&hit/total>=(retired.includes(u)?.90:.73);
+ }
+ const replaces=(u,r)=>isHub?hubReplace(u,r):match(u,r.pts);
+
  const phaseRaw=isAlila||isBulk?[]:isSakura||isOxford?fu?.buildings||[]:Array.isArray(window.A21YuemuAdjacent)?window.A21YuemuAdjacent:window.A21YuemuAdjacent?.buildings||complex.adjacent||[];
  const phase=rows(phaseRaw,project).map((v,i)=>({...v,n:i+1,colour:0xaabaab}));
  const phaseRoot=new Group();phaseRoot.name=(isSakura?'櫻花馥':isOxford?'牛津 Villa 二期':'月沐青二期')+'｜鄰近基地示意（非完工認定）';root.add(phaseRoot);
@@ -72,7 +86,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   ...(!isOxford?[...(window.A21OxfordComplex?.buildings||[]),...(window.A21OxfordPhase2?.buildings||[])]:[])
  ];
  const nearbyRows=rows(nearbyThemes,project);
- const externalAuthored=(isZhongshan||isYoko)?(window.A21FuxingData?.sites||[]).map(v=>(v.plan?.ring||[]).map(([x,z])=>[x+v.origin[0],z+v.origin[1]])).filter(p=>p.length>2):[];
+ const externalAuthored=(isZhongshan||isYoko)?(window.A21FuxingData?.sites||[]).map(v=>(v.plan?.ring||[]).map(([x,z])=>[x+v.origin[0],z+v.origin[1]])).filter(p=>p.length>2):isHub?(window.A21KeelungData?.cases||[]).flatMap(v=>(v.parts||[]).map(p=>(p.rings?.[0]||[]).map(([x,z])=>[x+v.origin[0],z+v.origin[1]]))).filter(p=>p.length>2):[];
  const neighborhood=rows(data.buildings||[],project,isIndustrial?100000:isKeelung?32000:10500).filter(v=>covered([v.x,v.z])&&![...units,...phase,...nearbyRows].some(u=>match(v,u.pts))&&(isYoko&&v.authoredGapVerified===true||!externalAuthored.some(p=>match(v,p))));
  const rawFacilities=(data.facilities||[]).slice();
  if(isBarcelona&&complex.courtyard?.pavilion){
@@ -80,8 +94,8 @@ function install(api,{go,grade,streets},kind='yuemu'){
   if(complex.courtyard.entrance)rawFacilities.push({id:'canopy',name:'新豐街｜入口弧棚',point:complex.courtyard.entrance,kind:'canopy',note:complex.courtyard.note})
  }
  const facilities=rawFacilities.map(f=>({...f,xy:project(f.point)}));
- const el=k=>isOxford?null:document.getElementById((isAlila?'ala-':isSakura?'skr-':isApple?'apl-':isLongtan?'ltn-':isChpt?'chp-':isZhong?'zch-':isBarcelona?'bcn-':isShenao?'sha-':isXinfeng?'xf-':isZhongshan?'zs-':isYoko?'yk-':'ymc-')+k),nation=document.getElementById('native-national-panel');
- let estate=null, second=null, secondItems=[], appleKey='', scoped=false, selected='site', enabled=true, onEstate=true, onContext=true, onFacilities=true, onEstimate=true, last=0, sig='', ready=0, expected=0, merged=0, near=false;
+ const el=k=>isOxford?null:document.getElementById((isAlila?'ala-':isSakura?'skr-':isApple?'apl-':isLongtan?'ltn-':isChpt?'chp-':isZhong?'zch-':isBarcelona?'bcn-':isShenao?'sha-':isXinfeng?'xf-':isZhongshan?'zs-':isYoko?'yk-':isHub?'klhub-':'ymc-')+k),nation=document.getElementById('native-national-panel');
+ let estate=null, second=null, secondItems=[], appleKey='', scoped=false, selected='site', enabled=true, onEstate=true, onContext=true, onFacilities=true, onEstimate=true, last=0, sig='', ready=0, expected=0, merged=0, pending=0, near=false;
  const gradeAt=(x,z)=>{const g=grade(x,z);return g&&Number.isFinite(g.y)&&!g.key?.endsWith(':flat')?g.y:undefined};
  const gradeKey=(x,z)=>{const g=grade(x,z);return g&&Number.isFinite(g.y)&&!g.key?.endsWith(':flat')?g.key+'@'+g.y.toFixed(2):'-'};
  const extraRoof=(isMoon||isSakura||isBulk)&&api.LocalRoofDetails?new api.LocalRoofDetails(surroundings,(x,z)=>gradeAt(x,z)??0):null;
@@ -96,7 +110,11 @@ function install(api,{go,grade,streets},kind='yuemu'){
   leaves:new MeshStandardMaterial({color:0x536c49,roughness:.91,side:2})
  });
  if(complex.palette)for(const [name,v] of Object.entries({...complex.palette,...finish?.primary}))if(mat[name]&&Number.isInteger(v))mat[name].color.setHex(v);
- if(isYoko)mat.yokoShelter=new MeshStandardMaterial({color:0xe47a38,roughness:.76,side:2});
+ if(isYoko||isHub)mat.yokoShelter=new MeshStandardMaterial({color:0xe47a38,roughness:.76,side:2});
+ if(isHub){
+  const tones={hubRoof:0xc9cdd1,hubYellow:0xe3aa43,hubOrange:0xd68149,hubBlue:0x5788ae,hubPave:0xaaa9a4,hubPV:0x8c9faf,hubUnder:0xa67242};
+  for(const [k,v] of Object.entries(tones))mat[k]=new MeshStandardMaterial({color:v,side:2,roughness:.68});
+ }
  const industrialSchemes=isIndustrial?Object.fromEntries(Object.entries({
   ap3:{wall:0xdfe2e2,band:0xcad2d7,glass:0x41617a},
   grape:{wall:0xe1dfd6,band:0xddd9d0,glass:0x4c7d95,metal:0x7b9da5},
@@ -140,15 +158,158 @@ function install(api,{go,grade,streets},kind='yuemu'){
   }
   return {add,quad,flush}
  }
+ function stationBody(q,pr,hp,u){
+  const mode=u.variant,h=u.h,north=mode==='rail-north',bus=mode==='bus-terminal';
+  let best=[1,0],bestL=0;
+  for(let i=0;i<pr.length;i++){const [x,z]=pr[i],[X,Z]=pr[(i+1)%pr.length],w=Math.hypot(X-x,Z-z);if(w>bestL){bestL=w;best=[(X-x)/w,(Z-z)/w]}}
+  const side=([x,z])=>-x*best[1]+z*best[0], along=([x,z])=>x*best[0]+z*best[1];
+  const a=Math.min(...pr.map(side)),b=Math.max(...pr.map(side)),span=Math.max(.1,b-a);
+  const c=Math.min(...pr.map(along)),d=Math.max(...pr.map(along));
+  const scenicRoof=bus?u.roofLocal||[]:[];
+  const limitRoof=bus&&scenicRoof.length>=3;
+  const cr0=limitRoof?Math.min(...scenicRoof.map(side)):a,cr1=limitRoof?Math.max(...scenicRoof.map(side)):b;
+  const long0=limitRoof?Math.min(...scenicRoof.map(along)):c,long1=limitRoof?Math.max(...scenicRoof.map(along)):d;
+  const ridge=(p)=>{const r=Math.min(1,Math.abs((side(p)-cr0)/Math.max(.1,cr1-cr0)*2-1));return h-(bus?2.05:north?1.35:1.8)*r*r};
+  const curve=(p)=>limitRoof?h-3.25:ridge(p);
+  const on=(p,y)=>[p[0],y,p[1]],roof=[pr,...hp].flat();
+  function subTri(a,b,c,div,mat,off,zAt=curve){
+   const get=(i,j)=>{const x=a[0]+(b[0]-a[0])*i/div+(c[0]-a[0])*j/div,z=a[1]+(b[1]-a[1])*i/div+(c[1]-a[1])*j/div;return [x,zAt([x,z])+off,z]};
+   for(let i=0;i<div;i++)for(let j=0;j<div-i;j++){
+    q.add(mat,[get(i,j),get(i+1,j),get(i,j+1)],[0,1,2]);
+    if(i+j<div-1)q.add(mat,[get(i+1,j),get(i+1,j+1),get(i,j+1)],[0,1,2])
+   }
+  }
+  for(const [i,j,k] of api.triangulate(pr,hp)){
+   subTri(roof[i],roof[j],roof[k],8,bus?'hubRoof':'hubPV',0);
+   if(north||bus)subTri(roof[i],roof[j],roof[k],8,'white',-.31);
+  }
+  if(limitRoof){
+   for(const [i,j,k] of api.triangulate(scenicRoof)){
+    subTri(scenicRoof[i],scenicRoof[j],scenicRoof[k],12,'hubRoof',0,ridge);
+    subTri(scenicRoof[i],scenicRoof[j],scenicRoof[k],12,'hubUnder',-.29,ridge)
+   }
+   for(let i=0;i<scenicRoof.length;i++){
+    const A=scenicRoof[i],B=scenicRoof[(i+1)%scenicRoof.length],s=Math.max(1,Math.ceil(Math.hypot(A[0]-B[0],A[1]-B[1])/4));
+    for(let k=0;k<s;k++){
+     const p=A.map((x,i)=>x+(B[i]-x)*k/s),r=A.map((x,i)=>x+(B[i]-x)*(k+1)/s),Y=ridge(p),Z=ridge(r);
+     q.quad('white',on(p,Y-.29),on(r,Z-.29),on(r,Z),on(p,Y));
+    }
+   }
+  }
+  for(const ring of [pr,...hp])for(let i=0;i<ring.length;i++){
+   const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
+   if(L<.08)continue;
+   const pos=(p,e=0)=>[x+dx*p+e*dz/L,z+dz*p-e*dx/L];
+   const vec=(p,y,e=0)=>on(pos(p,e),y);
+   const rect=(k,s,t,u,v,e=0)=>q.quad(k,vec(s,u,e),vec(t,u,e),vec(t,v,e),vec(s,v,e));
+   const seg=Math.max(1,Math.ceil(L/7));
+   for(let j=0;j<seg;j++){
+    const t=j/seg,T=(j+1)/seg,P=pos(t),Q=pos(T),y=curve(P),Y=curve(Q);
+    q.quad('white',on(P,y-.32),on(Q,Y-.32),on(Q,Y),on(P,y));
+    if(!north){
+     const top=bus?Math.min(8,h*.58):Math.min(15.6,h*.80);
+     q.quad('wall',on(P,0),on(Q,0),on(Q,Y-.31),on(P,y-.31));
+     rect('stone',t,T,0,bus?.57:.85,.037);
+     if(!bus&&L>1.35){
+      rect('glass',t+(T-t)*.048,T-(T-t)*.048,2.1,top,.104);rect('white',t,T,top-.15,top,.118);
+      const width=Math.max(1,Math.round((T-t)*L/3.2)),rows=Math.max(1,Math.round((top-2.1)/4.8));
+      for(let a=0;a<width;a++)for(let b=0;b<rows;b++){
+       const s=t+(T-t)*(.05+.90*a/width),e=t+(T-t)*(.05+.90*(a+1)/width);
+       const y=2.21+(top-2.44)*b/rows,Y=2.21+(top-2.44)*(b+1)/rows,w=.049;
+       q.quad('metal',vec(s,y-w,.141),vec(e,Y-w,.141),vec(e,Y+w,.141),vec(s,y+w,.141));
+       q.quad('metal',vec(s,Y-w,.143),vec(e,y-w,.143),vec(e,y+w,.143),vec(s,Y+w,.143));
+      }
+     }
+     if(bus&&L>5){
+      rect('glass',t+(T-t)*.10,T-(T-t)*.08,2.0,top,.135);
+      for(let k=0;k<8;k++){const a=t+(T-t)*(.055+k*.11),key=['hubYellow','hubOrange','hubBlue'][(k+j+i)%3];rect(key,a,a+(T-t)*.038,2.15,Math.min(y,Y,h*.74),.172);}
+     }
+    }
+   }
+   if((north||bus)&&L>=3.0){
+    const count=Math.max(1,Math.round(L/6.0));
+    for(let k=0;k<count;k++){const u=(k+.44)/count,e=-.37,w=.17/L,top=curve(pos(u,e))-.31;
+     const z0=u.groundAt?.(...pos(u,e))??0;
+     const A=vec(u-w,z0,e-.11),B=vec(u+w,z0,e-.11),C=vec(u+w,z0,e+.11),D=vec(u-w,z0,e+.11);
+     const up=a=>[a[0],top,a[2]];
+     for(const [a,b] of [[A,B],[B,C],[C,D],[D,A]])q.quad('white',a,b,up(b),up(a))
+    }
+   }
+   if(north&&L>=5&&i%3===0){const h0=Math.min(h*.52,5.3);rect('glass',.12,.78,.24,h0,-.21);rect('metal',.11,.14,.15,h0+.10,-.19);rect('white',.09,.80,h0,h0+.19,-.18);}
+  }
+  if(!bus){
+   const alongLine=Math.max(4,Math.min(35,Math.round((d-c)/4)));
+   for(let i=1;i<alongLine;i++)for(let j=0;j<13;j++){
+    const l=c+(d-c)*i/alongLine,k=(b-a)/13, u=a+k*j;
+    const at=(l,s)=>[l*best[0]-s*best[1],l*best[1]+s*best[0]];
+    const poly=[at(l-.05,u),at(l+.05,u),at(l+.05,u+k),at(l-.05,u+k)];
+    if(poly.every(a=>inRing(...a,pr)&&!hp.some(h=>inRing(...a,h))))q.quad('white',...poly.map(p=>on(p,curve(p)+.045)));
+   }
+  }
+  if(bus){
+   const local=(l,s)=>[l*best[0]-s*best[1],l*best[1]+s*best[0]];
+   const ncol=Math.max(4,Math.floor((long1-long0)/6.5));
+   for(let j=1;j<ncol;j++)for(const direction of [-1,1]){
+    const l=long0+(long1-long0)*j/ncol;
+    const T=direction<0?cr0+(cr1-cr0)*.135:cr1-(cr1-cr0)*.135;
+    const A=local(l,T),mid=on(A,h*.47),base=on(A,(u.groundAt?.(...A)??0)+.04);
+    if(!inRing(...A,limitRoof?scenicRoof:pr))continue;
+    const rib=(a,b,w=.15)=>{const q0=[-best[1]*w,0,best[0]*w],q1=[best[0]*w,0,best[1]*w],plus=(a,v,d)=>a.map((x,i)=>x+d*v[i]);for(const n of [q0,q1])q.quad('white',plus(a,n,-1),plus(a,n,1),plus(b,n,1),plus(b,n,-1));};
+    rib(base,mid,.19);
+    for(const off of [-1,1]){
+     const end=local(l+off*1.2,T+direction*1.2);
+     if(inRing(...end,limitRoof?scenicRoof:pr))rib(mid,on(end,ridge(end)-.24));
+    }
+   }
+   const n=Math.max(3,Math.floor((long1-long0)/7.2));
+   for(let i=1;i<n;i++)for(let j=1;j<13;j++){
+    const l0=long0+(long1-long0)*i/n,w=(cr1-cr0)*j/13;
+    const at=(l,s)=>[l*best[0]-s*best[1],l*best[1]+s*best[0]];
+    const poly=[at(l0-.055,cr0+w),at(l0+.055,cr0+w),at(l0+.055,cr0+w+(cr1-cr0)/13),at(l0-.055,cr0+w+(cr1-cr0)/13)];
+    if(poly.every(p=>inRing(...p,limitRoof?scenicRoof:pr)&&!hp.some(h=>inRing(...p,h))))q.quad('white',...poly.map(p=>on(p,ridge(p)+.065)));
+   }
+  }
+ }
  function buildUnit(u,secondary=false){
   const g=new Group();g.name=(secondary?phaseName:site.name)+(u.label?'｜'+u.label:'｜外觀量體 '+u.n);g.visible=false;
   const q=builder(g,g.name,secondary?secondaryMat:industrialSchemes?.[u.variant]||keelungPalette(u));
-  const [ox,oz]=[u.x,u.z];const h=u.h,p=u.pts.map(([x,z])=>[x-ox,z-oz]);
+  const [ox,oz]=[u.x,u.z];const h=u.h-(isHub&&u.variant==='kl-crown'?3.04:0),p=u.pts.map(([x,z])=>[x-ox,z-oz]);
+  const supportMean=isHub?u.pts.reduce((sum,[x,z])=>sum+(gradeAt(x,z)??NaN),0)/u.pts.length:NaN;
+  const groundAt=(x,z)=>{const y=gradeAt(x+ox,z+oz);return Number.isFinite(y)&&Number.isFinite(supportMean)?Math.min(.30,y-supportMean-.08):0};
+
   const holes=u.holes.map(r=>r.map(([x,z])=>[x-ox,z-oz]));
   const levels=Math.max(2,u.levels||site.levels||7);
   const wind=(a)=>signedArea(a)>0?a:a.slice().reverse(), pr=wind(p);
   const hp=holes.map(a=>wind(a).slice().reverse()), roof=[pr,...hp].flat();
+  if(isHub&&['kl-canopy','kl-frame'].includes(u.variant)){
+   if(globalThis.A21KlCanopy)globalThis.A21KlCanopy(q,pr,hp,{...u,groundAt},api);
+   else{
+    const sheets=[pr,...hp].flat(), frame=u.variant==='kl-frame';
+    if(!frame)q.add('hubRoof',sheets.map(([x,z])=>[x,h,z]),api.triangulate(pr,hp).flat());
+    if(frame){const [a,b,c,d]=bounds(pr),along=c-a>=d-b;for(let j=0;j<6;j++){const t=(j+.5)/6,x=along?a+(c-a)*t:(a+c)/2,z=along?(b+d)/2:b+(d-b)*t;if(inRing(x,z,pr)){q.quad('metal',[x-.075,0,z],[x+.075,0,z],[x+.075,h,z],[x-.075,h,z]);q.quad('metal',[x,0,z-.075],[x,0,z+.075],[x,h,z+.075],[x,h,z-.075]);}}q.flush();g.position.set(ox,0,oz);return g;}
+    for(let j=0;j<pr.length;j++){
+     const [x,z]=pr[j],[X,Z]=pr[(j+1)%pr.length],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);if(L<.10)continue;
+     q.quad(frame?'metal':'white',[x,h-.36,z],[X,h-.36,Z],[X,h,Z],[x,h,z]);
+     if(L<2.8)continue;
+     const n=Math.max(1,Math.round(L/5));
+     for(let j=0;j<n;j++){
+      const a=(j+.32)/n,x0=x+dx*a,z0=z+dz*a,y=h-.29;
+      q.quad('white',[x0-.09,0,z0],[x0+.09,0,z0],[x0+.09,y,z0],[x0-.09,y,z0]);
+      q.quad('white',[x0,0,z0-.09],[x0,0,z0+.09],[x0,y,z0+.09],[x0,y,z0-.09]);
+     }
+    }
+   }
+   q.flush();g.position.set(ox,0,oz);return g;
+  }
+  if(isHub&&['rail-south','rail-north','bus-terminal'].includes(u.variant)){stationBody(q,pr,hp,{...u,groundAt,roofLocal:(u.roofPts||[]).map(([x,z])=>[x-ox,z-oz])});q.flush();g.position.set(ox,0,oz);return g;}
   q.add(isKeelung&&(u.variant==='fishmarket'||['market','shed'].includes(u.style))?'band':'wall',roof.map(([x,z])=>[x,h,z]),api.triangulate(pr,hp).flat());
+  if(isHub&&u.variant==='kl-crown'){
+   const [a,b,c,d]=bounds(pr),x=(a+c)*.5,z=(b+d)*.5,A=(c-a)*.23,B=(d-b)*.25;
+   const qx=[[x-A,z-B],[x+A,z-B],[x+A,z+B],[x-A,z+B]];
+   if(qx.every(v=>inRing(...v,pr))){
+    for(let j=0;j<4;j++){const [X,Z]=qx[j],[U,V]=qx[(j+1)%4];q.quad('metal',[X,h+2.7,Z],[U,h+2.7,V],[U,h+3.04,V],[X,h+3.04,Z]);q.quad('wall',[X-.18,h,Z],[X+.18,h,Z],[X+.18,h+2.83,Z],[X-.18,h+2.83,Z]);q.quad('wall',[X,h,Z-.18],[X,h,Z+.18],[X,h+2.83,Z+.18],[X,h+2.83,Z-.18]);}
+   }
+  }
   if(isIndustrial&&u.variant==='grape'&&u.roofPenthouse===2&&!hp.length){
    const b=bounds(pr),ax=(b[0]+b[2])*.5,az=(b[1]+b[3])*.5;
    const w=Math.min(8,(b[2]-b[0])*.18),d=Math.min(6,(b[3]-b[1])*.17);
@@ -177,10 +338,10 @@ function install(api,{go,grade,streets},kind='yuemu'){
    const rect=(c,a,b,u,v,e=0)=>q.quad(c,p3(a,u,e),p3(b,u,e),p3(b,v,e),p3(a,v,e));
    if(isKeelung){
     if(u.variant==='promenade'&&L>1.5){rect('metal',0,1,h+.87,h+.98,.12);for(let k=0;k<=L;k+=2.7){const t=k/L;rect('metal',t,Math.min(1,t+.052/L),h,h+.9,.13)}}
-    const bar=(isBarcelona||isXinfeng&&u.community==='barcelona')&&['tower','housing','barcelona','street'].includes(u.style)&&!u.neighbor, style=u.style==='barcelona'||u.style==='street'?'tower':u.style||'residential', low=['market','shed','port'].includes(style), shop=style==='shop'||style==='market'||u.streetFront===true||isZhongshan&&u.style==='street', hi=['tower','housing'].includes(style), school=style==='school';
+    const bar=(isBarcelona||isXinfeng&&u.community==='barcelona')&&['tower','housing','barcelona','street'].includes(u.style)&&!u.neighbor, style=u.style==='barcelona'||u.style==='street'?'tower':u.style||'residential', low=['market','shed','port'].includes(style), shop=style==='shop'||style==='market'||u.streetFront===true||isZhongshan&&u.style==='street', hi=['tower','housing'].includes(style)||isHub&&u.variant==='kl-crown', school=style==='school';
     const ocean=isXinfeng&&u.community==='ocean', deng=isXinfeng&&u.community==='denghui';
     const milan=isZhongshan&&['noble','triumph'].includes(u.community), allhome=isZhongshan&&u.community==='allhome', mz=isZhongshan&&u.community==='meizhiguo';
-    const storeys=low?1:Math.min(24,Math.max(1,Math.round(u.levels||h/3.1)));
+    const storeys=low?1:Math.min(isHub&&u.variant==='kl-crown'?36:24,Math.max(1,Math.round(u.levels||h/3.1)));
     if(ocean&&L>5.4){
      rect('band',.04,.13,h*.16,h+.36,.07);rect('band',.88,.97,h*.16,h+.36,.07);
      if(L>12){rect('stone',.43,.54,1.8,h+.18,.115);rect('dark',.455,.517,3.2,h*.94,.129);}
@@ -223,6 +384,8 @@ function install(api,{go,grade,streets},kind='yuemu'){
     if(storeys>1)for(let n=shop?1:0;n<storeys;n++){
      const f=h/storeys,y=n*f+Math.min(.82,.31*f),Y=Math.min(y+Math.min(1.64,.53*f),h-.20);
      if(Y-y<.30)continue;
+     if(isHub&&u.variant==='kl-crown'&&L>4){rect('glass',.07,.93,y,Y,.121);rect('band',0,1,Y+.08,Y+.21,.147);for(let j=1;j<count;j++){const t=j/count;rect('metal',t,t+.031/L,y,Y,.15)}continue;}
+     if(isHub&&u.variant==='kl-parking'&&n+1>=Number(u.parkingFrom||3)){rect('dark',.07,.93,y-.16,Y+.12,.069);rect('band',0,1,Y+.13,Y+.31,.088);for(const a of [.06,.30,.56,.78])rect('stone',a,a+.044,y-.18,Y+.22,.127);continue;}
      if(n>0)rect('band',0,1,n*f-.065,n*f+.09,.055);
      for(let j=0;j<count;j++){
       if((bar||ocean||deng)&&L>9&&(j+.5)/count>.413&&(j+.5)/count<.568)continue;
@@ -527,7 +690,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
     if(legacyMasks.has(mesh)||!mesh.visible)continue;
     const original=mesh.userData?.survey?.rows;
     if(!original?.length)continue;
-    const keep=original.filter(r=>!r.pts?.length||!(isOxford?[...units,...phase]:candidates).some(u=>match(u,r.pts)&&Math.abs(signedArea(r.pts))<Math.max(500,u.area*4)));
+    const keep=original.filter(r=>!r.pts?.length||!(isOxford?[...units,...phase]:candidates).some(u=>replaces(u,r)&&Math.abs(signedArea(r.pts))<Math.max(500,u.area*4)));
     if(keep.length===original.length)continue;
     const current=api.buildGeometry(keep,(x,z)=>m.region.ground(x,z));
     legacyMasks.set(mesh,{original:mesh.geometry,current,keep});
@@ -549,15 +712,31 @@ function install(api,{go,grade,streets},kind='yuemu'){
  }
  function discard(g){for(const v of [...g.children]){v.removeFromParent?.();v.geometry?.dispose()}}
  function rebuildContext(old){
-  const readyRows=neighborhood.filter(v=>v.pts.every(p=>Number.isFinite(gradeAt(...p)))&&!old.some(p=>match(v,p)));
-  expected=neighborhood.length;ready=readyRows.length;merged=expected-ready;
+  const grid=isHub?new Map():null,cell=92;
+  function walk(b,fn){
+    const [m,n,M,N]=b.map(v=>Math.floor(v/cell));
+    for(let i=m;i<=M;i++)for(let j=n;j<=N;j++)fn(i+','+j);
+  }
+  if(grid)for(const p of old)walk(bounds(p),k=>{if(!grid.has(k))grid.set(k,[]);grid.get(k).push(p)});
+  const matched=v=>{
+   if(!grid)return old.some(p=>match(v,p));
+   const probes=new Set();walk(v.b,k=>{for(const r of grid.get(k)||[])probes.add(r)});
+   for(const p of probes)if(match(v,p))return true;return false;
+  };
+  const readyRows=[];merged=0;pending=0;
+  for(const v of neighborhood){
+   if(matched(v)){merged++;continue}
+   if(!v.pts.every(p=>Number.isFinite(gradeAt(...p)))){pending++;continue}
+   readyRows.push(v);
+  }
+  expected=neighborhood.length;ready=readyRows.length;
   discard(contextHull);
   extraRoof?.unregister(kind);
   if(!readyRows.length)return;
   let detailed=readyRows;
   if(isMoon||isSakura||isBulk){
    const colors=[0xc3b8aa,0xccc1ae,0xaaa99e,0xb6a597,0xb1bbc0,0xd3c7b4];
-   detailed=readyRows.map((r,i)=>({...r,colour:colors[i%colors.length],meta:r.area>800?8:0}));
+   detailed=readyRows.map((r,i)=>({...r,colour:isHub&&Number.isInteger(r.wall)?r.wall:colors[i%colors.length],meta:r.area>800?8:0}));
    extraRoof?.register(kind,detailed.filter(r=>r.h>=4&&!r.holes?.length));
   }
   const mesh=new Mesh(api.buildGeometry(detailed,(x,z)=>gradeAt(x,z)??0),(isMoon||isSakura||isBulk)?(m.district?.nearMat||contextMat):mat.paint);
@@ -581,7 +760,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   }
   if(isIndustrial||isKeelung){
    const foundations={v:[],i:[]};
-   for(const {u,mesh} of records)for(const row of [u.pts,...u.holes])for(let j=0;j<row.length;j++){
+   for(const {u,mesh} of records)if(!['rail-north','kl-canopy','kl-frame'].includes(u.variant))for(const row of [u.pts,...u.holes])for(let j=0;j<row.length;j++){
     const [x,z]=row[j],[X,Z]=row[(j+1)%row.length],n=Math.ceil(Math.hypot(X-x,Z-z)/14), y=mesh.position.y+.012;
     for(let t=0;t<n;t++){
      const a=x+(X-x)*t/n,b=z+(Z-z)*t/n,c=x+(X-x)*(t+1)/n,d=z+(Z-z)*(t+1)/n, h1=gradeAt(a,b),h2=gradeAt(c,d);
@@ -618,13 +797,13 @@ function install(api,{go,grade,streets},kind='yuemu'){
    const p=f.ring&&ring(f.ring).map(project), q=builder(facilityRoot,f.name);
    if(p?.length>=3&&p.every(t=>Number.isFinite(gradeAt(...t)))){
     const lift=f.kind==='court'||f.kind==='parking'?.28:f.kind==='park'?.07:.105;
-    const v=p.map(([X,Z])=>[X,gradeAt(X,Z)+lift,Z]);q.add(['garden','park','court'].includes(f.kind)?'leaves':f.kind==='water'?'water':'asphalt',v,api.triangulate(p).flat());
+    const v=p.map(([X,Z])=>[X,gradeAt(X,Z)+lift,Z]);q.add(['garden','park','court'].includes(f.kind)?'leaves':f.kind==='water'?'water':isHub&&['plaza','walkway','platform'].includes(f.kind)?'hubPave':'asphalt',v,api.triangulate(p).flat());
     if(f.id==='ruiping'){
      const b=bounds(p);
      // Schematic slot striping clipped to the public footprint; not a stall inventory.
      for(let Z=b[1]+3;Z<b[3]-4;Z+=11)for(let X=b[0]+1;X<b[2]-1;X+=2.65){
       const strip=[[X,Z],[X+.073,Z],[X+.073,Z+4.65],[X,Z+4.65]];
-      if(strip.every(a=>inRing(...a,p)&&Number.isFinite(gradeAt(...a))))q.quad('white',...strip.map(([u,w])=>[u,gradeAt(u,w)+(isYoko?.325:.145),w]));
+      if(strip.every(a=>inRing(...a,p)&&Number.isFinite(gradeAt(...a))))q.quad('white',...strip.map(([u,w])=>[u,gradeAt(u,w)+((isYoko||isHub)?.325:.145),w]));
      }
     }
    }
@@ -643,7 +822,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
     if(f.kind==='garden'){for(const q0 of [[-.9,-.7],[.8,-.6],[.6,.9],[-.66,1.1]]){const X=x+q0[0],Z=z+q0[1];q.add('leaves',[[X-.42,y+.12,Z],[X+.42,y+.12,Z],[X,y+.8,Z]],[0,1,2]);q.add('leaves',[[X,y+.12,Z-.42],[X,y+.12,Z+.42],[X,y+.8,Z]],[0,1,2]);}}
     q.flush();continue;
    }
-   if(isYoko&&f.kind==='bus'&&f.shelter===true){
+   if((isYoko||isHub)&&f.kind==='bus'&&f.shelter===true){
     const cart=(a,b)=>[x-3.78+a+b*.0698,z+b-a*.0698], base=gradeAt(...cart(0,0));
     if(!Number.isFinite(base))continue;
     const at=(a,b,y0)=>{const p=cart(a,b);return [p[0],y0,p[1]]};
@@ -657,7 +836,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
     if(f.bench)q.quad('yokoShelter',at(-.35,-.75,base+.48),at(.02,-.75,base+.48),at(.02,.75,base+.48),at(-.35,.75,base+.48));
     q.flush();continue;
    }
-   if(isYoko&&['parking','garage'].includes(f.kind)){
+   if((isYoko||isHub)&&['parking','garage'].includes(f.kind)){
     if(f.surfaceUnverified){q.flush();continue;}
     q.quad('metal',[x-.05,y,z],[x+.05,y,z],[x+.05,y+1.62,z],[x-.05,y+1.62,z]);
     q.quad('mark',[x-.24,y+1.10,z],[x+.24,y+1.10,z],[x+.24,y+1.67,z],[x-.24,y+1.67,z]);
@@ -703,11 +882,11 @@ function install(api,{go,grade,streets},kind='yuemu'){
   if(nation)nation.open=true;if(el('panel'))el('panel').open=true;if(el('place'))el('place').value=selected;
   toggled('detail3d-roads',true);
   const [lon,lat]=dest?.point||(facade?(site.facadePoint||site.facade||(isIndustrial?facilities.find(f=>f.kind==='service')?.point:null)):null)||[site.lon,site.lat];
-  go({lon,lat,height:facade?(isIndustrial?125:isZhong?78:54):dest?(isIndustrial&&dest.kind==='art'?72:dest.kind==='plant'?178:dest.cameraHeight||115):isLongtan?1140:isChpt?340:isZhong?620:isShenao?Math.min(2600,Math.max(800,R*.59)):isXinfeng?520:isZhongshan?670:isYoko?510:248,approach:dest?.approach||(facade?(isChpt?[-1.14,.20]:isBarcelona?[.22,.98]:isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:[-.60,-.72])});sync();
+  go({lon,lat,height:facade?(isIndustrial?125:isZhong?78:54):dest?(isIndustrial&&dest.kind==='art'?72:dest.kind==='plant'?178:dest.cameraHeight||115):isLongtan?1140:isChpt?340:isZhong?620:isShenao?Math.min(2600,Math.max(800,R*.59)):isXinfeng?520:isZhongshan?670:isYoko?510:isHub?890:248,approach:dest?.approach||(facade?(isChpt?[-1.14,.20]:isBarcelona?[.22,.98]:isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:isHub?[-.06,-.78]:[-.60,-.72])});sync();
  }
  function update(force=false){
   const t=performance.now();if(!force&&t<last)return;last=t+480;
-  const p=m.controls.target,d=m.camera.position.distanceTo(p);near=Math.hypot(p.x-O[0],p.z-O[1])<(isIndustrial||isShenao||isXinfeng||isZhongshan||isYoko?Math.max(1250,R):isZhong?Math.max(820,R):820)&&d<(isOxford?1250:isShenao?4600:isIndustrial?2800:2050)&&!m.studio?.rail?.isolated;
+  const p=m.controls.target,d=m.camera.position.distanceTo(p);near=Math.hypot(p.x-O[0],p.z-O[1])<(isIndustrial||isShenao||isXinfeng||isZhongshan||isYoko||isHub?Math.max(1250,R):isZhong?Math.max(820,R):820)&&d<(isOxford?1250:isShenao?4600:isHub?3250:isIndustrial?2800:2050)&&!m.studio?.rail?.isolated;
   scoped=isOxford||scope()===kind;
   root.visible=near&&enabled&&(!(isIndustrial||isKeelung)||scoped);const g=gradeAt(...O);let shown=0;
   if(root.visible&&Number.isFinite(g)){
@@ -743,7 +922,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   }else{if(estate)estate.visible=false;appleBatch.visible=false;applyLegacyMask(false);}
   extraRoof?.update(m.camera,m.controls.target,m.quality,!!(root.visible&&scoped&&onContext),m.theme==='digital-twin');
   const label=el('status');if(label){
-   let s=!root.visible?'選擇近景以查看'+site.name+'。':!Number.isFinite(g)?'等待原地圖地形，暫不放置模型。':shown+(isYoko?' 組補強建物；原有星野／夢悅城另保留 15 組':isZhongshan?' 組細部量體（門牌／街廓推估 '+items.filter(v=>v.mesh.visible&&v.u.estimated).length+' 組）':(isIndustrial||isKeelung)?' 組公開建物外框':' 個社區量體')+(phase.length?'｜'+phaseName+' '+phase.length+' 個示意':'')+'｜公開周邊外框 '+expected+' 筆（補入 '+ready+' 筆）｜'+facilities.length+' 筆設施'+(!scoped?'｜周邊圖層由另一處近景顯示':'');
+   let s=!root.visible?'選擇近景以查看'+site.name+'。':!Number.isFinite(g)?'等待原地圖地形，暫不放置模型。':shown+(isYoko?' 組補強建物；原有星野／夢悅城另保留 15 組':isZhongshan?' 組細部量體（門牌／街廓推估 '+items.filter(v=>v.mesh.visible&&v.u.estimated).length+' 組）':(isIndustrial||isKeelung)?' 組公開建物外框':' 個社區量體')+(phase.length?'｜'+phaseName+' '+phase.length+' 個示意':'')+'｜公開周邊外框 '+expected+' 筆（補入 '+ready+' 筆'+(isHub&&pending?'、等待地形 '+pending+' 筆':'')+'）｜'+facilities.length+' 筆設施'+(!scoped?'｜周邊圖層由另一處近景顯示':'');
    if(label.textContent!==s)label.textContent=s;
   }
   sync();
@@ -752,7 +931,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
  if(sourcesEl){
   const raw=Array.isArray(site.sources)?site.sources:Array.isArray(data.sources)?data.sources:[];
   const refs=raw.map(x=>typeof x==='string'?{url:x,name:'圖資來源'}:x).filter(x=>typeof x?.url==='string'&&x.url.startsWith('https://'));
-  for(const r of refs.slice(0,14)){
+  for(const r of refs.slice(0,isHub?refs.length:14)){
    const anchor=document.createElement('a');anchor.href=r.url;anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.textContent=r.name||r.label||'資料來源';
    if(sourcesEl.childElementCount)sourcesEl.append(document.createTextNode(' · '));sourcesEl.append(anchor);
   }
@@ -761,18 +940,18 @@ function install(api,{go,grade,streets},kind='yuemu'){
   el('place').append(new Option(site.name,'site'));el('place').append(new Option(isLongtan?'服務處外牆｜低角度':isChpt?'中華精測外牆｜低角度':isZhong?'中船路沿街外牆｜低角度':'主社區外牆近看｜低角度','facade'));if(isMoon&&phase.length)el('place').append(new Option('二期外牆近看｜低角度','facade2'));if(isSakura&&phase.length)el('place').append(new Option('櫻花馥外牆近看｜低角度','fu-facade'));if(phase.length)el('place').append(new Option(phaseName+'｜相鄰量體示意',phaseID));for(const f of facilities)el('place').append(new Option(f.name,f.id));
   el('place').onchange=()=>focus(el('place').value)
  }
- const action={quick:()=>focus(),ueno:()=>focus('ueno'),star:()=>focus('star'),dream:()=>focus('dream'),parking:()=>focus(facilities.find(f=>f.kind==='parking'||f.kind==='garage')?.id||'site'),allhome:()=>focus('allhome'),triumph:()=>focus('triumph'),noble:()=>focus('noble'),meizhiguo:()=>focus('meizhiguo'),ocean:()=>focus('ocean'),denghui:()=>focus('denghui'),barcelona:()=>focus('barcelona'),grape:()=>focus("grape"),facade:()=>focus('facade'),fufacade:()=>focus('fu-facade'),on:()=>{enabled=!enabled;if(enabled)globalThis.a21YangmeiSelected=kind;update(true)},estate:()=>{onEstate=!onEstate;update(true)},estimates:()=>{onEstimate=!onEstimate;applyLegacyMask(false);update(true)},buildings:()=>{onContext=!onContext;if(onContext)globalThis.a21YangmeiSelected=kind;update(true)},facilities:()=>{onFacilities=!onFacilities;if(onFacilities)globalThis.a21YangmeiSelected=kind;update(true)},roads:()=>{toggled('detail3d-roads',!streets()?.stats().roadsOn);sync()},earth:()=>{
+ const action={quick:()=>focus(),south:()=>focus('south'),north:()=>focus('north'),terminal:()=>focus('terminal'),cruise:()=>globalThis.a21Nation?.openExistingCruise?.(),ueno:()=>focus('ueno'),star:()=>focus('star'),dream:()=>focus('dream'),parking:()=>focus(facilities.find(f=>f.kind==='parking'||f.kind==='garage')?.id||'site'),allhome:()=>focus('allhome'),triumph:()=>focus('triumph'),noble:()=>focus('noble'),meizhiguo:()=>focus('meizhiguo'),ocean:()=>focus('ocean'),denghui:()=>focus('denghui'),barcelona:()=>focus('barcelona'),grape:()=>focus("grape"),facade:()=>focus('facade'),fufacade:()=>focus('fu-facade'),on:()=>{enabled=!enabled;if(enabled)globalThis.a21YangmeiSelected=kind;update(true)},estate:()=>{onEstate=!onEstate;update(true)},estimates:()=>{onEstimate=!onEstimate;applyLegacyMask(false);update(true)},buildings:()=>{onContext=!onContext;if(onContext)globalThis.a21YangmeiSelected=kind;update(true)},facilities:()=>{onFacilities=!onFacilities;if(onFacilities)globalThis.a21YangmeiSelected=kind;update(true)},roads:()=>{toggled('detail3d-roads',!streets()?.stats().roadsOn);sync()},earth:()=>{
   const p=globalThis.a21Nation?.comparisonCamera?.(),lon=p?.lng??site.lon,lat=p?.lat??site.lat;
   const range=Math.round(p?.range??800),heading=Math.round(p?.heading??0),tilt=Math.round(p?.tilt??45);
   window.open('https://earth.google.com/web/@'+lat.toFixed(6)+','+lon.toFixed(6)+',0a,'+range+'d,35y,'+heading+'h,'+tilt+'t,0r','_blank','noopener,noreferrer');
  },google:()=>{
   const f=facilities.find(f=>f.id===selected),[x,y]=selected===phaseID&&phase.length?(phaseInfo&&[phaseInfo.lon,phaseInfo.lat].every(Number.isFinite)?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))):(f?.point||(selected==='facade'?(site.facadePoint||site.facade||(isIndustrial?facilities.find(f=>f.kind==='service')?.point:null)):null)||[site.lon,site.lat]);
-  const q=new URLSearchParams({detail3d:'1',[kind]:selected,x:String(x),y:String(y),google3d:'1',v:isAlila?'alila1':isSakura?'fu2':isApple?'apple1':isLongtan?'longtan2':isChpt?'chpt1':isZhong?'zhongchuan1':isBarcelona?'barcelona1':isShenao?'shenao1':isXinfeng?'xinfeng1':isZhongshan?'zhongshan1':isYoko?'yokohama1':'yuemu2'});window.open(location.pathname+'?'+q,'_blank','noopener,noreferrer')
+  const q=new URLSearchParams({detail3d:'1',[kind]:selected,x:String(x),y:String(y),google3d:'1',v:isAlila?'alila1':isSakura?'fu2':isApple?'apple1':isLongtan?'longtan2':isChpt?'chpt1':isZhong?'zhongchuan1':isBarcelona?'barcelona1':isShenao?'shenao1':isXinfeng?'xinfeng1':isZhongshan?'zhongshan1':isYoko?'yokohama1':isHub?'klhub1':'yuemu2'});window.open(location.pathname+'?'+q,'_blank','noopener,noreferrer')
  }};
  for(const [k,fn] of Object.entries(action))if(el(k))el(k).onclick=fn;
  sync();
  const maskActive=()=>!!((isIndustrial||isKeelung)&&root.visible&&onEstate&&appleBatch.visible&&appleBatch.children.length);
- return {root,focus,update,maskActive,maskVersion:()=>Number(maskActive())*2+Number(onEstimate),coverage:()=>Object.fromEntries((isZhongshan?['allhome','triumph','noble','meizhiguo']:['barcelona','ocean','denghui']).map(id=>[id,items.filter(v=>v.mesh.visible&&v.u.community===id).length])),maskRow:r=>maskActive()&&Array.isArray(r.pts)&&r.pts.length>2&&replaced.some(v=>(onEstimate||!v.estimated)&&Math.abs(signedArea(r.pts))<Math.max(500,v.area*2.2)&&match(v,r.pts)),inspect:()=>({near,enabled,siteVisible:isBulk?appleBatch.visible&&appleBatch.children.length>0:!!estate?.visible,batches:appleBatch.children.length,models:items.filter(v=>v.mesh.visible).length,footprints:expected,added:ready,existing:merged,maskedLegacy:legacyMasks.size,phase2:phaseRoot.visible&&second?phase.length:0,facilities:facilities.length,facilityOn:facilityRoot.visible,contextOn:surroundings.visible,estimatedOn:onEstimate,estimates:items.filter(v=>v.mesh.visible&&v.u.estimated).length,roads:streets()?.stats().roadsOn,selected})}
+ return {root,focus,update,maskActive,maskVersion:()=>Number(maskActive())*2+Number(onEstimate),coverage:()=>Object.fromEntries((isZhongshan?['allhome','triumph','noble','meizhiguo']:['barcelona','ocean','denghui']).map(id=>[id,items.filter(v=>v.mesh.visible&&v.u.community===id).length])),maskRow:r=>maskActive()&&Array.isArray(r.pts)&&r.pts.length>2&&replaced.some(v=>(onEstimate||!v.estimated)&&Math.abs(signedArea(r.pts))<Math.max(500,v.area*2.2)&&replaces(v,r)),inspect:()=>({near,enabled,siteVisible:isBulk?appleBatch.visible&&appleBatch.children.length>0:!!estate?.visible,batches:appleBatch.children.length,models:items.filter(v=>v.mesh.visible).length,footprints:expected,added:ready,existing:merged,pendingGrade:pending,maskedLegacy:legacyMasks.size,phase2:phaseRoot.visible&&second?phase.length:0,facilities:facilities.length,facilityOn:facilityRoot.visible,contextOn:surroundings.visible,estimatedOn:onEstimate,estimates:items.filter(v=>v.mesh.visible&&v.u.estimated).length,roads:streets()?.stats().roadsOn,selected})}
 }
 globalThis.A21Yuemu={install:(api,opts)=>install(api,opts,'yuemu')};
 globalThis.A21Alila={install:(api,opts)=>install(api,opts,'alila')};
@@ -783,6 +962,7 @@ globalThis.A21Longtan3D={install:(api,opts)=>install(api,opts,'longtan')};
 globalThis.A21Zhongchuan3D={install:(api,opts)=>install(api,opts,'zhongchuan')};
 globalThis.A21Barcelona3D={install:(api,opts)=>install(api,opts,'barcelona')};
 globalThis.A21Chpt3D={install:(api,opts)=>install(api,opts,'chpt')};
+globalThis.A21KlHub3D={install:(api,opts)=>install(api,opts,'klhub')};
 globalThis.A21Yokohama3D={install:(api,opts)=>install(api,opts,'yokohama')};
 globalThis.A21ZhongshanCommunities3D={install:(api,opts)=>install(api,opts,'zhongshan')};
 globalThis.A21Xinfeng3D={install:(api,opts)=>install(api,opts,'xinfeng')};
