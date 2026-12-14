@@ -1,9 +1,11 @@
 /* Native national extension. Uses the original A21 renderer/camera/HUD. */
 window.installA21Nation=(api)=>{
  const {manager:m,Group,Vector3,Vector2,Raycaster,Mesh,MeshBasicMaterial}=api;
- const rules=globalThis.TaiwanBuildingRules;
+ const rules=globalThis.TaiwanBuildingRules, county=globalThis.A21CountyLayers;
+ const allows=(x,z)=>!county||county.allowed(...api.worldToGeo(x,z));
+ const viewAllowed=(x,z)=>!county||county.activeViewport(...api.worldToGeo(x,z));
  const estimateTint=new MeshBasicMaterial({color:0xffbd54,vertexColors:false,polygonOffset:true,polygonOffsetFactor:-1});
- let showEstimated=false,picked=null,pickStart=null,taoSolo=null;
+ let showEstimated=false,picked=null,pickStart=null,taoSolo=null,countyBooting=false;
  const controls=m.controls, nation=document.getElementById('native-national-panel'), label=document.getElementById('native-status');
  const limits=[117.95,21.82,122.4,26.48];
  const tiles=new Map(), bRoot=new Group();bRoot.name='A21 外區建物 OpenStreetMap';m.scene.add(bRoot);
@@ -14,6 +16,7 @@ window.installA21Nation=(api)=>{
    const [lo,la]=api.worldToGeo(x,z);
    if(lo<limits[0]||lo>limits[2]||la<limits[1]||la>limits[3])return false;
    // Preserve authored Taipei/Taoyuan detail and its terrain in the already built area.
+   if(county&&!county.legacy)return true;
    if(api.insideLegacy)return !api.insideLegacy(x,z);
    const [tx,tz]=api.geoToWorld(121.29,24.97);
    return Math.hypot(x,z)>21400&&Math.hypot(x-tx,z-tz)>29500;
@@ -41,7 +44,7 @@ window.installA21Nation=(api)=>{
   const p=controls.target;
   nearDetails?.update(m.camera,p,m.quality,extraBuildingDetails&&bRoot.visible&&scope.added(p.x,p.z)&&m.studio?.facade!==false,m.theme==='digital-twin');
  }
- function extentAt(x,z){return !!scope.added(x,z)}
+ function extentAt(x,z){return !!scope.added(x,z)||!!county&&!county.shared&&allows(x,z)&&region(x,z)}
  function yKey(p){
   const g=extentAt(p.x,p.z)?reliable(p.x,p.z):grade(p.x,p.z);
   return g?.key??'-'
@@ -67,7 +70,7 @@ window.installA21Nation=(api)=>{
    const r=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Building tile '+r.status);
    const original=api.decodeBuildings(await r.arrayBuffer(),b.tx,b.ty);
    if(tiles.get(b.key)!==b)return;
-   let rows=original.filter(v=>region(v.x,v.z)&&Array.isArray(v.pts)&&v.pts.length>=3&&v.pts.length<400&&!globalThis.A21CountyAudit?.omitAboveGround?.(v,b.tx,b.ty,api.worldToGeo)&&!globalThis.A21KeelungUrban?.maskLive?.(v,b.tx,b.ty));
+   let rows=original.filter(v=>allows(v.x,v.z)&&region(v.x,v.z)&&Array.isArray(v.pts)&&v.pts.length>=3&&v.pts.length<400&&!globalThis.A21CountyAudit?.omitAboveGround?.(v,b.tx,b.ty,api.worldToGeo)&&!globalThis.A21KeelungUrban?.maskLive?.(v,b.tx,b.ty));
    if(window.A21Street3D?.dedupCourts)rows=window.A21Street3D.dedupCourts(rows,r=>extentAt(r.x,r.z));
    if(community?.affected(b.tx,b.ty))rows=community.fillRows(rows,b.tx,b.ty);
    if(globalThis.A21TaichungAudit)rows=globalThis.A21TaichungAudit.fill(rows,b.tx,b.ty,api,scope);
@@ -76,7 +79,7 @@ window.installA21Nation=(api)=>{
    // largest 1,600 / 3,000 per tile. The legacy budget is unchanged elsewhere.
    const ordinaryBudget=m.quality==='low'?1600:3000;
    let ordinary=0;
-   b.rows=rows.filter(row=>extentAt(row.x,row.z)||tsmc?.hasPossibleSite(row.x,row.z)||ordinary++<ordinaryBudget).map(row=>{
+   b.rows=rows.filter(row=>allows(row.x,row.z)&&(extentAt(row.x,row.z)||tsmc?.hasPossibleSite(row.x,row.z)||ordinary++<ordinaryBudget)).map(row=>{
      const current=rules?rules.classify(row):row;
      if(row.klcSnapshot&&current.profile){current.h=row.h;current.profile={...current.profile,heightStatus:row.klcHeightKind+'｜補入公開建物外框',estimated:row.klcHeightKind!=='OSM 高度'}}
      if(row.officialTaichung&&current.profile){current.h=row.h;current.profile={...current.profile,heightStatus:'臺中市公開樓層 '+row.officialTaichung.levels+' 層 × 3.2 m 推估；非實測',estimated:true}}
@@ -153,12 +156,13 @@ window.installA21Nation=(api)=>{
  }
  function updateBuildings(){
    const p=controls.target, distance=m.camera.position.distanceTo(p), outside=region(p.x,p.z)||[[-1850,0],[1850,0],[0,-1850],[0,1850]].some(([x,z])=>region(p.x+x,p.z+z));
-   bRoot.visible=(buildings||tsmc?.near(p.x,p.z))&&outside&&distance<8600&&!m.studio?.rail?.isolated;
+   bRoot.visible=viewAllowed(p.x,p.z)&&(buildings||tsmc?.near(p.x,p.z))&&outside&&distance<8600&&!m.studio?.rail?.isolated;
    if(!bRoot.visible){for(const b of tiles.values())remove(b);return}
    const [lo,la]=api.worldToGeo(p.x,p.z), tx=16384*(lo+180)/360, ty=8192*(1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI);
-   const cells=[];
+   let cells=[];
    const reach=distance>5000?1.19:1.39;
    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=Math.floor(tx)+dx,y=Math.floor(ty)+dy,d=Math.hypot(x+.5-tx,y+.5-ty);if(d<reach)cells.push({tx:x,ty:y,key:x+'/'+y,d})}
+   if(county&&!county.shared)cells=cells.sort((a,b)=>a.d-b.d).slice(0,m.quality==='high'?7:4);
    for(const [k,v] of tiles)if(!cells.some(c=>c.key===k)||v.retry&&performance.now()>v.retry)remove(v);
    const fresh=cells.sort((a,b)=>a.d-b.d).find(c=>!tiles.has(c.key));if(fresh&&!oneBusy)void build(fresh);
    for(const b of tiles.values())if(b.rows?.length&&b.gradeKey!==signature(b)&&/[^|\-]/.test(signature(b))){rebuild(b);break}
@@ -182,7 +186,9 @@ window.installA21Nation=(api)=>{
      pos=new Vector3(cx,base+Math.max(2,Math.min(16,eyeAboveGround)),cz);
      controls.maxPolarAngle=Math.max(usualPolarLimit,Math.atan2(Math.hypot(cx-x,cz-z),pos.y-p.y)+.01);
    }
-   m.cameraRig.flyTo(pos,p,1.5);
+   if(countyBooting&&county&&!county.shared&&Math.hypot(controls.target.x-x,controls.target.z-z)>5800){
+     m.cameraRig.cancelTransition();m.camera.position.copy(pos);controls.target.copy(p);controls.update();
+   }else m.cameraRig.flyTo(pos,p,1.5);
  }
  window.a21NativeGo=go;
  function goNation(){go({lon:120.33,lat:24.13,height:735000,national:true});nation.open=true}
@@ -219,7 +225,7 @@ window.installA21Nation=(api)=>{
  document.getElementById('native-overview').onclick=goNation;
  document.getElementById('native-earth').onclick=openEarth;
  document.getElementById('native-bridge').onclick=()=>{picked=null;if(inspect)inspect.textContent='';if(!transit){say('淡江大橋圖資仍在準備');return}stopOtherFlights();transit.focusBridge();nation.open=true};
- document.getElementById('native-counties').onchange=e=>{const v=e.target.value;if(!v)return;const [lon,lat]=v.split(',').map(Number);go({lon,lat})};
+ if(!county)document.getElementById('native-counties').onchange=e=>{const v=e.target.value;if(!v)return;const [lon,lat]=v.split(',').map(Number);go({lon,lat})};
  for(const [k,id] of Object.entries(buttons))document.getElementById(id).onclick=async()=>{state[k]=!state[k];button(k);
   if(k==='buildings'){buildings=state[k];return}
   try{
@@ -258,7 +264,7 @@ window.installA21Nation=(api)=>{
  const dengRows=(window.A21XinfengComplex?.buildings||[]).filter(x=>x.community==='denghui').map(x=>x.ring.map(p=>api.geoToWorld(...p)));
  const inSurface=(x,y,r)=>{let b=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [u,v]=r[i],[w,z]=r[j];if((v>y)!==(z>y)&&x<(w-u)*(y-v)/(z-v)+u)b=!b}return b};
  const omitXinfengRoad=(a,b,c,sub)=>xinfengSelected()&&!!avoidIndex&&['service','minor','path'].includes(c)&&avoidIndex(a,b,false,4)&&dengRows.some(r=>inSurface((a[0]+b[0])*.5,(a[1]+b[1])*.5,r));
- const streetScope={...scope,contains:(x,z)=>scope.contains(x,z)||shenaoStreetScope(x,z)||withinXinfeng(x,z),name:(x,z)=>withinXinfeng(x,z)?'基隆新豐街':shenaoStreetScope(x,z)?'瑞芳建基路與深澳':scope.name(x,z)};
+ const streetScope={...scope,contains:(x,z)=>viewAllowed(x,z)&&(scope.contains(x,z)||extentAt(x,z)||shenaoStreetScope(x,z)||withinXinfeng(x,z)),name:(x,z)=>withinXinfeng(x,z)?'基隆新豐街':shenaoStreetScope(x,z)?'瑞芳建基路與深澳':scope.name(x,z)};
  const street3d=window.A21Street3D?.install?.(api,{grade,scope:streetScope,openTiles:prepareTiles,officialRailOn:()=>transit?.state?.rail===true||!!kmr?.root.visible,omitAuthoredRoad:(a,b,c,sub)=>dagang?.omitRoad(a,b,c,sub)||fwy?.covers(a,b,c)||omitXinfengRoad(a,b,c,sub),specialRoads:()=>fwy?.local.visible&&fwy?.root.visible||xinfengSelected(),omitAuthoredFacility:(x,z,k)=>tpcore?.omitFacility(x,z,k)||pres?.omitFacility(x,z,k)||xinyi?.omitFacility(x,z,k)||daan?.omitFacility(x,z,k)||dome?.omitFacility(x,z,k)||nccu?.omitFacility(x,z,k),facilityRevision:()=>(tpcore?.facilityRevision()||0)+(pres?.facilityRevision()||0)*2+(xinyi?.facilityRevision()||0)*4+(daan?.facilityRevision()||0)*8+(dome?.facilityRevision()||0)*16+(nccu?.facilityRevision()||0)*32})||null;
  const community=window.A21KeelungCommunities?.install?.(api,{go,grade,streets:()=>street3d})||null;
  const yuemu=window.A21Yuemu?.install?.(api,{go,grade,streets:()=>street3d})||null;
@@ -328,7 +334,7 @@ window.installA21Nation=(api)=>{
    const pane=document.getElementById('detail3d-panel');if(pane)pane.open=true;
  }
  function updateTaipeiDistrict(){
-   const t=controls.target,owner=districtOwner(t.x,t.z);
+   const t=controls.target,owner=viewAllowed(t.x,t.z)?districtOwner(t.x,t.z):null;
    for(const [key,site] of Object.entries(districts))if(key!==owner)site?.deactivate?.();
    districts[owner]?.update?.();
  }
@@ -373,7 +379,7 @@ window.installA21Nation=(api)=>{
  }
  globalThis.a21Nation={manager:m,grade,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,dagang,kmr,tcm,hsr,fwy,venues,kpmc,tsmc,community,yuemu,alila,sakura,oxford,apple,longtan,zhongchuan,barcelona,shenao,chpt,xinfeng,zhongshan,yokohama,klhub,tpcore,pres,xinyi,daan,dome,north,taocity,wanhua,zsphoto,sci,tc7,miramar,minsheng,nccu,jianRiver,taoSolo,legacyComponents,river,fuhe,openExistingCruise,street3d,scope,nearDetails,bRoot,state,goNation,go,comparisonCamera,tick(){
     try{
-     const now=performance.now();if(!first&&m.running&&(!new URLSearchParams(location.search).has('xinyi')&&!new URLSearchParams(location.search).has('daan')&&!new URLSearchParams(location.search).has('nccu')&&!new URLSearchParams(location.search).has('north')&&!new URLSearchParams(location.search).has('taocity')&&!new URLSearchParams(location.search).has('wanhua')&&!new URLSearchParams(location.search).has('zsphoto')||m.region?.dem&&m.region?.ready)){first=true;
+     const now=performance.now();if(!first&&m.running&&(!new URLSearchParams(location.search).has('xinyi')&&!new URLSearchParams(location.search).has('daan')&&!new URLSearchParams(location.search).has('nccu')&&!new URLSearchParams(location.search).has('north')&&!new URLSearchParams(location.search).has('taocity')&&!new URLSearchParams(location.search).has('wanhua')&&!new URLSearchParams(location.search).has('zsphoto')||m.region?.dem&&m.region?.ready||county&&!county.legacy)){first=true;countyBooting=true;
        const q=new URLSearchParams(location.search);
        if(q.has('detail3d')){nation.open=true;const p=document.getElementById('detail3d-panel');if(p)p.open=true;}
        if(q.has('audit')&&audit){audit.select(q.get('audit'));nation.open=true}
@@ -422,26 +428,29 @@ window.installA21Nation=(api)=>{
        else if(q.has('khmetro')&&kmr){kmr.focus(q.get('khmetro').toUpperCase(),q.get('view')==='section')}
        else if(q.get('bridge')==='dagang'&&dagang){dagang.focus(q.get('view'));if(q.get('demo')==='open')dagang.to(1)}
        else if(q.get('bridge')==='danjiang'&&transit){stopOtherFlights();transit.focusBridge();nation.open=true}
+       else if(county?.id==='all')goNation();
+       else if(q.has('county')&&county?.center&&!q.has('x')){const [lon,lat]=county.center;go({lon,lat})}
        else if(q.get('view')==='taiwan'){
          const lon=Number(q.get('x')),lat=Number(q.get('y'));
          if(q.has('x')&&q.has('y')&&lon>=limits[0]&&lon<=limits[2]&&lat>=limits[1]&&lat<=limits[3])go({lon,lat});
          else goNation();
        }
      }
+     countyBooting=false;
      controls.maxDistance=Math.max(controls.maxDistance,950000);
      controls.maxTargetRadius=Math.max(controls.maxTargetRadius,880000);
      const target=controls.target,distance=m.camera.position.distanceTo(target);
-     const newBase=region(target.x,target.z)||distance>24000;
+     const newBase=region(target.x,target.z)||distance>24000||!!county&&!county.terrainNearby(...api.worldToGeo(target.x,target.z));
      if(newBase!==showBase){showBase=newBase;terrain?.setBaseVisible?.(showBase)}
      terrain?.setLegacyKeelung?.(legacyKL());terrain?.update?.();transit?.update?.();audit?.update?.();taipei?.update?.();keelung?.update?.();ships?.update?.();fuxing?.update?.();
      dagang?.update?.();kmr?.update?.();tcm?.update?.();hsr?.update?.();fwy?.update?.();venues?.update?.();kpmc?.update?.();transit?.localRailOverride?.(!!kmr?.root.visible||!!tcm?.root.visible);street3d?.update?.();yuemu?.update?.();alila?.update?.();sakura?.update?.();oxford?.update?.();apple?.update?.();longtan?.update?.();zhongchuan?.update?.();barcelona?.update?.();shenao?.update?.();chpt?.update?.();xinfeng?.update?.();zhongshan?.update?.();yokohama?.update?.();klhub?.update?.();updateTaipeiDistrict();legacyComponents?.update?.();taoSolo?.update?.();river?.update?.();fuhe?.update?.();jianRiver?.update?.();updateNearDetails();
      if(now<poll)return;poll=now+520;attachHeight();updateBuildings();community?.update(false,[...tiles.values()].flatMap(t=>t.readyRows||[]));tsmc?.update([...tiles.values()].flatMap(t=>t.tsmcRows||[]));if(longtan?.maskActive()&&tsmc?.root)tsmc.root.visible=false;
      const [lon,lat]=api.worldToGeo(controls.target.x,controls.target.z),n=[...tiles.values()].reduce((n,t)=>n+(t.count||0),0),shown=[...tiles.values()].reduce((n,t)=>n+(t.modelCount||0),0);
-     const info=Math.hypot(controls.target.x,controls.target.z)<21000?'保留 A21／台北原場景':'全台串流 '+lat.toFixed(3)+'°N '+lon.toFixed(3)+'°E';
+     const info=county&&!county.shared?county.name+(viewAllowed(target.x,target.z)?'｜近景按需載入':'｜縣市外只顯示底圖'):Math.hypot(controls.target.x,controls.target.z)<21000?'保留 A21／台北原場景':'全台串流 '+lat.toFixed(3)+'°N '+lon.toFixed(3)+'°E';
      const estimated=[...tiles.values()].reduce((n,t)=>n+(t.rows||[]).reduce((a,b)=>a+(b.profile?.estimated?1:0),0),0);
      const loaded=terrain?.stats?.().active;
      say(info+(showBase&&!loaded?'｜地形圖塊載入中':'')+(n?'｜附近建物 '+n+' 筆輪廓；高度推估 '+estimated+' 筆'+(scope.added(target.x,target.z)?'；已貼地 '+shown+' 筆':''):''));
     }catch(e){console.warn('A21 national tick',e.message)}
  }};
- say('原場景可直接拉遠到全台');
+ say(county?.name||'原場景可直接拉遠到全台');
 };

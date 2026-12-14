@@ -1,4 +1,5 @@
 /* Hooks a hash-pinned static A21 renderer without repacking the legacy bundle. */
+const county=globalThis.A21CountyLayers;
 const source=new URL('./assets/a21-studio-91f46dec9c.js',location.href);
 const expected='91f46dec9c4ca254ed7df7a8713e8be3fc7127581bb8e8d166998657722d81d1';
 const hook='n.setQuality(i.getQuality(),"initial");try{const s=await i.init();';
@@ -8,6 +9,22 @@ const decoder='function studioFootprints(raw,tx,ty){', regionGuard='if(!inRegion
 const footprintFeed='const selected=surveySelect(pts,this.mass),buildings=selected.add;';
 const rowMarker='owner={x,z,h,colour,area,baseH:min||0,meta:(style<<2)+(determined?0:2),pts:project()};';
 const blockMarker='tiles.push({x,z,buildings,roads,areas});';
+const countyInit='async init(){this.callbacks.onStatus?.("正在載入信義區…");const[e]=await Promise.all([';
+const countyEnd='this.district?.load(this.terrain),this.region?.load(),this.region&&this.installAirport(),';
+const originalCity='this.city.load(t=>this.callbacks.onStatus?.(`載入 3D 場景模型 ${t}%…`))';
+const cityExtras='this.traffic.load(),this.transit.load().catch(t=>console.warn("[transit] layer unavailable",t)),this.greenery.load().catch(t=>console.warn("[greenery] layer unavailable",t)),';
+const terrainOriginal='this.terrain.load().catch(t=>console.warn("[terrain] layer unavailable",t))';
+const massPacks='for(const pack of studioCityIndex.chunks){';
+const massQueue='do{this.make(this.queue.pop())}while(this.queue.length&&performance.now()-start<4);';
+const defs="const id=prefix+x+','+z;this.defs.set(id,{id,x,z,pack:p});";
+const districtLoad='for(const spec of areaSpec.blocks){';
+const legacyLayers='this.active=l.district!==false;';
+const districtFrame='this.district.update(this.camera,this.controls.target,this.quality),this.region.update(this.camera,this.controls.target,this.quality,i)';
+const legacyTraffic='this.studio?.trafficActive===false||(this.traffic.update(Math.min(t,.25),i,this.camera),this.furniture.update()),this.transit.update(n,i,this.camera)';
+const guanghuaLink="const lines=north.concat(west).filter(l=>l.name!=='龍壽陸橋');";
+const W='globalThis.A21CountyLayers';
+const gateWorld=`((x,z)=>${W}.allowed(qo+x/jo,Fr-z/Yo))`;
+const nearWorld=`((x,z)=>${W}.activeViewport(qo+x/jo,Fr-z/Yo))`;
 // OSM way 1071282030. The pinned district feed gave this building an unverified
 // 13.2m extrusion, cutting through both surveyed-map render paths for the ramp.
 // Match all four original decimetre corners at the exact tile before going to
@@ -51,6 +68,38 @@ try{
  code=code.replace(blockMarker,'const loadedTile={x,z,buildings,roads,areas}; globalThis.A21MaishuaiClearance?.(loadedTile); globalThis.A21TaipeiDetail?.filterDistrict?.(loadedTile); globalThis.A21KeelungUrban?.maskDistrict?.(loadedTile); tiles.push(loadedTile);')
  .replace(massMark,'rec.skip=globalThis.A21TaipeiDetail?.skipMass?.(mode,x,z,i)||globalThis.A21KeelungUrban?.maskMass?.(mode,x,z,i);if(rec.skip)o.scale.setScalar(.0001);if(!rec.skip&&(Math.hypot(X+500,Z+690)<850||(((X>-10000&&X<2450&&Z>-6900&&Z<3300)||(X>-27100&&X<-23300&&Z>3400&&Z<7300)))))(mesh.userData.domeRows??=[]).push({rec,slot});'+massMark)
  .replace(massDetail,'const buildings=part.complex.filter(r=>!r.skip).map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));if(!buildings.length)return;');
+ if(county&&!county.shared){
+  const anchors=[countyInit,countyEnd,originalCity,cityExtras,terrainOriginal,massPacks,massQueue,defs,districtLoad,legacyLayers,districtFrame,legacyTraffic];
+  if(anchors.some(a=>code.split(a).length!==2))throw Error('County renderer anchors changed: '+anchors.filter(a=>code.split(a).length!==2).join('; '));
+  code=code
+   .replace(originalCity,`${W}.isHome?${originalCity}:Promise.resolve([])`)
+   .replace(cityExtras,`${W}.isHome?this.traffic.load():null,${W}.legacy?this.transit.load().catch(t=>console.warn("[transit] layer unavailable",t)):null,${W}.isHome?this.greenery.load().catch(t=>console.warn("[greenery] layer unavailable",t)):null,`)
+   .replace(terrainOriginal,`${W}.legacy?${terrainOriginal}:null`)
+   .replace(countyEnd,`(${W}.id==="tpe"||${W}.id==="ntp")&&this.district?.load(this.terrain),${W}.legacy&&this.region?.load(),${W}.legacy&&this.region&&this.installAirport(),`)
+   .replace(massPacks,`for(const pack of ${W}.mass){`)
+   .replace(massQueue,`const t=m.controls.target,r=m.camera.position.distanceTo(t),stamp=performance.now();if(r<26000&&stamp>(this.countyNext||0)){this.countyNext=stamp+85;let i=this.queue.length;while(i--&&performance.now()-start<5){const a=this.queue[i];if(Math.hypot(a.x-t.x,a.z-t.z)<Math.min(14000,5000+r*.7))this.make(this.queue.splice(i,1)[0])}}`)
+   .replace('this.next=0;\n  }\n  this.ready=this.fetched&&!this.queue.length;', 'if(this.cacheDrawCount!==this.count){this.cacheDrawCount=this.count;this.next=0}\n  }\n  this.ready=this.fetched;')
+   .replace('const pos=new Float32Array(10201*3),normal=new Int8Array(10201*3),tex=new Float32Array(10201*2);',`if(!${W}.terrainNearby(qo+(x0+(ix+.5)*step*100)/jo,Fr-(z0+(iz+.5)*step*100)/Yo))continue;const pos=new Float32Array(10201*3),normal=new Int8Array(10201*3),tex=new Float32Array(10201*2);`)
+   .replace(defs,`if(!${nearWorld}(x,z))continue;${defs}`)
+   .replace(districtLoad,`if(${W}.id!=="tpe"&&${W}.id!=="ntp")return;for(const spec of areaSpec.blocks){`)
+   .replace(legacyLayers,`this.active=${W}.legacy&&l.district!==false;`)
+   .replace(districtFrame,`${W}.legacy&&(${districtFrame})`)
+   .replace(legacyTraffic,`${W}.isHome&&(${legacyTraffic})`)
+   .replace('tiles.push(loadedTile);',`
+    const countyPoint=${gateWorld},countyNear=${nearWorld};
+    if(!countyNear(x,z)){loadedTile.buildings=[];loadedTile.roads=[];loadedTile.areas=[]}
+    else{
+     loadedTile.buildings=loadedTile.buildings.filter(b=>{const n=b.pts.length;if(!n)return false;let a=0,c=0;for(const [x,z] of b.pts){a+=x;c+=z}return countyPoint(a/n,c/n)});
+     const lineIn=p=>p?.some(([x,z])=>countyPoint(x,z));
+     loadedTile.roads=loadedTile.roads.filter(r=>lineIn(r.pts));
+     loadedTile.areas=loadedTile.areas.filter(r=>lineIn(r.rings[0]));
+    }
+    tiles.push(loadedTile);`)
+   .replace('surveySelect(pts.filter(row=>','surveySelect(pts.filter(row=>'+gateWorld+'(row.x,row.z)&&')
+   .replace(guanghuaLink,`const inCounty=${gateWorld}; const keeps=line=>line.pts?.some(([a,b])=>inCounty(a,b)); const lines=north.concat(west).filter(l=>l.name!=='龍壽陸橋'&&keeps(l));`)
+   .replace('this.ground,north);','this.ground,north.filter(keeps));')
+   .replace('this.ground,west);','this.ground,west.filter(keeps));');
+ }
  code=code.replace(domeMassMeta,domeMassMeta+'obj.userData.domeRows=buildings;');
  code=code.replace(domeDistrictRows,'row.domeSourceRows=t.buildings;'+domeDistrictRows);
  code=code.replace(roadDistrict,'m.userData.detailRoadPaths=surfaceRoads;'+roadDistrict)
@@ -81,8 +130,8 @@ try{
  // Only the two overlong, default circular Xinhai bores are superseded.
  const hpBore='if(bore)tunnel(path,line,width*.5,L);';
  if(code.split(hpBore).length===2)code=code.replace(hpBore,'if(bore){if(!globalThis.A21Heping56?.replace?.(line))tunnel(path,line,width*.5,L);}');
- const guanghuaLink="const lines=north.concat(west).filter(l=>l.name!=='龍壽陸橋');";
- if(code.split(guanghuaLink).length===2)code=code.replace(guanghuaLink,guanghuaLink+"globalThis.A21Guanghua72?.alignLink?.(lines,this.ground);");
+ const scopedLink=county&&!county.shared?"const lines=north.concat(west).filter(l=>l.name!=='龍壽陸橋'&&keeps(l));":guanghuaLink;
+ if(code.split(scopedLink).length===2)code=code.replace(scopedLink,scopedLink+"globalThis.A21Guanghua72?.alignLink?.(lines,this.ground);");
  const stationFrame='this.studio?.before(),this.useComposer()';
  if(code.split(stationFrame).length===2)code=code.replace(stationFrame,'this.studio?.before(),this.studio?.stationBuildings&&studioEnvelopeView(this),this.useComposer()');
  if(code.split(terrainLOD).length===2)code=code.replace(terrainLOD,'const kl=globalThis.a21Nation,kb=kl?.keelungBounds,full=kb&&kl.usesKeelungGround()&&cell.x+2250>=kb[0]&&cell.x-2250<=kb[2]&&cell.z+2250>=kb[1]&&cell.z-2250<=kb[3];if(full)obj.visible=true;if(!obj.visible)continue;const idx=full||near&&d<detail+3410?m.dem.lod0:d<11800&&range<14200?m.dem.lod1:m.dem.far;');

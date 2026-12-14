@@ -358,7 +358,7 @@ function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad,spec
   const target=m.controls.target,range=m.camera.position.distanceTo(target);
   const active=(roads||facilities||rail)&&range<6100&&detailAPI.inDetailScope(target.x,target.z)&&!m.studio?.rail?.isolated;
   root.visible=!!active;
-  if(!active){if(roads||facilities||rail)say('請拉近至有近景圖層的區域，或使用上方快速定位；未納入區域保留原圖層。');else say('開啟圖層，再拉近看道路及設施。');return}
+  if(!active){for(const r of store.values()){releaseMesh(r.r);releaseMesh(r.f);releaseMesh(r.fl);releaseMesh(r.rl);releaseMesh(r.lr)}store.clear();if(roads||facilities||rail)say('請拉近至有近景圖層的區域，或使用上方快速定位；未納入區域保留原圖層。');else say('開啟圖層，再拉近看道路及設施。');return}
   const [tx,ty]=coords(...api.worldToGeo(target.x,target.z)),ix=M.floor(tx),iy=M.floor(ty);
   rank=[];
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
