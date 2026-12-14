@@ -203,6 +203,7 @@ function draw(api,{b,q,ground,top,height,project,rect}){
    }
    for(const [lo,hi,c] of [[14.01,14.77,teal],[14.77,15.05,gold],[15.05,15.81,green],[15.81,16.51,teal]])box(c,0,side*39,61,1.3,lo,hi);
    box(gold,0,side*39.97,14,.42,12.27,15.32);box(0x173653,0,side*40.27,13.64,.23,12.5,15.11);
+   if(b.glyphs)letters(b.glyphs,0,side*40.47,side,12.54,2.47,12.45,gold);
    roof(0,side*33.39,music?68.7:73.6,23.2,16.38,5.65,24.65,golden);
   }
   box(teal,0,0,L*2+3.09,53.89,16.18,17.12);
