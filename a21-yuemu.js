@@ -30,10 +30,10 @@ function match(a,p){
  return k>.28&&(inRing(a.x,a.z,p)||inRing(...center(p),a.pts)||k>.86);
 }
 function install(api,{go,grade,streets},kind='yuemu'){
- const isAlila=kind==='alila', isSakura=kind==='sakura', isMoon=kind==='yuemu', isOxford=kind==='oxford', isApple=kind==='apple', isLongtan=kind==='longtan',isChpt=kind==='chpt',isIndustrial=isLongtan||isChpt,isZhong=kind==='zhongchuan',isBarcelona=kind==='barcelona',isShenao=kind==='shenao',isKeelung=isZhong||isBarcelona||isShenao,isBulk=isApple||isIndustrial||isKeelung;
+ const isAlila=kind==='alila', isSakura=kind==='sakura', isMoon=kind==='yuemu', isOxford=kind==='oxford', isApple=kind==='apple', isLongtan=kind==='longtan',isChpt=kind==='chpt',isIndustrial=isLongtan||isChpt,isZhong=kind==='zhongchuan',isBarcelona=kind==='barcelona',isShenao=kind==='shenao',isXinfeng=kind==='xinfeng',isKeelung=isZhong||isBarcelona||isShenao||isXinfeng,isBulk=isApple||isIndustrial||isKeelung;
  const finish=isMoon?window.A21YuemuFinish:null;
- const data=isAlila?window.A21AlilaData:isSakura?window.A21SakuraData:isApple?window.A21AppleData:isLongtan?window.A21LongtanData:isChpt?window.A21ChptData:isZhong?window.A21ZhongchuanData:isBarcelona?window.A21BarcelonaData:isShenao?window.A21ShenaoData:isOxford?{radius:400,buildings:[],facilities:[]}:window.A21YuemuData;
- const complex=isAlila?window.A21AlilaComplex:isSakura?window.A21SakuraComplex:isApple?window.A21AppleComplex:isLongtan?window.A21LongtanComplex:isChpt?window.A21ChptComplex:isZhong?window.A21ZhongchuanComplex:isBarcelona?window.A21BarcelonaComplex:isShenao?window.A21ShenaoComplex:isOxford?window.A21OxfordComplex:window.A21YuemuComplex;
+ const data=isAlila?window.A21AlilaData:isSakura?window.A21SakuraData:isApple?window.A21AppleData:isLongtan?window.A21LongtanData:isChpt?window.A21ChptData:isZhong?window.A21ZhongchuanData:isBarcelona?window.A21BarcelonaData:isShenao?window.A21ShenaoData:isXinfeng?window.A21XinfengData:isOxford?{radius:400,buildings:[],facilities:[]}:window.A21YuemuData;
+ const complex=isAlila?window.A21AlilaComplex:isSakura?window.A21SakuraComplex:isApple?window.A21AppleComplex:isLongtan?window.A21LongtanComplex:isChpt?window.A21ChptComplex:isZhong?window.A21ZhongchuanComplex:isBarcelona?window.A21BarcelonaComplex:isShenao?window.A21ShenaoComplex:isXinfeng?window.A21XinfengComplex:isOxford?window.A21OxfordComplex:window.A21YuemuComplex;
  const fu=isSakura?window.A21SakuraFu:isOxford?window.A21OxfordPhase2:null;
  if(!data||!complex)return null;
  const site=complex.site,R=data.radius||400;
@@ -66,7 +66,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   ...(!isLongtan?(window.A21LongtanComplex?.buildings||[]):[]),
   ...(!isChpt?(window.A21ChptComplex?.buildings||[]):[]),
   ...(!isZhong?(window.A21ZhongchuanComplex?.buildings||[]):[]),
-  ...(!isBarcelona?(window.A21BarcelonaComplex?.buildings||[]):[]),
+  ...(!isBarcelona&&!isXinfeng?(window.A21BarcelonaComplex?.buildings||[]):[]),
   ...(!isShenao?(window.A21ShenaoComplex?.buildings||[]):[]),
   ...(kind!=='sakura'?[...(window.A21SakuraComplex?.buildings||[]),...(window.A21SakuraFu?.buildings||[])]:[]),
   ...(!isOxford?[...(window.A21OxfordComplex?.buildings||[]),...(window.A21OxfordPhase2?.buildings||[])]:[])
@@ -79,7 +79,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   if(complex.courtyard.entrance)rawFacilities.push({id:'canopy',name:'新豐街｜入口弧棚',point:complex.courtyard.entrance,kind:'canopy',note:complex.courtyard.note})
  }
  const facilities=rawFacilities.map(f=>({...f,xy:project(f.point)}));
- const el=k=>isOxford?null:document.getElementById((isAlila?'ala-':isSakura?'skr-':isApple?'apl-':isLongtan?'ltn-':isChpt?'chp-':isZhong?'zch-':isBarcelona?'bcn-':isShenao?'sha-':'ymc-')+k),nation=document.getElementById('native-national-panel');
+ const el=k=>isOxford?null:document.getElementById((isAlila?'ala-':isSakura?'skr-':isApple?'apl-':isLongtan?'ltn-':isChpt?'chp-':isZhong?'zch-':isBarcelona?'bcn-':isShenao?'sha-':isXinfeng?'xf-':'ymc-')+k),nation=document.getElementById('native-national-panel');
  let estate=null, second=null, secondItems=[], appleKey='', scoped=false, selected='site', enabled=true, onEstate=true, onContext=true, onFacilities=true, last=0, sig='', ready=0, expected=0, merged=0, near=false;
  const gradeAt=(x,z)=>{const g=grade(x,z);return g&&Number.isFinite(g.y)&&!g.key?.endsWith(':flat')?g.y:undefined};
  const gradeKey=(x,z)=>{const g=grade(x,z);return g&&Number.isFinite(g.y)&&!g.key?.endsWith(':flat')?g.key+'@'+g.y.toFixed(2):'-'};
@@ -108,12 +108,15 @@ function install(api,{go,grade,streets},kind='yuemu'){
   const defaults=style==='market'?[0xa9a8a0,0x637077]:style==='school'?[0xd3c0ad,0xa2836d]:style==='temple'?[0xc5a29a,0x924c38]:style==='housing'||style==='tower'?[0xc8c1b3,0xb2a39c]:style==='port'?[0xb1bcbf,0x8c9da1]:style==='shed'?[0xadaba1,0x888c87]:style==='shop'?[0xd1c9ba,0x9c8981]:[0xc6bba8,0xb1a299];
   const a=Number.isInteger(u.wall)?u.wall:(Number.isInteger(complex.palette?.wall)?complex.palette.wall:defaults[0]);
   const b=Number.isInteger(u.band)?u.band:(Number.isInteger(complex.palette?.band)?complex.palette.band:defaults[1]);
-  const key=a+':'+b;
+  const tones={wall:a,band:b};
+  for(const [k,v] of [['glass',u.plateGlass],['dark',u.plateDark],['metal',u.plateMetal],['stone',u.plateStone]])if(Number.isInteger(v))tones[k]=v;
+  const key=Object.values(tones).join(':');
   // Similar render colors share a bounded palette even for separately sourced blocks.
   if(urbanSchemes.has(key))return urbanSchemes.get(key);
   if(urbanSchemes.size>=28)return mat;
-  const pal={...mat,wall:mat.wall.clone(),band:mat.band.clone()};
-  pal.wall.color.setHex(a);pal.band.color.setHex(b);urbanSchemes.set(key,pal);return pal;
+  const pal={...mat};
+  for(const [k,v] of Object.entries(tones)){pal[k]=mat[k].clone();pal[k].color.setHex(v);}
+  urbanSchemes.set(key,pal);return pal;
  }
  const secondaryPalette=fu?.palette||finish?.secondary;
  const secondaryMat=secondaryPalette?Object.fromEntries(Object.entries(mat).map(([k,v])=>{const q=v.clone();if(Number.isInteger(secondaryPalette[k]))q.color.setHex(secondaryPalette[k]);return [k,q]})):mat;
@@ -172,8 +175,20 @@ function install(api,{go,grade,streets},kind='yuemu'){
    const rect=(c,a,b,u,v,e=0)=>q.quad(c,p3(a,u,e),p3(b,u,e),p3(b,v,e),p3(a,v,e));
    if(isKeelung){
     if(u.variant==='promenade'&&L>1.5){rect('metal',0,1,h+.87,h+.98,.12);for(let k=0;k<=L;k+=2.7){const t=k/L;rect('metal',t,Math.min(1,t+.052/L),h,h+.9,.13)}}
-    const bar=isBarcelona&&['tower','housing','barcelona','street'].includes(u.style)&&!u.neighbor, style=u.style==='barcelona'||u.style==='street'?'tower':u.style||'residential', low=['market','shed','port'].includes(style), shop=style==='shop'||style==='market'||u.streetFront===true, hi=['tower','housing'].includes(style), school=style==='school';
+    const bar=(isBarcelona||isXinfeng&&u.community==='barcelona')&&['tower','housing','barcelona','street'].includes(u.style)&&!u.neighbor, style=u.style==='barcelona'||u.style==='street'?'tower':u.style||'residential', low=['market','shed','port'].includes(style), shop=style==='shop'||style==='market'||u.streetFront===true, hi=['tower','housing'].includes(style), school=style==='school';
+    const ocean=isXinfeng&&u.community==='ocean', deng=isXinfeng&&u.community==='denghui';
     const storeys=low?1:Math.min(24,Math.max(1,Math.round(u.levels||h/3.1)));
+    if(ocean&&L>5.4){
+     rect('band',.04,.13,h*.16,h+.36,.07);rect('band',.88,.97,h*.16,h+.36,.07);
+     if(L>12){rect('stone',.43,.54,1.8,h+.18,.115);rect('dark',.455,.517,3.2,h*.94,.129);}
+     q.quad('wall',p3(0,h-.08,0),p3(1,h-.08,0),p3(1,h-.08,.22),p3(0,h-.08,.22));
+    }
+    if(deng&&L>5.6){
+     rect('stone',.41,.58,.1,h-.1,.086);rect('dark',.45,.545,h*.23,h*.88,.092);
+     for(const x of [.09,.21,.79,.9])rect('band',x,x+.019,.62,h-.36,.072);
+     if(storeys>=4)rect('band',0,1,h-.38,h+.11,.066);
+    }
+
     const base=Math.min(h*.65,shop?3.15:Math.max(.38,h*.13));
     rect('stone',0,1,0,Math.min(.62,base));
     rect('wall',0,1,Math.min(.62,base),h);
@@ -194,11 +209,11 @@ function install(api,{go,grade,streets},kind='yuemu'){
      if(Y-y<.30)continue;
      if(n>0)rect('band',0,1,n*f-.065,n*f+.09,.055);
      for(let j=0;j<count;j++){
-      if(bar&&L>7&&(j+.5)/count>.405&&(j+.5)/count<.58)continue;
+      if((bar||ocean||deng)&&L>9&&(j+.5)/count>.413&&(j+.5)/count<.568)continue;
       if(!school&&!hi&&(j+n+i)%7===5)continue;
       const a=(j+.14)/count,b=(j+(school?.88:.82))/count;
       rect('metal',a,b,y-.05,Y+.043,.093);rect('glass',a+.043/count,b-.043/count,y,Y,.111);
-      if(hi&&n>0&&(i+j)%3!==1){
+      if((hi||ocean||deng)&&n>0&&(i+j)%3!==1){
        const j1=p3(a-.031/count,y-.31,.04),j2=p3(b+.031/count,y-.31,.04),j3=p3(b+.031/count,y-.31,.64),j4=p3(a-.031/count,y-.31,.64);
        q.quad('band',j1,j2,j3,j4);rect('seam',a-.03/count,b+.03/count,y-.29,y+.31,.65);rect('metal',a-.03/count,b+.03/count,y+.31,y+.37,.66);
       }
@@ -570,9 +585,11 @@ function install(api,{go,grade,streets},kind='yuemu'){
  const boundaryMat=isIndustrial&&api.LineBasicMaterial?new api.LineBasicMaterial({color:0x40ccbd,transparent:true,opacity:.86}):null;
  function rebuildFacilities(){
   discard(facilityRoot);
-  if(isBarcelona)globalThis.A21BarcelonaLandscape?.(builder,facilityRoot,project,gradeAt,complex);
+  if(isBarcelona||isXinfeng)globalThis.A21BarcelonaLandscape?.(builder,facilityRoot,project,gradeAt,isXinfeng?window.A21BarcelonaComplex:complex);
+  if(isXinfeng&&complex.ocean)globalThis.A21OceanLandscape?.(builder,facilityRoot,project,gradeAt,complex.ocean);
   for(const f of facilities){
-   if(isBarcelona&&globalThis.A21BarcelonaLandscape&&['garden','canopy'].includes(f.id))continue;
+   if((isBarcelona||isXinfeng)&&globalThis.A21BarcelonaLandscape&&['garden','canopy','bcn-garden','bcn-canopy'].includes(f.id))continue;
+   if(isXinfeng&&globalThis.A21OceanLandscape&&f.id==='ocean-garden')continue;
    const [x,z]=f.xy;
    if(!Number.isFinite(gradeAt(x,z)))continue;
    const p=f.ring&&ring(f.ring).map(project), q=builder(facilityRoot,f.name);
@@ -602,6 +619,12 @@ function install(api,{go,grade,streets},kind='yuemu'){
     if(f.kind==='garden'){for(const q0 of [[-.9,-.7],[.8,-.6],[.6,.9],[-.66,1.1]]){const X=x+q0[0],Z=z+q0[1];q.add('leaves',[[X-.42,y+.12,Z],[X+.42,y+.12,Z],[X,y+.8,Z]],[0,1,2]);q.add('leaves',[[X,y+.12,Z-.42],[X,y+.12,Z+.42],[X,y+.8,Z]],[0,1,2]);}}
     q.flush();continue;
    }
+   if(isXinfeng&&f.kind==='light'){
+    const Y=Number.isFinite(f.height)?Math.max(2.9,Math.min(8,f.height)):4.5;
+    q.quad('metal',[x-.045,y,z],[x+.045,y,z],[x+.045,y+Y,z],[x-.045,y+Y,z]);
+    q.quad('metal',[x,y+Y-.11,z],[x+.61,y+Y-.11,z],[x+.61,y+Y-.02,z],[x,y+Y,z]);
+    q.quad('white',[x+.48,y+Y-.13,z-.10],[x+.72,y+Y-.13,z-.10],[x+.72,y+Y-.13,z+.1],[x+.48,y+Y-.13,z+.1]);q.flush();continue;
+   }
    if(isIndustrial&&f.kind==='art'){
     const flat=(X,Z,r,h,key,seq=10)=>{for(let j=0;j<seq;j++){const a=j*2*Math.PI/seq,b=(j+1)*2*Math.PI/seq;q.add(key,[[X,h,Z],[X+r*Math.cos(a),h,Z+r*Math.sin(a)],[X+r*Math.cos(b),h,Z+r*Math.sin(b)]],[0,1,2]);}};
     const leaf=(key,dx,dz,r,tip)=>q.add(key,[[x+dx-r,y+.35,z+dz],[x+dx,y+.46,z+dz+r],[x+dx+r,y+.35,z+dz],[x+dx,y+tip,z+dz-r*1.36]],[0,1,2,0,2,3]);
@@ -629,15 +652,15 @@ function install(api,{go,grade,streets},kind='yuemu'){
   globalThis.a21YangmeiSelected=kind;
   const extra=(id===phaseID||isMoon&&id==='facade2'||isSakura&&id==='fu-facade')&&phase.length?{id:phaseID,point:phaseInfo&&[phaseInfo.lon,phaseInfo.lat].every(Number.isFinite)?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))}:null;
   const facade=id==='facade'||isMoon&&id==='facade2'||isSakura&&id==='fu-facade';
-  const dest=extra||facilities.find(f=>f.id===id);selected=dest?.id||(facade?'facade':'site');if(extra)onContext=true;enabled=true;if(!dest){onEstate=true;onContext=true}else onFacilities=true;
+  const dest=extra||facilities.find(f=>f.id===id);selected=dest?.id||(facade?'facade':'site');if(extra)onContext=true;enabled=true;if(!dest||dest.kind==='community'){onEstate=true;onContext=true}if(dest)onFacilities=true;
   if(nation)nation.open=true;if(el('panel'))el('panel').open=true;if(el('place'))el('place').value=selected;
   toggled('detail3d-roads',true);
   const [lon,lat]=dest?.point||(facade?(site.facadePoint||site.facade||(isIndustrial?facilities.find(f=>f.kind==='service')?.point:null)):null)||[site.lon,site.lat];
-  go({lon,lat,height:facade?(isIndustrial?125:isZhong?78:54):dest?(isIndustrial&&dest.kind==='art'?72:dest.kind==='plant'?178:115):isLongtan?1140:isChpt?340:isZhong?620:isShenao?Math.min(2600,Math.max(800,R*.59)):248,approach:dest?.approach||(facade?(isChpt?[-1.14,.20]:isBarcelona?[.22,.98]:isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:[-.60,-.72])});sync();
+  go({lon,lat,height:facade?(isIndustrial?125:isZhong?78:54):dest?(isIndustrial&&dest.kind==='art'?72:dest.kind==='plant'?178:dest.cameraHeight||115):isLongtan?1140:isChpt?340:isZhong?620:isShenao?Math.min(2600,Math.max(800,R*.59)):isXinfeng?520:248,approach:dest?.approach||(facade?(isChpt?[-1.14,.20]:isBarcelona?[.22,.98]:isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:[-.60,-.72])});sync();
  }
  function update(force=false){
   const t=performance.now();if(!force&&t<last)return;last=t+480;
-  const p=m.controls.target,d=m.camera.position.distanceTo(p);near=Math.hypot(p.x-O[0],p.z-O[1])<(isIndustrial||isShenao?Math.max(1250,R):isZhong?Math.max(820,R):820)&&d<(isOxford?1250:isShenao?4600:isIndustrial?2800:2050)&&!m.studio?.rail?.isolated;
+  const p=m.controls.target,d=m.camera.position.distanceTo(p);near=Math.hypot(p.x-O[0],p.z-O[1])<(isIndustrial||isShenao||isXinfeng?Math.max(1250,R):isZhong?Math.max(820,R):820)&&d<(isOxford?1250:isShenao?4600:isIndustrial?2800:2050)&&!m.studio?.rail?.isolated;
   scoped=isOxford||scope()===kind;
   root.visible=near&&enabled&&(!(isIndustrial||isKeelung)||scoped);const g=gradeAt(...O);let shown=0;
   if(root.visible&&Number.isFinite(g)){
@@ -691,18 +714,18 @@ function install(api,{go,grade,streets},kind='yuemu'){
   el('place').append(new Option(site.name,'site'));el('place').append(new Option(isLongtan?'服務處外牆｜低角度':isChpt?'中華精測外牆｜低角度':isZhong?'中船路沿街外牆｜低角度':'主社區外牆近看｜低角度','facade'));if(isMoon&&phase.length)el('place').append(new Option('二期外牆近看｜低角度','facade2'));if(isSakura&&phase.length)el('place').append(new Option('櫻花馥外牆近看｜低角度','fu-facade'));if(phase.length)el('place').append(new Option(phaseName+'｜相鄰量體示意',phaseID));for(const f of facilities)el('place').append(new Option(f.name,f.id));
   el('place').onchange=()=>focus(el('place').value)
  }
- const action={quick:()=>focus(),grape:()=>focus("grape"),facade:()=>focus('facade'),fufacade:()=>focus('fu-facade'),on:()=>{enabled=!enabled;if(enabled)globalThis.a21YangmeiSelected=kind;update(true)},estate:()=>{onEstate=!onEstate;update(true)},buildings:()=>{onContext=!onContext;if(onContext)globalThis.a21YangmeiSelected=kind;update(true)},facilities:()=>{onFacilities=!onFacilities;if(onFacilities)globalThis.a21YangmeiSelected=kind;update(true)},roads:()=>{toggled('detail3d-roads',!streets()?.stats().roadsOn);sync()},earth:()=>{
+ const action={quick:()=>focus(),ocean:()=>focus('ocean'),denghui:()=>focus('denghui'),barcelona:()=>focus('barcelona'),grape:()=>focus("grape"),facade:()=>focus('facade'),fufacade:()=>focus('fu-facade'),on:()=>{enabled=!enabled;if(enabled)globalThis.a21YangmeiSelected=kind;update(true)},estate:()=>{onEstate=!onEstate;update(true)},buildings:()=>{onContext=!onContext;if(onContext)globalThis.a21YangmeiSelected=kind;update(true)},facilities:()=>{onFacilities=!onFacilities;if(onFacilities)globalThis.a21YangmeiSelected=kind;update(true)},roads:()=>{toggled('detail3d-roads',!streets()?.stats().roadsOn);sync()},earth:()=>{
   const p=globalThis.a21Nation?.comparisonCamera?.(),lon=p?.lng??site.lon,lat=p?.lat??site.lat;
   const range=Math.round(p?.range??800),heading=Math.round(p?.heading??0),tilt=Math.round(p?.tilt??45);
   window.open('https://earth.google.com/web/@'+lat.toFixed(6)+','+lon.toFixed(6)+',0a,'+range+'d,35y,'+heading+'h,'+tilt+'t,0r','_blank','noopener,noreferrer');
  },google:()=>{
   const f=facilities.find(f=>f.id===selected),[x,y]=selected===phaseID&&phase.length?(phaseInfo&&[phaseInfo.lon,phaseInfo.lat].every(Number.isFinite)?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))):(f?.point||(selected==='facade'?(site.facadePoint||site.facade||(isIndustrial?facilities.find(f=>f.kind==='service')?.point:null)):null)||[site.lon,site.lat]);
-  const q=new URLSearchParams({detail3d:'1',[kind]:selected,x:String(x),y:String(y),google3d:'1',v:isAlila?'alila1':isSakura?'fu2':isApple?'apple1':isLongtan?'longtan2':isChpt?'chpt1':isZhong?'zhongchuan1':isBarcelona?'barcelona1':isShenao?'shenao1':'yuemu2'});window.open(location.pathname+'?'+q,'_blank','noopener,noreferrer')
+  const q=new URLSearchParams({detail3d:'1',[kind]:selected,x:String(x),y:String(y),google3d:'1',v:isAlila?'alila1':isSakura?'fu2':isApple?'apple1':isLongtan?'longtan2':isChpt?'chpt1':isZhong?'zhongchuan1':isBarcelona?'barcelona1':isShenao?'shenao1':isXinfeng?'xinfeng1':'yuemu2'});window.open(location.pathname+'?'+q,'_blank','noopener,noreferrer')
  }};
  for(const [k,fn] of Object.entries(action))if(el(k))el(k).onclick=fn;
  sync();
  const maskActive=()=>!!((isIndustrial||isKeelung)&&root.visible&&onEstate&&appleBatch.visible&&appleBatch.children.length);
- return {root,focus,update,maskActive,maskRow:r=>maskActive()&&Array.isArray(r.pts)&&r.pts.length>2&&replaced.some(v=>Math.abs(signedArea(r.pts))<Math.max(500,v.area*2.2)&&match(v,r.pts)),inspect:()=>({near,enabled,siteVisible:isBulk?appleBatch.visible&&appleBatch.children.length>0:!!estate?.visible,batches:appleBatch.children.length,models:items.filter(v=>v.mesh.visible).length,footprints:expected,added:ready,existing:merged,maskedLegacy:legacyMasks.size,phase2:phaseRoot.visible&&second?phase.length:0,facilities:facilities.length,facilityOn:facilityRoot.visible,contextOn:surroundings.visible,roads:streets()?.stats().roadsOn,selected})}
+ return {root,focus,update,maskActive,coverage:()=>Object.fromEntries(['barcelona','ocean','denghui'].map(id=>[id,items.filter(v=>v.mesh.visible&&v.u.community===id).length])),maskRow:r=>maskActive()&&Array.isArray(r.pts)&&r.pts.length>2&&replaced.some(v=>Math.abs(signedArea(r.pts))<Math.max(500,v.area*2.2)&&match(v,r.pts)),inspect:()=>({near,enabled,siteVisible:isBulk?appleBatch.visible&&appleBatch.children.length>0:!!estate?.visible,batches:appleBatch.children.length,models:items.filter(v=>v.mesh.visible).length,footprints:expected,added:ready,existing:merged,maskedLegacy:legacyMasks.size,phase2:phaseRoot.visible&&second?phase.length:0,facilities:facilities.length,facilityOn:facilityRoot.visible,contextOn:surroundings.visible,roads:streets()?.stats().roadsOn,selected})}
 }
 globalThis.A21Yuemu={install:(api,opts)=>install(api,opts,'yuemu')};
 globalThis.A21Alila={install:(api,opts)=>install(api,opts,'alila')};
@@ -713,5 +736,6 @@ globalThis.A21Longtan3D={install:(api,opts)=>install(api,opts,'longtan')};
 globalThis.A21Zhongchuan3D={install:(api,opts)=>install(api,opts,'zhongchuan')};
 globalThis.A21Barcelona3D={install:(api,opts)=>install(api,opts,'barcelona')};
 globalThis.A21Chpt3D={install:(api,opts)=>install(api,opts,'chpt')};
+globalThis.A21Xinfeng3D={install:(api,opts)=>install(api,opts,'xinfeng')};
 globalThis.A21Shenao3D={install:(api,opts)=>install(api,opts,'shenao')};
 })();
