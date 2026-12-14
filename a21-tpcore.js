@@ -81,6 +81,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     if(globalThis.A21XY25Heroes?.(api,options)||globalThis.A21XYCivicHero?.(api,options)||globalThis.A21XyFoothill?.draw?.(api,options))return true;
   }
   if(isDaan&&mode==='focus'){const options={b,q,ground:hg,groundAt:height,top,height,project:pr,rect,mode};
+    if(globalThis.A21CkHero?.draw?.(api,options)||globalThis.A21CkNtnu?.draw?.(api,options)||globalThis.A21CkEast?.draw?.(api,options))return true;
     if(globalThis.A21DaCulture?.draw?.(api,options)||globalThis.A21DaRenai?.draw?.(api,options)||globalThis.A21DaSuccess?.draw?.(api,options))return true;
   }
   if(isXinyi&&mode==='focus'&&globalThis.A21XinyiNeighbors?.draw?.(api,{b,q,ground:hg,top,height,project:pr,rect,mode}))return true;
@@ -244,7 +245,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   const preserved=queryIndex(preserve.map(p=>({p,b:box(p)})));
   const old=[], possible=[];
   for(const [mesh,r] of original)for(const row of r){
-   if(row.pts?.length>=3&&Math.hypot((row.x??row.pts[0][0])-local[0],(row.z??row.pts[0][1])-local[1])<(isDaan?2760:isXinyi?2020:1450))old.push({p:row.pts,b:box(row.pts),row,mesh})
+   if(row.pts?.length>=3&&Math.hypot((row.x??row.pts[0][0])-local[0],(row.z??row.pts[0][1])-local[1])<(isDaan?3210:isXinyi?2020:1450))old.push({p:row.pts,b:box(row.pts),row,mesh})
   }
   const lookup=queryIndex(old),hide=new Map(), chosen=[];
   const mass=m.studio?.mass;const activeMass=(mass?.parts||[]).filter(a=>a.show&&a.mesh.visible&&Math.hypot(a.x-local[0],a.z-local[1])<5200);
@@ -322,7 +323,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  function rebuildF(){
   facCount=0;clear(fac);clear(scenery);if(lookOn&&SHOT)lookStats=SHOT.landscape(api,{root:scenery,height,project:pr,batch});
   const q=batch(fac);
-  if(isDaan){const y={q,height,project:pr,D};globalThis.A21DaCulture?.landscape?.(api,y);globalThis.A21DaRenai?.landscape?.(api,y);globalThis.A21DaSuccess?.landscape?.(api,y);}
+  if(isDaan){const y={q,height,project:pr,D};globalThis.A21CkHero?.landscape?.(api,y);globalThis.A21CkNtnu?.landscape?.(api,y);globalThis.A21CkEast?.landscape?.(api,y);globalThis.A21DaCulture?.landscape?.(api,y);globalThis.A21DaRenai?.landscape?.(api,y);globalThis.A21DaSuccess?.landscape?.(api,y);}
   if(isXinyi)globalThis.A21XyFoothill?.landscape?.(api,{q,height,project:pr,D});
   if(!isStation)for(const v of D.paths||[]){
    const p=clean(v.pts||v.points).map(pr),half=Math.min(2.4,Math.max(.42,(Number(v.width)||1.7)*.5));
@@ -551,7 +552,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  function update(force=false){
   const now=performance.now();if(!force&&now<last)return;last=now+530;
   const t=m.controls.target,d=m.camera.position.distanceTo(t);
-  inside=owns(t.x,t.z)&&Math.hypot(t.x-local[0],t.z-local[1])<(isDaan?2550:isXinyi?1820:1120)&&d<2400&&!m.studio?.rail?.isolated;
+  inside=owns(t.x,t.z)&&Math.hypot(t.x-local[0],t.z-local[1])<(isDaan?3000:isXinyi?1820:1120)&&d<2400&&!m.studio?.rail?.isolated;
   siteOK=inside&&Number.isFinite(height(...local));root.visible=siteOK;
   buildings.visible=context.visible=siteOK&&buildOn;
   roads.visible=siteOK&&roadsOn;fac.visible=siteOK&&facOn;scenery.visible=siteOK&&facOn&&lookOn;

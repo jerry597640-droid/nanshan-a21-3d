@@ -280,6 +280,7 @@ window.installA21Nation=(api)=>{
   const xy=Math.hypot(x-xyDist[0],z-xyDist[1]),da=Math.hypot(x-daDist[0],z-daDist[1]),dm=Math.hypot(x-dmDist[0],z-dmDist[1]);
   const [lo,la]=api.worldToGeo(x,z);
   const xinyiCivic=lo>121.56045&&lo<121.5801&&la<25.0466&&la>25.0377;
+  if(lo>=121.5112&&lo<121.5372&&la>=25.0200&&la<25.03715)return 'daan';
   if(lo>=121.5201&&lo<121.55730&&la>=25.0348&&la<25.04725)return 'daan';
   return !xinyiCivic&&dm<1110&&dm+14<Math.min(xy,da)?'dome':xy<1820?'xinyi':da<1090?'daan':Math.hypot(x-prDist[0],z-prDist[1])+5<Math.hypot(x-tpDist[0],z-tpDist[1])?'pres':'tpc';
  };
