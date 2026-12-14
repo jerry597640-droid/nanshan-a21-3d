@@ -130,7 +130,8 @@ function prepare(layers,t,api,hasOld,ground){
     const tint=facilityPoints.get(sub)??facilityPoints.get(c);if(tint==null)continue;
     for(const [v] of item.parts){if(!v||v[0]<0||v[0]>=e||v[1]<0||v[1]>=e)continue;
      const [x,z]=project(api,t,...v,e);if(!cover(x,z))continue;
-     facilities.push({point:[x,z],name:String(p.name||''),type:facilityPoints.has(sub)?sub:c,tint})
+     const type=facilityPoints.has(sub)?sub:c;if(api.omitAuthoredFacility?.(x,z,type))continue;
+     facilities.push({point:[x,z],name:String(p.name||''),type,tint})
     }continue
    }
    if(item.type===2){
@@ -226,10 +227,10 @@ function dedupCourts(rows,eligible){
  }
  return rows.filter(x=>!drop.has(x))
 }
-function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad,specialRoads}){
+function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad,specialRoads,omitAuthoredFacility,facilityRevision}){
  const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
  if(!api.buildRoads||!api.insideLegacy||!api.triangulate)return null;
- const detailAPI={...api,inDetailScope:scope?.contains||api.insideLegacy,omitAuthoredRoad};
+ const detailAPI={...api,inDetailScope:scope?.contains||api.insideLegacy,omitAuthoredRoad,omitAuthoredFacility};
  const root=new Group;root.name='全區近景｜3D 道路及設施補充';m.scene.add(root);
  const rm=new MeshStandardMaterial({vertexColors:true,roughness:.92,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  const fm=new MeshStandardMaterial({vertexColors:true,roughness:.88,side:2});
@@ -311,6 +312,12 @@ function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad,spec
   const visible=[];
   if(m.region?.root.visible&&m.region.road?.visible)for(const o of m.region.road.children)if(o.visible&&o.userData?.detailRoadPaths)visible.push(o);
   if(m.district?.root.visible&&m.district.streets?.visible)for(const row of m.district.rows||[])if(row.road?.visible&&row.road.userData?.detailRoadPaths)visible.push(row.road);
+  // The native viaduct is rendered from regional structures, not the street meshes.
+  // Include the two active Civic Boulevard carriageways in the raised-level index.
+  if(m.region?.crossings?.visible)for(const c of m.region.struct||[]){
+   const ways=c.ways?.filter(w=>w.deckActive&&(Number(w.flags)&7)!==0&&String(w.name).includes('市民大道')&&String(w.name).includes('高架'));
+   if(ways?.length)visible.push({id:'civic:'+c.id+':'+ways.map(w=>w.id||w.pts?.length).join(','),roads:ways})
+  }
   const ids=ix+','+iy+'|'+visible.map(o=>o.id??(o.x+','+o.z)).join('|');
   return {ids,index:()=>roadIndex(visible.flatMap(o=>o.userData?.detailRoadPaths||o.roads||[]))}
  }
@@ -372,7 +379,7 @@ function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad,spec
    const points=[[0,0],[.3,.3],[.7,.7],[.3,.7],[.7,.3],[.5,.5]].map(([x,z])=>project(api,r,x,z,1));
    const keys=points.map(([x,z])=>grade(x,z)?.key??'');
    const native=keys.some(k=>k&&!k.startsWith('regional')&&!k.startsWith('keelung-regional'));
-   signatures.set(r,[old.ids,!!specialRoads?.(),native?revision:0,...keys,...points.map(([x,z])=>sample(x,z)?.toFixed(1)??'')].join('|'));
+   signatures.set(r,[old.ids,!!specialRoads?.(),facilityRevision?.()||0,native?revision:0,...keys,...points.map(([x,z])=>sample(x,z)?.toFixed(1)??'')].join('|'));
   }
   // New tiles nearest to the camera are never starved by old tiles refreshing
   // their coverage as the user crosses a district or terrain LOD boundary.
