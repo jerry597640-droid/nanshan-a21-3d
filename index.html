@@ -34,7 +34,7 @@
     <script src="./a21-kmr.js?v=infra1" defer></script>
     <script src="./a21-freeway-data.js?v=infra1" defer></script>
     <script src="./a21-freeway-facilities.js?v=infra1" defer></script>
-    <script src="./a21-freeway.js?v=infra1" defer></script>
+    <script src="./a21-freeway.js?v=nh1flow1" defer></script>
     <script src="./a21-venue-data.js?v=infra1" defer></script>
     <script src="./a21-venues.js?v=infra1" defer></script>
     <script src="./a21-kpmc-buildings.js?v=kpmc1" defer></script>
@@ -255,7 +255,7 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
     <div id="tcm-quick" role="group" aria-label="台中捷運 3D 控制" hidden><span id="tcm-qname">台中捷運</span><button type="button" id="tcm-qmenu">選車站</button><button type="button" id="tcm-qfollow">看列車</button><button type="button" id="tcm-qp">暫停</button></div>
     <div class="infra-quick" id="hsr-quick" role="group" aria-label="台灣高鐵 3D 操作" hidden><span id="hsr-qname">台灣高鐵</span><button type="button" id="hsr-qmenu">選站</button><button type="button" id="hsr-qs">地下剖面</button><button type="button" id="hsr-qp">暫停</button></div>
     <div class="infra-quick" id="venue-quick" role="group" aria-label="博物館及遊樂園資訊" hidden><span id="venue-title">館舍與遊樂園</span><button type="button" id="venue-qmenu">選場館</button></div>
-    <div class="infra-quick" id="fwy-quick" role="group" aria-label="國道 3D 操作" hidden><span id="fwy-qname">國道近景</span><button type="button" id="fwy-qmenu">選服務區</button><button type="button" id="fwy-qvehicles" aria-pressed="true">車流</button></div>
+    <div class="infra-quick" id="fwy-quick" role="group" aria-label="國道 3D 操作" hidden><span id="fwy-qname">國道近景</span><button type="button" id="fwy-qmenu">選路段</button><button type="button" id="fwy-qvehicles" aria-pressed="true">模擬車流</button></div>
     <section id="tao-solo" aria-label="陶朱隱園單棟模型檢視" hidden>
       <header><strong id="tao-solo-title">陶朱隱園｜單棟 3D</strong><span id="tao-solo-status" role="status"></span></header>
       <div class="tao-actions" role="group" aria-label="單棟模型視角">
@@ -521,12 +521,13 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
           </details>
           <details class="county-audit" id="fwy-panel">
             <summary>全台國道｜路網、服務區、休息站與車流 3D</summary>
+            <div class="nation-buttons" role="group" aria-label="國道一號模擬車流"><button type="button" id="fwy-nh1">國1 楊梅</button><button type="button" id="fwy-nh1-central">國1 西屯</button><button type="button" id="fwy-nh1-south">國1 台南</button></div>
             <select id="fwy-route" aria-label="選擇國道"><option value="">全部國道</option></select>
             <select id="fwy-place" aria-label="國道服務區或休息站"><option value="">選擇服務區或休息站</option></select>
-            <div class="nation-buttons"><button type="button" id="fwy-on" aria-pressed="false">國道圖層</button><button type="button" id="fwy-overview">全台路網</button><button type="button" id="fwy-roads" aria-pressed="true">3D 國道</button><button type="button" id="fwy-facilities" aria-pressed="true">服務／休息區</button><button type="button" id="fwy-vehicles" aria-pressed="true">示範車流</button><button type="button" id="fwy-interchanges" aria-pressed="false">交流道位置</button></div>
+            <div class="nation-buttons"><button type="button" id="fwy-on" aria-pressed="false">國道圖層</button><button type="button" id="fwy-overview">全台路網</button><button type="button" id="fwy-roads" aria-pressed="true">3D 國道</button><button type="button" id="fwy-facilities" aria-pressed="true">服務／休息區</button><button type="button" id="fwy-vehicles" aria-pressed="true">模擬車流</button><button type="button" id="fwy-interchanges" aria-pressed="false">交流道位置</button></div>
             <div id="fwy-status">開啟圖層後可看全台路網或選區近景。</div>
-            <small>依公開中心線和已分類橋隧建圖；隧道只在總覽顯示線位，近景不把隧道鋪到地面。服務區依公開輪廓與代表點建立，車流不代表實際車速、行車方向、路況或通行資訊。</small>
-            <small><a href="https://data.gov.tw/dataset/73232" target="_blank" rel="noopener">國道路線</a> · <a href="https://data.gov.tw/dataset/8161" target="_blank" rel="noopener">高公局服務區</a> · <a href="https://data.gov.tw/dataset/166496" target="_blank" rel="noopener">交流道位置</a></small>
+            <small>國1近景沿主線模擬南北車流，車道配置與車距為示意，非即時路況。匝道及平行高架不納入主線車流。隧道只在總覽顯示線位，近景不把隧道鋪到地面。服務區依公開輪廓與代表點建立，車流不代表實際車速、行車方向、路況或通行資訊。</small>
+            <small><a href="https://data.gov.tw/dataset/73232" target="_blank" rel="noopener">國道路線</a> · <a href="https://www.freeway.gov.tw/Publish.aspx?cnid=1906&amp;p=4617" target="_blank" rel="noopener">高公局國1</a> · <a href="https://data.gov.tw/dataset/8161" target="_blank" rel="noopener">高公局服務區</a> · <a href="https://data.gov.tw/dataset/166496" target="_blank" rel="noopener">交流道位置</a></small>
           </details>
           <details class="county-audit" id="hsr-panel">
             <summary>台灣高鐵｜12 站站體、700T 車廂與進出站</summary>
