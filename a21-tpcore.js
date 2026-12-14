@@ -18,14 +18,14 @@ const fixed={station:[0xc7b9ad,0x925044,0x29393d,0x6d6059,0xe1d4c6],bus:[0xabb0b
 function install(api,{go,grade,streets}){
  const D=globalThis.A21TpCoreData;if(!D||!el('panel'))return null;
  const m=api.manager,{Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial}=api, pr=p=>api.geoToWorld(...p), root=new Group(), fac=new Group(), context=new Group(), buildings=new Group(), roads=new Group();
- root.name='臺北車站｜中山北路 × 市民大道';context.name='臺北沿線｜周邊公開外框';buildings.name='臺北沿線｜詳模';fac.name='臺北沿線｜停車與交通設施';roads.name='臺北沿線｜道路設施與立體分層';root.add(buildings,context,roads,fac);m.scene.add(root);root.visible=false;
+ root.name='臺北車站｜中山北路 × 市民大道';context.name='臺北沿線｜周邊公開外框';buildings.name='臺北沿線｜詳模';fac.name='臺北沿線｜停車與交通設施';roads.name='臺北沿線｜道路設施與立體分層';const scenery=new Group();scenery.name='逸仙公園與市民大道｜景觀與鋪面';root.add(buildings,context,roads,fac,scenery);m.scene.add(root);root.visible=false;
  const height=(x,z)=>m.region?.dem&&m.region?.ready&&m.region.surface?.visible&&m.region.root?.visible?m.region.ground(x,z):(()=>{const v=grade(x,z);return v&&Number.isFinite(v.y)&&!v.key?.endsWith(':flat')?v.y:undefined})();
  const sign=(x,z)=>{const h=height(x,z);return Number.isFinite(h)?h.toFixed(2):'-'};
  const local=pr(D.site.point), src=(D.sources||[]).filter(a=>a.url?.startsWith('https://'));
  const proj=r=>{const p=clean(r.ring).map(pr);return p.length>=3&&Math.abs(area(p))>3?{...r,p,holes:(r.holes||[]).map(clean).filter(x=>x.length>=3).map(r=>r.map(pr)),b:box(p),c:center(p),a:Math.abs(area(p))}:null};
- const rows=(D.buildings||[]).map(proj).filter(Boolean), ctx=(D.context||[]).map(proj).filter(Boolean), fs=D.facilities||[], routes=D.roads||[];
+ const rows=[...(D.buildings||[]),...(globalThis.A21TpShot?.buildings||[])].map(proj).filter(Boolean), ctx=(D.context||[]).map(proj).filter(Boolean), fs=D.facilities||[], routes=D.roads||[];
  const markers=fs.filter(f=>f.kind==='bus'||(['parking','garage'].includes(f.kind)&&(f.surface===true||f.entrance===true))).flatMap(f=>[f.point,...(f.accessPts||[])].filter(v=>v?.length===2).map(v=>({p:pr(v),bus:f.kind==='bus'})));
- const masks=new Map(), mat=new Map();let last=0,lastG='',csig='',focusID='site',buildOn=true,facOn=true,roadsOn=true,inside=false,siteOK=false,total=0,extra=0,retained=0,pending=0,basePending=0,facCount=0,roadCount=0,fit=0,seen=false,shownIDs=[];
+ const masks=new Map(), mat=new Map();let last=0,lastG='',csig='',focusID='site',buildOn=true,facOn=true,roadsOn=true,lookOn=true,lookStats={paths:0,areas:0,points:0},profilesDrawn=0,roofPartsDrawn=0,inside=false,siteOK=false,total=0,extra=0,retained=0,pending=0,basePending=0,facCount=0,roadCount=0,fit=0,seen=false,shownIDs=[];
  const C=(color,i=0)=>{const key=color+'-'+i;if(!mat.has(key))mat.set(key,new MeshStandardMaterial({color,side:2,roughness:i===2?.48:.87,metalness:i===2?.19:.02,polygonOffset:true,polygonOffsetFactor:i===2?-1:0}));return mat.get(key)};
  function clear(g){for(const v of [...g.children]){v.removeFromParent();v.traverse(o=>o.geometry?.dispose())}}
  function batch(g){
@@ -41,8 +41,12 @@ function install(api,{go,grade,streets}){
  const roofStyles=new Set(['station','historic']);
  function make(b,g,mode){
   const ground=b.p.map(p=>height(...p)),hg=height(...b.c);if(!ground.every(Number.isFinite)||!Number.isFinite(hg))return false;
-  const type=b.style||'office', palette=b.colors||fixed[type]||fixed.office,[wall,roof,glass,base,trim]=palette;
-  const lvl=Math.max(1,Math.min(50,Number(b.levels)||Math.round((Number(b.height)||10)/3.35))), h=Math.min(170,Math.max(2.9,Number(b.height)||lvl*3.25)), top=Math.max(hg,...ground)+h;
+  const type=b.style||'office', P=lookOn?globalThis.A21TpShot?.profile(b):null;
+  const palette=[...(b.colors||fixed[type]||fixed.office)];
+  if(P&&Number.isFinite(P.albedo))palette[0]=P.albedo;
+  if(P&&Number.isFinite(P.edge))palette[4]=P.edge;
+  const [wall,roof,glass,base,trim]=palette;
+  const lvl=Math.max(1,Math.min(50,Number(P?.baseLevels??b.levels)||Math.round((Number(P?.baseHeight??b.height)||10)/3.35))), h=Math.min(170,Math.max(2.9,Number(P?.baseHeight??b.height)||lvl*3.25)), top=Math.max(hg,...ground)+h;
   const q=g, topY=()=>top, y0=()=>hg;
   if(type==='canopy'){
    q.solid(roof,b.p,topY,()=>top-.25);
@@ -50,7 +54,8 @@ function install(api,{go,grade,streets}){
     const t=[p[0]*.88+b.c[0]*.12,p[1]*.88+b.c[1]*.12];q.solid(trim,rect(t,.22,.22),topY,v=>height(...v)??hg)
    }return true
   }
-  q.polygon(roof,b.p,b.holes,topY);
+  if(P&&globalThis.A21TpShot?.roof(q,b,top,{mode}))profilesDrawn++;else q.polygon(roof,b.p,b.holes,topY);
+  if(lookOn)roofPartsDrawn+=globalThis.A21TpShot?.roofParts(q,b,top,pr)||0;
   for(const ring of [b.p,...b.holes]){
    const s=Math.sign(area(ring))||1,ext=ring===b.p?s:-s;
    for(let i=0;i<ring.length;i++){
@@ -59,7 +64,7 @@ function install(api,{go,grade,streets}){
     const low=Math.max(hg+Math.min(3.25,.27*h),...ground);
     q.quad(base,pt(0,(height(...a)??hg)-.24),pt(1,(height(...z)??hg)-.24),pt(1,low),pt(0,low));
     q.quad(wall,pt(0,low),pt(1,low),pt(1,top),pt(0,top));
-    if(mode!=='context'&&globalThis.A21TpFace?.(b,q,pt,L,top,hg,low,ring===b.p))continue;
+    if(mode!=='context'&&globalThis.A21TpFace?.(b,q,pt,L,top,hg,low,ring===b.p,{lookOn}))continue;
     if(L<2.4||ring!==b.p&&mode==='context')continue;
     q.quad(trim,pt(0,top-.32,.11),pt(1,top-.32,.11),pt(1,top+.05,.11),pt(0,top+.05,.11));
     const cols=Math.min(mode==='context'?13:32,Math.max(1,Math.round(L/(type==='station'?4.9:type==='bus'?4.1:3.75))));
@@ -75,7 +80,7 @@ function install(api,{go,grade,streets}){
     }
    }
   }
-  if(mode!=='context'&&globalThis.A21TpRoof?.(b,q,top,hg,pr))return true;
+  if(mode!=='context'&&globalThis.A21TpRoof?.(b,q,top,hg,pr,{lookOn}))return true;
   if(mode!=='context'&&roofStyles.has(type)){
    const best=b.p.reduce((s,p,i)=>{const r=b.p[(i+1)%b.p.length],v=Math.hypot(p[0]-r[0],p[1]-r[1]);return v>s[0]?[v,Math.atan2(r[1]-p[1],r[0]-p[0])]:s},[0,0]);
    const A=best[1], cs=Math.cos(A),sn=Math.sin(A),local=p=>[(p[0]-b.c[0])*cs+(p[1]-b.c[1])*sn,-(p[0]-b.c[0])*sn+(p[1]-b.c[1])*cs];
@@ -113,7 +118,7 @@ function install(api,{go,grade,streets}){
   return b=>{const s=new Set();cells(b,k=>{for(const i of grid.get(k)||[])if(overlap(i.b,b))s.add(i)});return s}
  }
  function rebuildB(){
-  restore();clear(buildings);clear(context);total=extra=retained=pending=basePending=fit=0;shownIDs=[];
+  restore();clear(buildings);clear(context);total=extra=retained=pending=basePending=fit=profilesDrawn=roofPartsDrawn=0;shownIDs=[];
   const original=nearbyMesh(), preserve=[...(D.preserve||[]),...(globalThis.A21TaipeiData?.sites||[]).map(x=>x.outline)].map(p=>clean(p).map(pr)).filter(p=>p.length>2);
   const preserved=queryIndex(preserve.map(p=>({p,b:box(p)})));
   const old=[], possible=[];
@@ -148,15 +153,44 @@ function install(api,{go,grade,streets}){
   }
   if(!m.studio?.mass?.ready){basePending=ctx.length;return;}
   const added=queryIndex(chosen), live=[...(m.studio?.live?.cells?.values()||[])].filter(v=>v.obj?.visible).flatMap(v=>v.homes||[]).filter(v=>v.pts?.length>=3).map(v=>({p:v.pts,b:box(v.pts)}));
-  const liveIndex=queryIndex(live), paint=batch(context);
+  const liveIndex=queryIndex(live),paint=batch(context),legacyRoofs=batch(context),modified=new Set(),roofVertices=new Map();
+  function legacyY(r){
+   if(!r.mesh?.geometry?.attributes?.position||r.mesh.userData?.survey?.pending)return NaN;
+   let M=roofVertices.get(r.mesh);
+   if(!M){
+    M=new Map();roofVertices.set(r.mesh,M);
+    const raw=r.mesh.geometry.attributes.position.array;
+    for(let j=0;j<raw.length;j+=3){
+     if(Math.hypot(raw[j]-local[0],raw[j+2]-local[1])>1140)continue;
+     const k=Math.round(raw[j]*20)+','+Math.round(raw[j+2]*20);M.set(k,Math.max(raw[j+1],M.get(k)??-Infinity));
+    }
+   }
+   const h=r.p.map(([x,z])=>M.get(Math.round(x*20)+','+Math.round(z*20))).filter(Number.isFinite);
+   if(h.length<Math.max(3,r.p.length*.68)||Math.max(...h)-Math.min(...h)>.15)return NaN;
+   return h.reduce((a,b)=>a+b,0)/h.length
+  }
+  function repaintLegacy(b,candidates){
+   if(!lookOn||!globalThis.A21TpShot?.profile(b)||overlaps(b)||[...added(b.b)].some(v=>coverage(b.p,v.p)>.14))return;
+   for(const r of candidates){
+    if(modified.has(r.row)||hide.get(r.mesh)?.has(r.row)||coverage(r.p,b.p)<.76||coverage(b.p,r.p)<.74)continue;
+    const y=legacyY(r);if(!Number.isFinite(y))continue;
+    const v={...b,p:r.p,c:center(r.p),holes:r.row.holes||[]};
+    if(globalThis.A21TpShot.roof(legacyRoofs,v,y+.027,{mode:'legacy'})){
+     modified.add(r.row);profilesDrawn++;
+     roofPartsDrawn+=globalThis.A21TpShot.roofParts(legacyRoofs,v,y,pr);
+    }
+    break
+   }
+  }
   for(const b of ctx){
-   if(overlaps(b)||[...added(b.b)].some(v=>coverage(b.p,v.p)>.14||coverage(v.p,b.p)>.37)||[...lookup(b.b),...liveIndex(b.b)].some(v=>coverage(b.p,v.p)>.23||coverage(v.p,b.p)>.59)||staticOccupancy(b)){retained++;continue;}
+   const candidates=[...lookup(b.b)];
+   if(overlaps(b)||[...added(b.b)].some(v=>coverage(b.p,v.p)>.14||coverage(v.p,b.p)>.37)||[...candidates,...liveIndex(b.b)].some(v=>coverage(b.p,v.p)>.23||coverage(v.p,b.p)>.59)||staticOccupancy(b)){retained++;repaintLegacy(b,candidates);continue;}
    if(!make(b,paint,'context')){pending++;continue}extra++;
   }
-  paint.finish()
+  paint.finish();legacyRoofs.finish()
  }
  function rebuildF(){
-  facCount=0;clear(fac);
+  facCount=0;clear(fac);clear(scenery);if(lookOn&&globalThis.A21TpShot)lookStats=globalThis.A21TpShot.landscape(api,{root:scenery,height,project:pr,batch});
   const q=batch(fac);
   const pond=clean(D.park?.pond).map(pr),walk=clean(D.park?.bridge).map(pr);
   if(pond.length>2&&pond.every(p=>Number.isFinite(height(...p)))){
@@ -254,7 +288,12 @@ function install(api,{go,grade,streets}){
   }
   q.finish()
  }
- const places=[{id:'site',name:'車站到中山北路｜全景',point:D.site.point,d:D.site.height||440,note:D.site.note},...(D.places||[]),...rows.filter(b=>b.name).map(b=>({id:b.id,name:b.name,point:b.point||api.worldToGeo(...b.c),d:b.cameraHeight||132,approach:b.approach,note:b.note||'近景材質依建築分類估計。'+(b.heightMethod?' 高度來源：'+b.heightMethod+'。':''),source:b.source})),...fs.filter(f=>f.id&&f.point&&f.name&&!['signal','light','bus'].includes(f.kind))];
+ const shots=[
+  {id:'shot',name:'截圖視角｜市民高架、逸仙公園與街廓',point:[121.52095,25.04834],d:217,approach:[-1.24,-.55],note:'同一張原 A21 地圖。截圖用於定位和觀感比對；屋頂配色及近景細節依公開輪廓與材質分類示意。'},
+  {id:'towers',name:'截圖近景｜中山北路雙塔與行一停車場',point:[121.52120,25.04849],d:143,approach:[-1.23,-.56],note:'兩棟大樓保留各自輪廓與外牆。行一大客車場車輛與標線是場景示意，不代表即時停車。'},
+  {id:'park',name:'逸仙公園｜步道、植栽與市民大道',point:[121.52016,25.04779],d:76,approach:[-.78,-.68],note:'保留梅屋敷、水池和步橋。步道寬、植栽高度、屋頂材質近似，非測繪。',source:'https://pkl.gov.taipei/News_Content.aspx?n=43E05059FCC72525&s=589D48A27524811A'}
+ ];
+ const places=[...shots,{id:'site',name:'車站到中山北路｜全景',point:D.site.point,d:D.site.height||440,note:D.site.note},...(D.places||[]),...rows.filter(b=>b.name).map(b=>({id:b.id,name:b.name,point:b.point||api.worldToGeo(...b.c),d:b.cameraHeight||132,approach:b.approach,note:b.note||'近景材質依建築分類估計。'+(b.heightMethod?' 高度來源：'+b.heightMethod+'。':''),source:b.source})),...fs.filter(f=>f.id&&f.point&&f.name&&!['signal','light','bus'].includes(f.kind))];
  const unique=new Map();for(const c of places)if(c.point?.length>=2&&!unique.has(c.id))unique.set(c.id,c);
  const opt={area:document.createElement('optgroup'),building:document.createElement('optgroup'),parking:document.createElement('optgroup')};
  opt.area.label='車站與街區';opt.building.label='建物與地標';opt.parking.label='停車場與出入口';
@@ -262,8 +301,8 @@ function install(api,{go,grade,streets}){
  for(const p of unique.values())opt[['parking','garage'].includes(p.kind)?'parking':buildingIDs.has(p.id)?'building':'area'].append(new Option(p.name,p.id));
  el('select').append(...Object.values(opt));
  function writes(){
-  for(const [id,v] of [['buildings',buildOn],['facilities',facOn],['roads',roadsOn]])el(id)?.setAttribute('aria-pressed',String(v));
-  const s=!inside?'移近臺北車站、中山北路和市民大道即可查看。':!siteOK?'等待原地圖地形，暫不放置模型。':'周邊詳模 '+total+' 棟｜補入輪廓 '+extra+' 棟、保留既有輪廓 '+retained+' 筆'+(pending?'、等待地形 '+pending+' 筆':'')+(basePending?'｜原街廓載入中，暫不疊加周邊量體':'')+'｜道路標線 '+roadCount+' 段｜交通與停車設施 '+fs.length+' 筆';
+  for(const [id,v] of [['buildings',buildOn],['facilities',facOn],['roads',roadsOn],['look',lookOn]])el(id)?.setAttribute('aria-pressed',String(v));
+  const s=!inside?'移近臺北車站、中山北路和市民大道即可查看。':!siteOK?'等待原地圖地形，暫不放置模型。':'周邊詳模 '+total+' 棟｜補入輪廓 '+extra+' 棟、保留既有輪廓 '+retained+' 筆'+(pending?'、等待地形 '+pending+' 筆':'')+(basePending?'｜原街廓載入中，暫不疊加周邊量體':'')+'｜道路標線 '+roadCount+' 段｜交通與停車設施 '+fs.length+' 筆'+(lookOn&&profilesDrawn?'｜屋頂補強 '+profilesDrawn+' 筆':'');
   if(el('status').textContent!==s)el('status').textContent=s;
  }
  function focus(id='site'){
@@ -283,16 +322,17 @@ function install(api,{go,grade,streets}){
  el('buildings').onclick=()=>{buildOn=!buildOn;update(true)};
  el('facilities').onclick=()=>{facOn=!facOn;update(true)};
  el('roads').onclick=()=>{roadsOn=!roadsOn;update(true)};
- for(const [name,key] of [['site','site'],['main','main'],['bus','terminal'],['junction','junction'],['parking','parking']])if(el(name))el(name).onclick=()=>focus(key);
+ el('look').onclick=()=>{lookOn=!lookOn;csig='';lastG='';update(true)};
+ for(const [name,key] of [['site','site'],['shot','shot'],['towers','towers'],['park','park'],['main','main'],['bus','terminal'],['junction','junction'],['parking','parking']])if(el(name))el(name).onclick=()=>focus(key);
  el('google').onclick=()=>document.getElementById('native-google3d').click();
- for(const x of src){const a=document.createElement('a');a.textContent=x.name||x.label||'圖資來源';a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';if(el('sources').children.length)el('sources').append(' · ');el('sources').append(a)}
+ for(const x of [...src,...(globalThis.A21TpShot?.sources||[])].filter((v,i,a)=>v.url?.startsWith('https://')&&a.findIndex(b=>b.url===v.url)===i)){const a=document.createElement('a');a.textContent=x.name||x.label||'圖資來源';a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';if(el('sources').children.length)el('sources').append(' · ');el('sources').append(a)}
  function update(force=false){
   const now=performance.now();if(!force&&now<last)return;last=now+530;
   const t=m.controls.target,d=m.camera.position.distanceTo(t);
   inside=Math.hypot(t.x-local[0],t.z-local[1])<1120&&d<2400&&!m.studio?.rail?.isolated;
   siteOK=inside&&Number.isFinite(height(...local));root.visible=siteOK;
   buildings.visible=context.visible=siteOK&&buildOn;
-  roads.visible=siteOK&&roadsOn;fac.visible=siteOK&&facOn;
+  roads.visible=siteOK&&roadsOn;fac.visible=siteOK&&facOn;scenery.visible=siteOK&&facOn&&lookOn;
   globalThis.A21TpStationExtras?.(api,sitesOn());
   if(!siteOK){if(masks.size)restore();seen=false;lastG='';csig='';writes();return;}
   const ss=[...new Set([D.site.point,...(D.terrainProbes||[])])].map(pr).map(p=>sign(...p)).join('|');
@@ -314,7 +354,7 @@ function install(api,{go,grade,streets}){
  let roadKey='';
  const sitesOn=()=>siteOK&&buildOn;
  el('note').textContent=D.site.note;writes();
- return {root,focus,update,facilityRevision:()=>Number(siteOK&&facOn),omitFacility:(x,z,k)=>siteOK&&facOn&&['bus_stop','parking','parking_entrance'].includes(k)&&markers.some(({p,bus})=>bus===(k==='bus_stop')&&Math.hypot(p[0]-x,p[1]-z)<2.2),inspect:()=>({selected:focusID,inside,ground:height(...local),models:total,shownIDs:[...shownIDs],added:extra,retained,pending,basePending,legacyMasked:fit,facilities:fs.length,facCount,roadCount,buildOn,facOn,roadsOn,groups:{buildings:buildings.children.length,context:context.children.length,roads:roads.children.length,facilities:fac.children.length}})}
+ return {root,focus,update,facilityRevision:()=>Number(siteOK&&facOn),omitFacility:(x,z,k)=>siteOK&&facOn&&['bus_stop','parking','parking_entrance'].includes(k)&&markers.some(({p,bus})=>bus===(k==='bus_stop')&&Math.hypot(p[0]-x,p[1]-z)<2.2),inspect:()=>({selected:focusID,inside,ground:height(...local),models:total,shownIDs:[...shownIDs],added:extra,retained,pending,basePending,legacyMasked:fit,facilities:fs.length,facCount,roadCount,buildOn,facOn,roadsOn,lookOn,profilesDrawn,roofPartsDrawn,lookStats,groups:{buildings:buildings.children.length,context:context.children.length,roads:roads.children.length,facilities:fac.children.length}})}
 }
 globalThis.A21TpCore={install};
 })();

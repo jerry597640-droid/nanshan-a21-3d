@@ -312,6 +312,7 @@ window.installA21Nation=(api)=>{
        if(q.has('detail3d')){nation.open=true;const p=document.getElementById('detail3d-panel');if(p)p.open=true;}
        if(q.has('audit')&&audit){audit.select(q.get('audit'));nation.open=true}
        else if(q.has('tpcore')&&tpcore){tpcore.focus(q.get('tpcore'))}
+       else if(tpcore&&q.has('detail3d')&&q.get('view')==='taiwan'&&Math.abs(Number(q.get('x'))-121.5171)<.000025&&Math.abs(Number(q.get('y'))-25.0477)<.000025){tpcore.focus('main')}
        else if(q.has('klhub')&&klhub){if(q.get('klhub')==='cruise'){klhub.focus('site');openExistingCruise()}else klhub.focus(q.get('klhub'))}
        else if(q.has('yokohama')&&yokohama){yokohama.focus(q.get('yokohama'))}
        else if(q.has('zhongshan')&&zhongshan){zhongshan.focus(q.get('zhongshan'))}

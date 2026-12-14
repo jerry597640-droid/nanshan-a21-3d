@@ -69,8 +69,10 @@
     <script src="./a21-tpcore-data.js?v=tpcore1" defer></script>
     <script src="./a21-tpcore-station.js?v=tpcore1" defer></script>
     <script src="./a21-tpcore-facades.js?v=tpcore1" defer></script>
-    <script src="./a21-tpcore.js?v=tpcore1" defer></script>
-    <script src="./a21-national.js?v=tpcore1" defer></script>
+    <script src="./a21-tpcore-scene-data.js?v=tpcore2" defer></script>
+    <script src="./a21-tpcore-scene.js?v=tpcore2" defer></script>
+    <script src="./a21-tpcore.js?v=tpcore2" defer></script>
+    <script src="./a21-national.js?v=tpcore2" defer></script>
     <script src="./a21-google3d.js?v=google3d2" defer></script>
     <script type="module" src="./a21-national-launch.js?v=street2"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
@@ -214,8 +216,8 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
           <details class="county-audit" id="tpc-panel">
             <summary>臺北車站 × 中山北路 × 市民大道｜街區近景</summary>
             <select id="tpc-select" aria-label="臺北車站與市民大道定位"></select>
-            <div class="nation-buttons"><button id="tpc-site" type="button">街區全景</button><button id="tpc-main" type="button">臺北車站</button><button id="tpc-bus" type="button">臺北轉運站</button><button id="tpc-junction" type="button">中山北路口</button><button id="tpc-parking" type="button">站區停車</button></div>
-            <div class="nation-buttons"><button id="tpc-buildings" type="button" aria-pressed="true">建物細節</button><button id="tpc-facilities" type="button" aria-pressed="true">交通與停車設施</button><button id="tpc-roads" type="button" aria-pressed="true">道路標線</button><button id="tpc-google" type="button">Google 3D 對照</button></div>
+            <div class="nation-buttons"><button id="tpc-site" type="button">街區全景</button><button id="tpc-shot" type="button">截圖視角</button><button id="tpc-towers" type="button">雙塔近景</button><button id="tpc-park" type="button">逸仙公園</button><button id="tpc-main" type="button">臺北車站</button><button id="tpc-bus" type="button">臺北轉運站</button><button id="tpc-junction" type="button">中山北路口</button><button id="tpc-parking" type="button">站區停車</button></div>
+            <div class="nation-buttons"><button id="tpc-buildings" type="button" aria-pressed="true">建物細節</button><button id="tpc-facilities" type="button" aria-pressed="true">交通與停車設施</button><button id="tpc-roads" type="button" aria-pressed="true">道路標線</button><button id="tpc-look" type="button" aria-pressed="true">街區屋頂與景觀</button><button id="tpc-google" type="button">Google 3D 對照</button></div>
             <div id="tpc-status" role="status"></div><small id="tpc-note"></small><small id="tpc-links"></small><small id="tpc-sources"></small>
           </details>
           <details class="county-audit" id="detail3d-panel"><summary>全區近景｜建築、道路、設施與鐵路 3D</summary>
