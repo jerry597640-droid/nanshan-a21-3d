@@ -84,12 +84,28 @@ function install(api,{go,goNation,grade}){
   if(m.district?.root?.visible&&m.district.streets?.visible)for(const r of m.district.rows||[])if(r.road?.visible&&r.road.userData?.detailRoadPaths)roads.push(r.road);
   return roads
  }
+ // The original MetroMotors already owns the visible 中山高速公路 bridge
+ // traffic. Its bridge footprint is more precise than the generalized NLSC
+ // bridge flag. Do not add a second surface or simulated stream underneath.
+ function activeNH1Decks(){
+  if(!m.region?.crossings?.visible)return [];
+  const ways=[];
+  for(const c of m.region.struct||[])for(const row of c.ways||[]){
+   if(row.deckActive&&row.kind===0&&row.corridor==='中山高速公路'&&!row.name&&!row.ramp&&row.flags&3&&!(row.flags&8))ways.push(row);
+  }
+  return ways
+ }
  function addNH1(selected,focus){
   track=[];info.rendered=info.reused=info.tracks=0;
   if(!selected.length)return;
   const {x:X,z:Z}=focus;
   const visible=(a,b)=>Math.max(a[0],b[0])>=X-1490&&Math.min(a[0],b[0])<=X+1490&&Math.max(a[1],b[1])>=Z-1490&&Math.min(a[1],b[1])<=Z+1490;
-  const original=grid(),opposite=grid(),native=nativeRoads();
+  const original=grid(),opposite=grid(),native=nativeRoads(),decks=grid();
+  for(const line of activeNH1Decks()){
+   for(let i=1;i<line.pts.length;i++){
+    const a=line.pts[i-1],b=line.pts[i];if(visible(a,b))decks.add(a,b,line)
+   }
+  }
   for(const o of native)for(const line of o.userData.detailRoadPaths){
    if(line.kind!==0||line.width<6||line.flags&8)continue;
    for(let i=1;i<line.pts.length;i++){
@@ -130,6 +146,7 @@ function install(api,{go,goNation,grade}){
      if(l>.8){p.ux=u/l;p.uz=v/l}
     }
     const legacy=api.insideLegacy?.(p.x,p.z)&&m.region?.root?.visible;
+    if(legacy&&decks.match(p.x,p.z,p.ux,p.uz,15)){last=null;continue}
     const prior=legacy&&original.match(p.x,p.z,p.ux,p.uz,16);
     let half=5.3;
     if(prior){
@@ -530,7 +547,7 @@ function install(api,{go,goNation,grade}){
   if(now>activity){
    activity=now+620;
    const epoch=m.nationalTerrain?.stats?.().surfaceRevision||0,
-         gate=[Math.floor(p.x/200),Math.floor(p.z/200),far,far?0:epoch,state.routeFilter,far?'':nativeRoads().map(o=>o.id).join(',')].join('/');
+         gate=[Math.floor(p.x/200),Math.floor(p.z/200),far,far?0:epoch,state.routeFilter,far?'':nativeRoads().map(o=>o.id).join(','),far?'':activeNH1Decks().map(l=>l.pts[0].join(',')).join(';')].join('/');
    if(gate!==lastTile){lastTile=gate;if(!far)last=nearGeometry(p);drawPins(p,far)}
    for(const r of allSites){
     const [x,z]=r.xy,out=Math.hypot(x-p.x,z-p.z)>1550||far;
