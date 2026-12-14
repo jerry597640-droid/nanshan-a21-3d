@@ -15,18 +15,36 @@ if(has(p,x,z)){t++;if(has(q,x,z))a++}
 }return t?a/t:0}
 const fixed={station:[0xc7b9ad,0x925044,0x29393d,0x6d6059,0xe1d4c6],bus:[0xabb0b0,0x79878e,0x32464e,0x757e82,0xced1ce],office:[0xc4bab0,0xa49e95,0x405861,0x777b78,0xd3c9bc],historic:[0xc4b19a,0x975b47,0x464f4c,0x665b55,0xe2cead],shop:[0xc8bfad,0xb39f85,0x4f5552,0x77736b,0xdcd0bc],canopy:[0xc8c9c4,0x949f9f,0x54717d,0x747d80,0xd8dad4]};
 function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
- const isPres=regionID==='pres',el=k=>document.getElementById(regionID+'-'+k);
- const D=isPres?globalThis.A21PresData:globalThis.A21TpCoreData;if(!D||!el('panel'))return null;
- const SHOT=isPres?null:globalThis.A21TpShot;
+ const isPres=regionID==='pres',isStation=regionID==='tpc',isXinyi=regionID==='xinyi',el=k=>document.getElementById(regionID+'-'+k);
+ const D=({pres:globalThis.A21PresData,tpc:globalThis.A21TpCoreData,xinyi:globalThis.A21XinyiData,daan:globalThis.A21DaanData})[regionID];if(!D||!el('panel'))return null;
+ const SHOT=isStation?globalThis.A21TpShot:null;
  const m=api.manager,{Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial}=api, pr=p=>api.geoToWorld(...p), root=new Group(), fac=new Group(), context=new Group(), buildings=new Group(), roads=new Group();
- root.name=isPres?'總統府｜凱達格蘭大道':'臺北車站｜中山北路 × 市民大道';context.name='臺北沿線｜周邊公開外框';buildings.name='臺北沿線｜詳模';fac.name='臺北沿線｜停車與交通設施';roads.name='臺北沿線｜道路設施與立體分層';const scenery=new Group();scenery.name='逸仙公園與市民大道｜景觀與鋪面';root.add(buildings,context,roads,fac,scenery);m.scene.add(root);root.visible=false;
+ root.name=D.rootName||(isPres?'總統府｜凱達格蘭大道':'臺北車站｜中山北路 × 市民大道');context.name='臺北沿線｜周邊公開外框';buildings.name='臺北沿線｜詳模';fac.name='臺北沿線｜停車與交通設施';roads.name='臺北沿線｜道路設施與立體分層';const scenery=new Group();scenery.name='逸仙公園與市民大道｜景觀與鋪面';root.add(buildings,context,roads,fac,scenery);m.scene.add(root);root.visible=false;
  const height=(x,z)=>m.region?.dem&&m.region?.ready&&m.region.surface?.visible&&m.region.root?.visible?m.region.ground(x,z):(()=>{const v=grade(x,z);return v&&Number.isFinite(v.y)&&!v.key?.endsWith(':flat')?v.y:undefined})();
  const sign=(x,z)=>{const h=height(x,z);return Number.isFinite(h)?h.toFixed(2):'-'};
  const local=pr(D.site.point), src=(D.sources||[]).filter(a=>a.url?.startsWith('https://'));
  const proj=r=>{const p=clean(r.ring).map(pr);return p.length>=3&&Math.abs(area(p))>3?{...r,p,holes:(r.holes||[]).map(clean).filter(x=>x.length>=3).map(r=>r.map(pr)),b:box(p),c:center(p),a:Math.abs(area(p))}:null};
  const rows=[...(D.buildings||[]),...(SHOT?.buildings||[])].map(proj).filter(Boolean), ctx=(D.context||[]).map(proj).filter(Boolean), fs=D.facilities||[], routes=D.roads||[];
  const markers=fs.filter(f=>f.kind==='bus'||(['parking','garage'].includes(f.kind)&&(f.surface===true||f.entrance===true))).flatMap(f=>[f.point,...(f.accessPts||[])].filter(v=>v?.length===2).map(v=>({p:pr(v),bus:f.kind==='bus'})));
- const masks=new Map(), courtMasks=new Map(), mat=new Map();
+ const masks=new Map(), courtMasks=new Map(), mat=new Map(), authoredMasks=new Map();
+ const allowAuthored=/^Landmark_(taipei_101(?:_Ornament)?|nanshan_plaza_a20(?:_Canopy|_Detail)?|twtc_hall_1(?:_RoofTruss)?|att_4_fun|grand_hyatt|skm_a[589]|skm_a11|taipei_city_hall|vieshow_a16_a17)$/;
+ function releaseAuthored(){
+  for(const [obj,mask] of authoredMasks)obj.layers.mask=mask;
+  authoredMasks.clear();
+ }
+ function syncAuthored(){
+  if(!isXinyi)return;
+  if(!siteOK||!buildOn){if(authoredMasks.size)releaseAuthored();return}
+  const liveIDs=new Set(shownIDs), wants=new Set();
+  const requested=new Map();
+  for(const b of rows)for(const name of b.legacyNames||[])if(allowAuthored.test(name))requested.set(name,(requested.get(name)??true)&&liveIDs.has(b.id));
+  for(const [name,ready] of requested)if(ready)wants.add(name);
+  for(const [obj,mask] of authoredMasks)if(!wants.has(obj.name)){obj.layers.mask=mask;authoredMasks.delete(obj)}
+  for(const name of wants){
+   const obj=m.scene.getObjectByName(name);
+   if(obj?.layers&&!authoredMasks.has(obj)){authoredMasks.set(obj,obj.layers.mask);obj.layers.mask=0}
+  }
+ }
  let courtPoll=0;
  const hero=rows.find(r=>r.variant==='pres-main');let last=0,lastG='',csig='',focusID='site',buildOn=true,facOn=true,roadsOn=true,lookOn=true,lookStats={paths:0,areas:0,points:0},profilesDrawn=0,roofPartsDrawn=0,inside=false,siteOK=false,total=0,extra=0,retained=0,pending=0,basePending=0,facCount=0,roadCount=0,fit=0,seen=false,shownIDs=[];
  const C=(color,i=0)=>{const key=color+'-'+i;if(!mat.has(key))mat.set(key,new MeshStandardMaterial({color,side:2,roughness:i===2?.48:.87,metalness:i===2?.19:.02,polygonOffset:true,polygonOffsetFactor:i===2?-1:0}));return mat.get(key)};
@@ -57,6 +75,8 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     const t=[p[0]*.88+b.c[0]*.12,p[1]*.88+b.c[1]*.12];q.solid(trim,rect(t,.22,.22),topY,v=>height(...v)??hg)
    }return true
   }
+  if(isXinyi&&mode==='focus'&&globalThis.A21XinyiTowers?.(api,{b,q,ground:hg,groundAt:height,project:pr,rect,mode}))return true;
+  if(isXinyi&&mode==='focus'&&globalThis.A21XinyiNeighbors?.draw?.(api,{b,q,ground:hg,top,height,project:pr,rect,mode}))return true;
   if(isPres&&globalThis.A21PresExterior?.(api,{b,q,ground:hg,top,height,project:pr,rect,mode}))return true;
   if(P&&SHOT?.roof(q,b,top,{mode}))profilesDrawn++;else q.polygon(roof,b.p,b.holes,topY);
   if(lookOn)roofPartsDrawn+=SHOT?.roofParts(q,b,top,pr)||0;
@@ -68,7 +88,8 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     const low=Math.max(hg+Math.min(3.25,.27*h),...ground);
     q.quad(base,pt(0,(height(...a)??hg)-.24),pt(1,(height(...z)??hg)-.24),pt(1,low),pt(0,low));
     q.quad(wall,pt(0,low),pt(1,low),pt(1,top),pt(0,top));
-    if(isPres&&mode!=='context'&&globalThis.A21PresNeighbors?.face(b,q,pt,L,top,hg,low,ring===b.p))continue;
+    const regional=isXinyi?globalThis.A21XinyiNeighbors:isPres?globalThis.A21PresNeighbors:regionID==='daan'?globalThis.A21DaanStyle:null;
+    if(mode!=='context'&&regional?.face(b,q,pt,L,top,hg,low,ring===b.p))continue;
     if(mode!=='context'&&globalThis.A21TpFace?.(b,q,pt,L,top,hg,low,ring===b.p,{lookOn}))continue;
     if(L<2.4||ring!==b.p&&mode==='context')continue;
     q.quad(trim,pt(0,top-.32,.11),pt(1,top-.32,.11),pt(1,top+.05,.11),pt(0,top+.05,.11));
@@ -85,7 +106,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     }
    }
   }
-  if(isPres&&mode!=='context'&&globalThis.A21PresNeighbors?.roof(b,q,top,hg))return true;
+  if(mode!=='context'&&(isXinyi?globalThis.A21XinyiNeighbors:isPres?globalThis.A21PresNeighbors:regionID==='daan'?globalThis.A21DaanStyle:null)?.roof(b,q,top,hg))return true;
   if(mode!=='context'&&globalThis.A21TpRoof?.(b,q,top,hg,pr,{lookOn}))return true;
   if(mode!=='context'&&roofStyles.has(type)){
    const best=b.p.reduce((s,p,i)=>{const r=b.p[(i+1)%b.p.length],v=Math.hypot(p[0]-r[0],p[1]-r[1]);return v>s[0]?[v,Math.atan2(r[1]-p[1],r[0]-p[0])]:s},[0,0]);
@@ -191,15 +212,17 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   const overlaps=(p,threshold=.34)=>[...preserved(p.b)].some(r=>coverage(p.p,r.p)>threshold||coverage(r.p,p.p)>.74);
   const group=batch(buildings);
   for(const b of rows){
-   if(overlaps(b,b.style==='canopy'?.75:.22))continue;
+   if(isXinyi&&['xy-101','xy-ns','xy-breeze'].includes(b.variant)&&typeof globalThis.A21XinyiTowers!=='function')continue;
+   const xyHero=(regionID==='daan'&&b.replace===true)||isXinyi&&(b.replace===true||['xy-101','xy-ns','xy-breeze'].includes(b.variant));
+   if(!xyHero&&overlaps(b,b.style==='canopy'?.75:.22))continue;
    const hits=[...lookup(b.b)].filter(r=>coverage(r.p,b.p)>.39||coverage(b.p,r.p)>.44);
-   const main=isPres&&b.variant==='pres-main';
+   const main=isPres&&b.variant==='pres-main'||xyHero;
    const usable=main?hits.filter(r=>coverage(r.p,b.p)>.59):hits;
    if(usable.some(r=>(!main&&coverage(r.p,b.p)<.66)||r.mesh.userData?.survey?.pending)||!main&&!hits.length&&staticOccupancy(b))continue;
    const individual=main?new Group():null;
    const writer=individual?batch(individual):group;
    if(!make(b,writer,'focus')){pending++;continue}
-   if(individual){individual.name='總統府公開外觀｜中央塔樓與雙天井';writer.finish();buildings.add(individual)}
+   if(individual){individual.name=xyHero?(isXinyi?'信義地標公開外觀｜':'大安地標公開外觀｜')+b.name:'總統府公開外觀｜中央塔樓與雙天井';writer.finish();buildings.add(individual)}
    total++;chosen.push(b);shownIDs.push(b.id);
    for(const r of usable){if(!hide.has(r.mesh))hide.set(r.mesh,new Set());hide.get(r.mesh).add(r.row)}
   }
@@ -250,7 +273,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  function rebuildF(){
   facCount=0;clear(fac);clear(scenery);if(lookOn&&SHOT)lookStats=SHOT.landscape(api,{root:scenery,height,project:pr,batch});
   const q=batch(fac);
-  if(isPres)for(const v of D.paths||[]){
+  if(!isStation)for(const v of D.paths||[]){
    const p=clean(v.pts||v.points).map(pr),half=Math.min(2.4,Math.max(.42,(Number(v.width)||1.7)*.5));
    for(let i=1;i<p.length;i++){
     const A=p[i-1],B=p[i],dx=B[0]-A[0],dz=B[1]-A[1],d=Math.hypot(dx,dz);
@@ -263,10 +286,10 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     }
    }
   }
-  if(isPres)for(const v of D.surfaces||[]){
+  if(!isStation)for(const v of D.surfaces||[]){
    const p=clean(v.ring).map(pr),holes=(v.holes||[]).map(clean).filter(r=>r.length>2).map(r=>r.map(pr));if(p.length<3||p.some(a=>!Number.isFinite(height(...a))))continue;
    if(v.kind==='park')continue; // retain the site's original park and street pavement
-   if(v.kind==='pond'||v.kind==='water'||v.kind==='paving')q.polygon(v.kind==='paving'?0xa5a192:0x5d736a,p,holes,a=>height(...a)+.11);
+   if(v.kind==='pond'||v.kind==='water'||v.kind==='paving')q.polygon(v.kind==='paving'?(v.tone??0xa5a192):0x5d736a,p,holes,a=>height(...a)+.11);
   }
   const pond=clean(D.park?.pond).map(pr),walk=clean(D.park?.bridge).map(pr);
   if(pond.length>2&&pond.every(p=>Number.isFinite(height(...p)))){
@@ -297,6 +320,42 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
      q.quad(0xe6d294,[a[0]+u,Y(a),a[1]+v],[b[0]+u,Y(b),b[1]+v],[b[0]-u,Y(b),b[1]-v],[a[0]-u,Y(a),a[1]-v])
     }
    }
+   // Xinyi: the survey points are public; dimensions, trim and inactive lenses are illustrative.
+   if(isXinyi&&((park&&(f.entrance||f.surface)&&f.render!==false)||f.kind==='signal'||(f.kind==='bus'&&!f.shelter))){
+    const sign=(pt)=>{
+     const y=height(...pt);if(!Number.isFinite(y))return;
+     const [a,b]=pt;
+     const post=(dx,dz,w,l,lo,hi,c)=>q.solid(c,rect([a+dx,b+dz],w,l),()=>y+hi,()=>y+lo);
+     const steel=0x626e72,pale=0xe6e4d9;
+     post(0,0,.28,.28,-.15,.17,steel);
+     post(0,0,.105,.105,.09,2.27,steel);
+     if(park){
+      post(0,0,.78,.10,1.64,2.45,pale);
+      post(0,0,.71,.116,1.68,2.41,0x26639a);
+      // P on both faces. No directional arrow or live vacancy count.
+      for(const s of [-1,1]){
+       const stroke=(x0,x1,y0,y1)=>q.quad(pale,...[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].map(([u,h])=>[a+u*s,y+h,b+.061*s]));
+       stroke(-.153,-.075,1.79,2.29);stroke(-.075,.11,2.22,2.29);stroke(-.075,.11,2.02,2.09);stroke(.10,.17,2.05,2.25);
+      }
+     }else if(f.kind==='signal'){
+      post(0,0,.31,.21,1.82,2.53,0x343e40);
+      for(const s of [-1,1]){
+       for(const [h,c] of [[2.33,0x91574a],[2.03,0x4d776e]]){
+        post(0,.119*s,.178,.04,h-.095,h+.095,c);post(0,.153*s,.24,.12,h+.097,h+.132,0x343e40);
+       }
+      }
+     }else{
+      post(0,0,.46,.105,.65,1.83,pale);
+      post(0,0,.5,.13,1.84,2.31,0x548a6f);
+      for(const s of [-1,1])for(let n=0;n<5;n++)post(0,.056*s,.33,.012,.84+.17*n,.875+.17*n,steel);
+     }
+    };
+    {
+     for(const v of park&&f.entrance&&f.accessPts?.length?f.accessPts.map(pr):[p])sign(v);
+     facCount++;continue;
+    }
+   }
+
    if(f.kind==='bus'&&f.shelter){
     const relevant=[];for(const r of routes)if(r.kind==='ground')for(let i=1;i<r.pts.length;i++){
      const A=pr(r.pts[i-1]),B=pr(r.pts[i]),dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz);if(l<1)continue;
@@ -311,7 +370,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
     }
     facCount++;continue;
    }
-   if(isPres&&f.kind==='tree'){
+   if(!isStation&&f.kind==='tree'){
     const h=Math.min(20,Math.max(2.5,Number(f.height)||5.6)),r=Math.min(3.1,Math.max(.8,h*.25)),n=9;
     for(let j=0;j<n;j++){
      const a=j*2*Math.PI/n,b=(j+1)*2*Math.PI/n;
@@ -375,21 +434,24 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   }
   q.finish()
  }
- const shots=isPres?[]:[
+ const shots=!isStation?[]:[
   {id:'shot',name:'截圖視角｜市民高架、逸仙公園與街廓',point:[121.52095,25.04834],d:217,approach:[-1.24,-.55],note:'同一張原 A21 地圖。截圖用於定位和觀感比對；屋頂配色及近景細節依公開輪廓與材質分類示意。'},
   {id:'towers',name:'截圖近景｜中山北路雙塔與行一停車場',point:[121.52120,25.04849],d:143,approach:[-1.23,-.56],note:'兩棟大樓保留各自輪廓與外牆。行一大客車場車輛與標線是場景示意，不代表即時停車。'},
   {id:'park',name:'逸仙公園｜步道、植栽與市民大道',point:[121.52016,25.04779],d:76,approach:[-.78,-.68],note:'保留梅屋敷、水池和步橋。步道寬、植栽高度、屋頂材質近似，非測繪。',source:'https://pkl.gov.taipei/News_Content.aspx?n=43E05059FCC72525&s=589D48A27524811A'}
  ];
- const places=[...shots,{id:'site',name:D.site.label||'車站到中山北路｜全景',point:D.site.point,d:D.site.height||440,note:D.site.note,approach:D.site.approach,source:D.site.source},...(D.places||[]),...rows.filter(b=>b.name).map(b=>({id:b.id,name:b.name,point:b.point||api.worldToGeo(...b.c),d:b.cameraHeight||132,approach:b.approach,note:b.note||'近景材質依建築分類估計。'+(b.heightMethod?' 高度來源：'+b.heightMethod+'。':''),source:b.source})),...fs.filter(f=>f.id&&f.point&&f.name&&!['signal','light','bus'].includes(f.kind))];
+ const places=[...shots,{id:'site',name:D.site.label||'車站到中山北路｜全景',point:D.site.point,d:D.site.height||440,note:D.site.note,approach:D.site.approach,targetAbove:D.site.targetAbove,source:D.site.source},...(D.places||[]),...rows.filter(b=>b.name).map(b=>({id:b.id,name:b.name,point:b.point||api.worldToGeo(...b.c),d:b.cameraHeight||132,approach:b.approach,targetAbove:b.targetAbove,note:b.note||'近景材質依建築分類估計。'+(b.heightMethod?' 高度來源：'+b.heightMethod+'。':''),source:b.source})),...fs.filter(f=>f.id&&f.point&&f.name&&!['signal','light','bus','tree'].includes(f.kind))];
  const unique=new Map();for(const c of places)if(c.point?.length>=2&&!unique.has(c.id))unique.set(c.id,c);
  const opt={area:document.createElement('optgroup'),building:document.createElement('optgroup'),parking:document.createElement('optgroup')};
- opt.area.label=isPres?'府前大道與古蹟':'車站與街區';opt.building.label='建物與地標';opt.parking.label='停車場與出入口';
+ opt.area.label=D.itemLabel||(isPres?'府前大道與古蹟':'車站與街區');opt.building.label='建物與地標';opt.parking.label='停車場與出入口';
  const buildingIDs=new Set(rows.map(r=>r.id));
  for(const p of unique.values())opt[['parking','garage'].includes(p.kind)?'parking':buildingIDs.has(p.id)?'building':'area'].append(new Option(p.name,p.id));
  el('select').append(...Object.values(opt));
  function writes(){
+  const chosen=unique.get(focusID),t=m.controls.target;
+  const chosenPt=chosen?.point&&pr(chosen.point);
+  const arrived=chosen?.render===false&&['parking','garage'].includes(chosen.kind)&&!(chosen.entrance||chosen.surface)&&chosenPt&&Math.hypot(t.x-chosenPt[0],t.z-chosenPt[1])<35&&m.camera.position.distanceTo(t)<460;
   for(const [id,v] of [['buildings',buildOn],['facilities',facOn],['roads',roadsOn],['look',lookOn]])el(id)?.setAttribute('aria-pressed',String(v));
-  const s=!inside?(isPres?'選擇府前正面或移近凱達格蘭大道。':'移近臺北車站、中山北路和市民大道即可查看。'):!siteOK?'等待原地圖地形，暫不放置模型。':'周邊詳模 '+total+' 棟｜補入輪廓 '+extra+' 棟、保留既有輪廓 '+retained+' 筆'+(pending?'、等待地形 '+pending+' 筆':'')+(basePending?'｜原街廓載入中，暫不疊加周邊量體':'')+'｜道路標線 '+roadCount+' 段｜交通與停車設施 '+fs.length+' 筆'+(lookOn&&profilesDrawn?'｜屋頂補強 '+profilesDrawn+' 筆':'');
+  const s=arrived?'已定位到登記點；未確認出入口或場區。':!inside?(D.outside||(isPres?'選擇府前正面或移近凱達格蘭大道。':'移近臺北車站、中山北路和市民大道即可查看。')):!siteOK?'等待原地圖地形，暫不放置模型。':'周邊詳模 '+total+' 棟｜補入輪廓 '+extra+' 棟、保留既有輪廓 '+retained+' 筆'+(pending?'、等待地形 '+pending+' 筆':'')+(basePending?'｜原街廓載入中，暫不疊加周邊量體':'')+'｜道路標線 '+roadCount+' 段｜交通與停車設施 '+fs.length+' 筆'+(lookOn&&profilesDrawn?'｜屋頂補強 '+profilesDrawn+' 筆':'');
   if(el('status').textContent!==s)el('status').textContent=s;
  }
  function focus(id='site'){
@@ -403,7 +465,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
    if(typeof url!=='string'||!url.startsWith('https://'))continue;
    const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';if(links.children.length)links.append(' · ');links.append(a)
   }
-  go({lon:v.point[0],lat:v.point[1],height:v.d||v.cameraHeight||118,approach:v.approach||[.47,.78]});writes();return true
+  go({lon:v.point[0],lat:v.point[1],height:v.d||v.cameraHeight||118,approach:v.approach||[.47,.78],targetAbove:v.targetAbove||0});writes();return true
  }
  el('select').onchange=()=>focus(el('select').value);
  el('buildings').onclick=()=>{buildOn=!buildOn;update(true)};
@@ -411,6 +473,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
  el('roads').onclick=()=>{roadsOn=!roadsOn;update(true)};
  if(el('look'))el('look').onclick=()=>{lookOn=!lookOn;csig='';lastG='';update(true)};
  for(const [name,key] of (isPres?[['site','site'],['overview','overview'],['court','court'],['park','park'],['parking','parking']]:[['site','site'],['shot','shot'],['towers','towers'],['park','park'],['main','main'],['bus','terminal'],['junction','junction'],['parking','parking']]))if(el(name))el(name).onclick=()=>focus(key);
+ for(const e of el('panel').querySelectorAll('[data-scene]'))e.onclick=()=>focus(e.dataset.scene);
  el('google').onclick=()=>document.getElementById('native-google3d').click();
  for(const x of [...src,...(SHOT?.sources||[])].filter((v,i,a)=>v.url?.startsWith('https://')&&a.findIndex(b=>b.url===v.url)===i)){const a=document.createElement('a');a.textContent=x.name||x.label||'圖資來源';a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';if(el('sources').children.length)el('sources').append(' · ');el('sources').append(a)}
  function update(force=false){
@@ -420,8 +483,8 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
   siteOK=inside&&Number.isFinite(height(...local));root.visible=siteOK;
   buildings.visible=context.visible=siteOK&&buildOn;
   roads.visible=siteOK&&roadsOn;fac.visible=siteOK&&facOn;scenery.visible=siteOK&&facOn&&lookOn;
-  if(!isPres)globalThis.A21TpStationExtras?.(api,sitesOn());
-  if(!siteOK){if(masks.size)restore();if(courtMasks.size)releaseCourt();seen=false;lastG='';csig='';writes();return;}
+  if(isStation)globalThis.A21TpStationExtras?.(api,sitesOn());
+  if(!siteOK){if(authoredMasks.size)releaseAuthored();if(masks.size)restore();if(courtMasks.size)releaseCourt();seen=false;lastG='';csig='';writes();return;}
   const ss=[...new Set([D.site.point,...(D.terrainProbes||[])])].map(pr).map(p=>sign(...p)).join('|');
   if(ss!==lastG||!seen){lastG=ss;seen=true;rebuildF();}
   if(buildOn){
@@ -436,19 +499,19 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
    const k=[ss,legacySources().length,...(m.region?.road?.children||[]).filter(o=>o.visible).map(o=>o.id),...((m.district?.rows||[]).filter(r=>r.road?.visible).map(r=>r.road.id))].join('|');
    if(k!==roadKey){roadKey=k;rebuildR()}
   }
-  protectCourts(now);
+  syncAuthored();protectCourts(now);
   writes()
  }
  function deactivate(){
-  if(!inside&&!siteOK&&!masks.size)return;
-  inside=siteOK=false;root.visible=false;restore();releaseCourt();seen=false;lastG='';csig='';last=0;
-  if(!isPres)globalThis.A21TpStationExtras?.(api,false);
+  if(!inside&&!siteOK&&!masks.size){if(focusID!=='site')writes();return}
+  inside=siteOK=false;root.visible=false;restore();releaseCourt();releaseAuthored();seen=false;lastG='';csig='';last=0;
+  if(isStation)globalThis.A21TpStationExtras?.(api,false);
   writes();
  }
  let roadKey='';
  const sitesOn=()=>siteOK&&buildOn;
  el('note').textContent=D.site.note;writes();
- return {root,focus,update,deactivate,facilityRevision:()=>Number(siteOK&&facOn),omitFacility:(x,z,k)=>siteOK&&facOn&&['bus_stop','parking','parking_entrance'].includes(k)&&markers.some(({p,bus})=>bus===(k==='bus_stop')&&Math.hypot(p[0]-x,p[1]-z)<2.2),inspect:()=>({selected:focusID,inside,ground:height(...local),models:total,shownIDs:[...shownIDs],added:extra,retained,pending,basePending,legacyMasked:fit,courtMasks:courtMasks.size,facilities:fs.length,facCount,roadCount,buildOn,facOn,roadsOn,lookOn,profilesDrawn,roofPartsDrawn,lookStats,groups:{buildings:buildings.children.length,context:context.children.length,roads:roads.children.length,facilities:fac.children.length}})}
+ return {root,focus,update,deactivate,facilityRevision:()=>Number(siteOK&&facOn),omitFacility:(x,z,k)=>siteOK&&facOn&&['bus_stop','parking','parking_entrance'].includes(k)&&markers.some(({p,bus})=>bus===(k==='bus_stop')&&Math.hypot(p[0]-x,p[1]-z)<2.2),inspect:()=>({selected:focusID,inside,ground:height(...local),models:total,shownIDs:[...shownIDs],added:extra,retained,pending,basePending,legacyMasked:fit,authoredMasked:[...authoredMasks.keys()].map(x=>x.name),courtMasks:courtMasks.size,facilities:fs.length,facCount,roadCount,buildOn,facOn,roadsOn,lookOn,profilesDrawn,roofPartsDrawn,lookStats,groups:{buildings:buildings.children.length,context:context.children.length,roads:roads.children.length,facilities:fac.children.length}})}
 }
 globalThis.A21TpCore={install};
 })();
