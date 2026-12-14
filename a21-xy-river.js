@@ -66,10 +66,10 @@ globalThis.A21RiverDetail={install(api,{go}){
  let selected='site',last=0,cache,anchorCells=[];
  const shots={
  site:[121.57204,25.05449,439,-.14,-1.35],
- first:[121.57250,25.05234,120,.24,-1.72],second:[121.57155,25.05612,160,.22,-1.55],courts:[121.573044,25.05510,85,-.62,-1.14]};
+ first:[121.57250,25.05234,120,.24,-1.72],second:[121.57155,25.05612,160,.22,-1.55],courts:[121.573044,25.05510,85,-.62,-1.14],junction:[121.57013,25.05459,76,-1.26,.70]};
  function focus(id='site'){
   selected=Object.hasOwn(shots,id)?id:'site';const [lon,lat,height,x,z]=shots[selected];
-  go({lon,lat,height,approach:[x,z],targetAbove:8});return true;
+  go({lon,lat,height,approach:[x,z],targetAbove:selected==='junction'?5:8});return true;
  }
  function update(force=false){
   const now=performance.now();if(!force&&now<last)return;last=now+420;

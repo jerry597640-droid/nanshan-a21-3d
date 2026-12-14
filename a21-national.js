@@ -275,10 +275,11 @@ window.installA21Nation=(api)=>{
  const daan=window.A21TpCore?.install?.(api,{go,grade,streets:()=>street3d,regionID:'daan',owns:(x,z)=>districtOwner(x,z)==='daan'})||null;
  const districts={tpc:tpcore,pres,xinyi,daan};
  const river=window.A21RiverDetail?.install?.(api,{go})||null;
- function focusMaishuai(){
+ function focusMaishuai(id="site"){
    const p=window.A21MaishuaiView||{lon:121.57204,lat:25.05449,height:418,approach:[-.14,-1.35],targetAbove:8};
-   if(river)river.focus('site');else go(p);nation.open=true;
+   if(river)river.focus(id);else go(p);nation.open=true;
    const note=document.getElementById('a21-maishuai-note');if(note)note.hidden=false;
+   const pane=document.getElementById('detail3d-panel');if(pane)pane.open=true;
  }
  function updateTaipeiDistrict(){
    const t=controls.target,owner=districtOwner(t.x,t.z);
@@ -316,6 +317,7 @@ window.installA21Nation=(api)=>{
    "fugang":{lon:121.19165,lat:22.790925,height:470}
  });
  const place=document.getElementById('detail3d-place');if(place)place.onchange=()=>{if(place.value==='maishuai')focusMaishuai();else if(place.value==='xinyi'&&xinyi)xinyi.focus();else if(place.value==='daan'&&daan)daan.focus();else if(place.value==='pres'&&pres)pres.focus();else if(place.value==='kpmc'&&kpmc)kpmc.focus();else if((place.value==='tpcore'||place.value==='taipei')&&tpcore)tpcore.focus(place.value==='taipei'?'main':'site');else if(place.value==='klhub'&&klhub)klhub.focus();else if(place.value==='yokohama'&&yokohama)yokohama.focus();else if(place.value==='zhongshan'&&zhongshan)zhongshan.focus();else if(place.value==='xinfeng'&&xinfeng)xinfeng.focus();else if(place.value==='chpt'&&chpt)chpt.focus();else if(place.value==='shenao'&&shenao)shenao.focus();else if(place.value==='zhongchuan'&&zhongchuan)zhongchuan.focus();else if(place.value==='barcelona'&&barcelona)barcelona.focus();else if(place.value==='longtan'&&longtan)longtan.focus();else if(place.value==='apple'&&apple)apple.focus();else if(place.value==='sakura'&&sakura)sakura.focus();else if(place.value==='alila'&&alila)alila.focus();else if(place.value==='yuemu'&&yuemu)yuemu.focus();else if(place.value==='keelung-community'&&community)community.focus('xinyi');else if(detailPlaces[place.value])go(detailPlaces[place.value])};
+ const maishuaiClose=document.getElementById('a21-maishuai-junction');if(maishuaiClose)maishuaiClose.onclick=()=>focusMaishuai('junction');
  let showBase;
  function attachHeight(){
   if(!m.terrain.heightAt||m.terrain.heightAt===pendingZoom)return;
@@ -329,7 +331,7 @@ window.installA21Nation=(api)=>{
        const q=new URLSearchParams(location.search);
        if(q.has('detail3d')){nation.open=true;const p=document.getElementById('detail3d-panel');if(p)p.open=true;}
        if(q.has('audit')&&audit){audit.select(q.get('audit'));nation.open=true}
-       else if(q.has('maishuai')){focusMaishuai()}
+       else if(q.has('maishuai')){focusMaishuai(q.get('maishuai'))}
        else if(q.has('xinyi')&&xinyi){xinyi.focus(q.get('xinyi'))}
        else if(q.has('daan')&&daan){daan.focus(q.get('daan'))}
        else if(q.has('pres')&&pres){pres.focus(q.get('pres'))}

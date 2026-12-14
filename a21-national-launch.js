@@ -8,6 +8,23 @@ const decoder='function studioFootprints(raw,tx,ty){', regionGuard='if(!inRegion
 const footprintFeed='const selected=surveySelect(pts,this.mass),buildings=selected.add;';
 const rowMarker='owner={x,z,h,colour,area,baseH:min||0,meta:(style<<2)+(determined?0:2),pts:project()};';
 const blockMarker='tiles.push({x,z,buildings,roads,areas});';
+// OSM way 1071282030. The pinned district feed gave this building an unverified
+// 13.2m extrusion, cutting through both surveyed-map render paths for the ramp.
+// Match all four original decimetre corners at the exact tile before going to
+// the mesh worker. The 5.5m cap clears the native deck underside in the scene;
+// the published real-world building height and clearance are not known.
+globalThis.A21MaishuaiClearance=(t)=>{
+ if(t.x!==960||t.z!==-1920)return 0;
+ const ref=[[536.4,-2122.7],[542.9,-2093.6],[554.7,-2096.2],[548.1,-2125.3]];
+ let corrected=0;
+ for(const r of t.buildings){
+  if(r.pts.length!==4||Math.abs(r.h-13.2)>.06)continue;
+  if(ref.every(([x,z])=>r.pts.some(([a,b])=>Math.hypot(x-a,z-b)<.12))){
+   r.h=5.5;corrected++;
+  }
+ }
+ return corrected;
+};
 const massMark='o.updateMatrix();mesh.setMatrixAt(slot,o.matrix);';
 const massDetail='const buildings=part.complex.map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));';
 const terrainLOD='if(!obj.visible)continue;\n  const idx=near&&d<detail+3410?m.dem.lod0:d<11800&&range<14200?m.dem.lod1:m.dem.far;';
@@ -29,7 +46,7 @@ try{
  let code=new TextDecoder().decode(bin);
  if([hook,loop,decoder,regionGuard,rowMarker,footprintFeed,blockMarker,massMark,massDetail,roadDistrict,roadRegion,massStrip,massDraw,nearbyGuard,facadeDetail,facadePlacement].some(x=>code.split(x).length!==2))throw Error('A21 integration anchor changed');
  code=code.replace(hook,add).replace(loop,'globalThis.a21Nation?.tick?.(),'+loop).replace(decoder,'function studioFootprints(raw,tx,ty,allTaiwan=false){').replace(regionGuard,'if((!allTaiwan&&!inRegion(x,z))||Math.hypot(x,z)<1080)continue;').replace(rowMarker,rowMarker+'if(allTaiwan)owner.rawHeight=height;').replace(footprintFeed,'const selected=surveySelect(pts.filter(row=>!globalThis.A21CountyAudit?.omitAboveGround?.(row,cell.x,cell.y,studioCoords)&&!globalThis.A21TaipeiDetail?.skipLive?.(row,cell.x,cell.y)&&!globalThis.A21KeelungUrban?.maskLive?.(row,cell.x,cell.y)),this.mass),buildings=selected.add;');
- code=code.replace(blockMarker,'const loadedTile={x,z,buildings,roads,areas}; globalThis.A21TaipeiDetail?.filterDistrict?.(loadedTile); globalThis.A21KeelungUrban?.maskDistrict?.(loadedTile); tiles.push(loadedTile);')
+ code=code.replace(blockMarker,'const loadedTile={x,z,buildings,roads,areas}; globalThis.A21MaishuaiClearance?.(loadedTile); globalThis.A21TaipeiDetail?.filterDistrict?.(loadedTile); globalThis.A21KeelungUrban?.maskDistrict?.(loadedTile); tiles.push(loadedTile);')
  .replace(massMark,'rec.skip=globalThis.A21TaipeiDetail?.skipMass?.(mode,x,z,i)||globalThis.A21KeelungUrban?.maskMass?.(mode,x,z,i);if(rec.skip)o.scale.setScalar(.0001);'+massMark)
  .replace(massDetail,'const buildings=part.complex.filter(r=>!r.skip).map(r=>({h:r.h,meta:r.meta,pts:this.points(r)}));if(!buildings.length)return;');
  code=code.replace(roadDistrict,'m.userData.detailRoadPaths=surfaceRoads;'+roadDistrict)
