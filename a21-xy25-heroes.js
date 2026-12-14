@@ -134,44 +134,81 @@ globalThis.A21XY25Heroes=function(api,{b,q,ground,groundAt,project,rect}){
  }
  // Agora Garden: the OSM outline records the swept envelope, not a solid
  // wall. Build a smaller lobby and two projecting wings on each storey.
- const core=ellipse(C,8.6,8.6,24),rise=(H-8.75)/20;
+ // Photo study: staggered triangular facets close a continuous diamond
+ // cylinder. The projection, metre datum and the 20 x 4.5-degree twist
+ // are unchanged; no photograph, mesh or texture is embedded.
+ const rise=(H-8.75)/20,step=PI/10,R=10.05,
+  cream=0xe3d9c4,nickel=0xbab2a5,soffit=0x776e64,rail=0x324045,
+  night=0x1a2934,denim=0x2b4050,sapphire=0x325572,ink=0x182e44,
+  glassCap=0x56748a,slate=0x857f79,hedge=0x385442;
  foot(ellipse(C,16.8,15.8,28),.29,stone);
  base(ellipse(C,14.7,13.9,22),7.65);
- slab(core,7.5,H-.08,smoke);
+ const corePoint=(j,i,dr=0)=>V([C[0]+(R+dr)*cos(j*step),C[1]+(R+dr)*sin(j*step)],7.53+i*(H-7.53)/20);
+ for(let i=0;i<20;i++){
+  for(let j=0;j<20;j++){
+   const u=j+(i%2)*.5,hi=i+1,bl=corePoint(u,i),br=corePoint(u+1,i),
+    tl=corePoint(u-.5,hi),tr=corePoint(u+.5,hi),
+    blue=(i>16&&j%4===2)?glassCap:(i+j)%3?sapphire:denim;
+   q.tri(blue,bl,br,tr,2);q.tri((i+j)%3?ink:sapphire,bl,tr,tl,2);
+   for(const sign of [-.5,.5]){
+    Q(night,corePoint(u-.014,i,.027),corePoint(u+.014,i,.027),corePoint(u+sign+.014,hi,.027),corePoint(u+sign-.014,hi,.027))
+   }
+   if(i%2===0)Q(rail,bl,br,corePoint(u+1,i+.024,.022),corePoint(u,i+.024,.022))
+  }
+ }
  function shrub(pos,y,r,i){
   const A=ellipse(pos,r*.72,r*.72,5),B=ellipse(pos,r,r,5),top=V(pos,y+2.07*r);
   for(let j=0;j<A.length;j++){
    const n=(j+1)%A.length;
-   Q(tree,V(A[j],y),V(A[n],y),V(B[n],y+1.12*r),V(B[j],y+1.12*r));
-   q.tri(i%3?light:tree,V(B[j],y+1.12*r),V(B[n],y+1.12*r),top)
+   Q(hedge,V(A[j],y),V(A[n],y),V(B[n],y+1.12*r),V(B[j],y+1.12*r));
+   q.tri(i%3?tree:light,V(B[j],y+1.12*r),V(B[n],y+1.12*r),top)
   }
  }
  for(let i=0;i<20;i++){
-  const a=(i+1)*PI/40-PI/2+.016,y=7.55+i*rise;
+  const a=(i+1)*PI/40-PI/2+.016,y=7.55+i*rise,
+   attic=i===18,pent=i===19;
   for(const s of [-1,1]){
    const p=basis(C,a+(s<0?PI:0)),r=[[3.7,-7.3],[12,-10.7],[23,-10.4],[30,-8.9],[33.4,-6.6],[34.7,-2.5],[34.3,4.3],[32.1,7.8],[27,9.8],[17.2,10.8],[9.5,10.1],[3.7,7.3]].map(u=>p(...u)),
-    room=scale(r,.813,p(9,0));
-   slab(r,y,y+.44,white);
-   cap(r,y-.013,grey);
+    room=scale(r,pent?.715:attic?.975:.813,p(9,0)),ceiling=pent?H-1.04:y+rise+.01;
+   slab(r,y,y+.41,cream);cap(r,y-.011,soffit);
    faces(room,(f,v,L,j)=>{
-    f((j+i)%4?smoke:glass,y+.44,y+rise,0,0,1,2);
-    const n=Math.max(1,Math.round(L/2.47));
-    for(let j=0;j<n;j++)f(dark,y+.44,y+rise,.05,j/n,j/n+.132/L)
+    f(attic?slate:(j+i)%4?night:denim,y+.41,ceiling,0,0,1,attic?0:2);
+    const n=Math.max(1,Math.round(L/(pent?1.48:2.26)));
+    for(let m=0;m<n;m++)f(attic?soffit:rail,y+.41,ceiling,.039,m/n,m/n+(attic?.058:.115)/L);
+    if(pent)f(night,H-1.92,ceiling,.09)
    });
    faces(r,(f,v,L,j)=>{
-    f(alum,y+.44,y+.62,.014);f(glass,y+.62,y+1.23,.025,0,1,2);
-    f(white,y+1.23,y+1.34,.047)
+    f(nickel,y+.36,y+.58,.017);f(soffit,y+.58,y+.67,.023);
+    if(!attic){
+     const solid=j===0||j===10;
+     f(solid?cream:rail,y+.67,y+1.39,.029,0,1,solid?0:2);
+     f(solid?nickel:cream,y+1.39,y+1.47,.048);
+     if(!solid&&L>4)for(let j=1,n=Math.round(L/2.28);j<n;j++)f(soffit,y+.67,y+1.39,.055,j/n,j/n+.069/L)
+    }
    });
-   for(const [j,u] of [[0,[27.8,7.2]],[1,[30.6,-4.2]],[2,[18.8,-9.1]],[3,[22.8,9.05]]])
-    shrub(p(...u),y+.42,.84+((j+i)%4)*.18,i+j);
-   if(i===19){
-    slab(r,y+rise-.04,y+rise+.51,white);cap(room,y+rise+.54,stone);
-    for(const x of [13,17,21,25])slab(rect(p(x,0),3.65,11,a),y+rise+.51,y+rise+.75,glass);
+   if(!attic){
+    for(const [j,u] of [[0,[27.8,7.2]],[1,[30.6,-4.2]],[2,[18.8,-9.1]],[3,[22.8,9.05]]]){
+     const h=.73+((j*7+i+(s>0?1:0))%5)*.2;
+     shrub(p(...u),y+.42,h,i+j)
+    }
+   }
+   if(!attic&&!pent){
+    // Two contrasting diagonal structural bands are set behind the rail.
+    for(const z of [-1,1])for(const x of [13.4,21.7]){
+     const pt=(u,h,depth)=>V(p(x+u,z*(9.02+depth)),y+h);
+     Q(cream,pt(0,.43,0),pt(1.64,.43,0),pt(4.1,rise,0),pt(2.46,rise,0));
+     Q(soffit,pt(0,.43,0),pt(0,.43,-.68),pt(2.46,rise,-.68),pt(2.46,rise,0))
+    }
+   }else if(pent){
+    const eaves=scale(r,.875,p(8,0));
+    slab(eaves,H-1.08,H-.58,cream);cap(eaves,H-1.095,soffit);
+    slab(scale(eaves,.989,p(8,0)),H-.58,H-.43,nickel);
+    for(const x of [13,17,21,25])slab(rect(p(x,0),3.63,9,a),H-.42,H-.27,glassCap);
    }
   }
  }
- const disc=ellipse(C,11.3,11.3,28);
- slab(disc,H-.83,H,white);cap(ellipse(C,10.42,10.42,28),H+.025,grey);
+ const disc=ellipse(C,R,R,20);
+ cap(disc,H,grey);cap(ellipse(C,9.61,9.61,20),H+.025,nickel);
  return true
 };
 
