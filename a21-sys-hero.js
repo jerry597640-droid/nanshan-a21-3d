@@ -4,6 +4,7 @@
  * 312174837/38/40,1334831338/62. Local control points rounded from public outlines;
  * arc profiles, bay spacing, grades and colors are estimated, not as-built. */
 globalThis.A21SysHero=function(api,{b,q,ground,groundAt,project,rect}){
+ if(b.variant==='xc-council'&&globalThis.A21XYCivicHero)return globalThis.A21XYCivicHero(api,{b,q,ground,groundAt,project,rect});
  const park=b.variant==='sys-gazebo';
  if(!park&&b.variant!=='sys-hall')return false;
  const O=project(b.point),theta=park?.0084:.033,C=Math.cos(theta),S=Math.sin(theta),
@@ -218,3 +219,104 @@ globalThis.A21SysHero=function(api,{b,q,ground,groundAt,project,rect}){
  return true;
 };
 
+
+// The Xinyi and Dome owners are exclusive. Reuse the same council data and
+// renderer while looking north from the park; do not copy or overlay geometry.
+globalThis.A21XinyiDataReady?.then(()=>{
+ const d=globalThis.A21DomeData, council=globalThis.A21XinyiData?.buildings?.find(v=>v.id==='osm-229737339'&&v.variant==='xc-council');
+ if(d&&council&&globalThis.A21XYCivicHero&&!d.buildings.some(b=>b.id===council.id))d.buildings.push(council);
+});
+// Zhongshan Park after its landscape renewal. OSM contributors, ODbL:
+// original greenery polygons, water 228940805 + 18296187, paths in A21DomeData.
+// Tree rhythm, crowns, seats and curb thickness are illustrative.
+(()=>{
+ const main=globalThis.A21SysHero,trees=new Map();
+ const axis=(O,x,z)=>[O[0]+.99945555*x-.032994*z,O[1]+.032994*x+.99945555*z];
+ const inside=([x,z],p)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
+  const [u,v]=p[i],[a,b]=p[j];if((v>z)!==(b>z)&&x<(a-u)*(z-v)/(b-v)+u)r=!r
+ }return r};
+ const lawns=[[[-380.49,-261.95],[-380.0,-276.57],[-391.92,-276.67],[-391.8,-290.76],[-388.53,-290.72],[-388.42,-304.26],[-383.88,-304.22],[-383.89,-303.3],[-372.7,-303.21],[-372.66,-308.7],[-367.35,-308.66],[-367.25,-321.95],[-403.09,-323.17],[-402.52,-340.03],[-382.67,-339.35],[-382.37,-348.23],[-427.98,-349.77],[-430.91,-263.65]],[[-494.3,-265.8],[-477.88,-265.24],[-474.94,-351.35],[-520.23,-352.88],[-520.28,-345.49],[-509.7,-345.48],[-508.63,-308.51],[-517.66,-308.35],[-516.53,-302.49],[-511.76,-284.34],[-516.77,-282.85],[-516.51,-281.97],[-494.13,-270.56]],[[-521.55,-357.05],[-521.3,-363.82],[-519.93,-365.1],[-519.77,-369.28],[-521.05,-370.65],[-520.71,-379.77],[-519.34,-381.09],[-519.18,-385.06],[-520.45,-386.42],[-520.11,-395.73],[-518.74,-397.01],[-518.59,-401.13],[-519.86,-402.49],[-519.63,-408.7],[-572.9,-410.53],[-574.22,-409.31],[-575.27,-381.67],[-576.05,-379.12],[-577.17,-377.2],[-579.08,-375.65],[-579.08,-374.76],[-578.01,-374.75],[-567.38,-384.43],[-562.55,-390.8],[-550.59,-391.71],[-539.18,-387.16],[-534.71,-387.2],[-534.5,-362.98],[-531.97,-362.89],[-532.06,-360.48],[-528.15,-360.33],[-528.26,-357.3]],[[-380.45,-365.96],[-380.15,-374.85],[-381.53,-376.33],[-381.39,-380.33],[-379.92,-381.71],[-379.61,-390.69],[-380.95,-393.23],[-380.84,-396.32],[-379.37,-397.7],[-379.15,-404.27],[-345.17,-403.12],[-345.61,-390.2],[-351.05,-390.38],[-351.11,-388.65],[-356.7,-388.84],[-356.9,-382.79],[-351.53,-382.61],[-353.08,-351.63],[-369.49,-352.45],[-369.7,-346.08],[-374.35,-346.23],[-374.15,-352.25],[-380.91,-352.47],[-380.68,-359.25],[-382.06,-360.59],[-381.93,-364.52]],[[-473.93,-277.51],[-474.35,-265.12],[-477.88,-265.24],[-474.94,-351.35],[-471.42,-351.23],[-471.9,-337.18],[-473.86,-337.25],[-474.0,-333.27],[-472.03,-333.21],[-472.85,-309.33],[-474.81,-309.4],[-474.95,-305.42],[-472.98,-305.36],[-473.8,-281.48],[-475.75,-281.55],[-475.89,-277.57]],[[-431.9,-331.85],[-432.71,-307.98],[-430.83,-307.92],[-430.97,-303.94],[-432.85,-304.0],[-433.66,-280.13],[-431.78,-280.07],[-431.92,-276.09],[-433.8,-276.16],[-434.22,-263.76],[-430.91,-263.65],[-427.98,-349.77],[-431.28,-349.88],[-431.76,-335.83],[-429.88,-335.76],[-430.01,-331.79]],[[-439.41,-291.28],[-440.34,-263.97],[-437.3,-263.87],[-436.36,-291.18]],[[-435.34,-321.01],[-434.42,-348.15],[-437.47,-348.25],[-438.39,-321.12]],[[-470.34,-292.33],[-471.27,-265.01],[-468.31,-264.91],[-467.38,-292.23]],[[-466.36,-322.06],[-465.44,-349.19],[-468.39,-349.29],[-469.32,-322.16]],[[-438.45,-319.13],[-439.34,-293.27],[-436.3,-293.17],[-435.41,-319.03]],[[-467.31,-294.21],[-466.42,-320.07],[-469.39,-320.18],[-470.27,-294.31]]];
+ let park,last;
+ main.sync=(api,on)=>{
+  if(!on){for(const [mesh,rows] of trees){for(const [i,m] of rows)mesh.setMatrixAt(i,m);mesh.instanceMatrix.needsUpdate=true}trees.clear();park=null;last=null;return}
+  const grp=api.manager.scene.getObjectByName('OSM_Greenery');
+  if(!grp||park===grp&&last===grp.children.length)return;
+  const d=globalThis.A21DomeData,pr=p=>api.geoToWorld(...p),o=pr(d.buildings.find(b=>b.variant==='sys-hall').point);
+  const ponds=d.surfaces.slice(0,2).map(v=>v.ring.map(pr));
+  for(const m of grp.children){
+   // Only touch the native estimated trunk/crown pair, not surveyed trees.
+   if(!m.isInstancedMesh||m.count!==1205||trees.has(m))continue;
+   const rows=[],mat=m.matrix.clone();
+   for(let i=0;i<m.count;i++){
+    m.getMatrixAt(i,mat);const X=mat.elements[12],Z=mat.elements[14],dx=X-o[0],dz=Z-o[1];
+    if(dx>80||dx< -230||dz<35||dz>250)continue;
+    const x=.99945555*dx+.032994*dz,z=.99945555*dz-.032994*dx;
+    if(!(Math.abs(x)<27&&z>50&&z<236||Math.abs(x)<68&&z>65&&z<143||ponds.some(p=>inside([X,Z],p))))continue;
+    rows.push([i,mat.clone()]);mat.elements[13]=-80;m.setMatrixAt(i,mat);
+   }
+   if(rows.length){m.instanceMatrix.needsUpdate=true;trees.set(m,rows)}
+  }
+  park=grp;last=grp.children.length;
+ };
+ main.landscape=(api,{q,height,project,D})=>{
+  const O=project(D.buildings.find(b=>b.variant==='sys-hall').point),loc=(x,z)=>axis(O,x,z);
+  // The local legacy map's flat infill and park are at -0.02 / +0.07,
+  // while the DEM reads -0.30 here. Never let the original base bury water.
+  const g=p=>Math.max(.215,height(...p)+.135),v=(p,y)=>[p[0],g(p)+y,p[1]];
+  const box=(x,z,w,h)=>[loc(x-w/2,z-h/2),loc(x+w/2,z-h/2),loc(x+w/2,z+h/2),loc(x-w/2,z+h/2)];
+  const flat=(x,z,w,l,h,c)=>q.polygon(c,box(x,z,w,l),[],p=>g(p)+h,2);
+  const slab=(x,z,w,l,a,b,c)=>q.solid(c,box(x,z,w,l),p=>g(p)+b,p=>g(p)+a);
+  // Paved central axis and open apron; preserve the original hall stairs.
+  const stone=0xc5bfb4,border=0x9e9b94,block=0xb4b0a9;
+  flat(0,107.25,134,71.5,0,block);
+  flat(0,187.8,40.3,89.6,0,stone);
+  for(let i=0;i<15;i++)flat(0,144+i*6,40,.24,.022,border);
+  for(const s of [-1,1]){
+   flat(s*18.5,187.5,.35,89,.026,border);
+   flat(s*13.3,187.5,.37,89,.026,border);
+   flat(s*35,106,.51,68,.022,stone);
+   for(const z of [160,188,216]){
+    for(const k of [-1,1])slab(s*21,z+k*.8,.53,.21,0,.45,0x6a6964);
+    slab(s*21,z,.67,2.45,.42,.53,0x97745a)
+   }
+  }
+  for(const p of lawns)q.polygon(0x759556,p,[],a=>g(a)+.042,2);
+  const line=(a,b,w,y,c)=>{
+   const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<.01)return;
+   const t=(p,k)=>v([p[0]+k*dz*w/l,p[1]-k*dx*w/l],y);
+   q.quad(c,t(a,1),t(b,1),t(b,-1),t(a,-1),2)
+  };
+  for(const f of D.paths){
+   const p=f.pts?.map(project);if(!p)continue;
+   for(let j=1;j<p.length;j++)if([p[j-1],p[j]].every(([x,z])=>x>O[0]-231&&x<O[0]-63&&z>O[1]+126&&z<O[1]+228))line(p[j-1],p[j],.83,.05,stone)
+  }
+  for(const a of D.surfaces.slice(0,2)){
+   const pool=a.id==='dome-w228940805',p=a.ring.map(project),holes=a.holes.map(r=>r.map(project));
+   if(p.some(t=>!Number.isFinite(g(t))))continue;
+   q.polygon(pool?0x458688:0x4b7974,p,holes,t=>g(t)+.069,2);
+   for(let i=0;i<p.length;i++){
+    const a=p[i],b=p[(i+1)%p.length];
+    line(a,b,pool?.68:.32,.17,pool?0xe1dfd7:0x827d6e);
+    if(pool)q.quad(border,v(a,.14),v(b,.14),v(b,.035),v(a,.035))
+   }
+   for(const r of holes)q.polygon(0x617e51,r,[],a=>g(a)+.103);
+  }
+  // Align paired allées with mapped planting strips, keeping the two paths clear.
+  for(const s of [-1,1])for(let row=0;row<2;row++)for(let i=0;i<12;i++){
+   const x=s*(row?22.28:15.45),z=148.4+i*7.17+(row?1.7:0),t=loc(x,z),Y=g(t);
+   if(!Number.isFinite(Y))continue;
+   const r=2.31+.31*Math.cos(8*i+s*2+row),dy=5.35+.39*Math.sin(i+row*9);
+   const ring=(R,h)=>Array.from({length:8},(_,j)=>[t[0]+R*Math.cos(j*Math.PI/4),Y+h,t[1]+R*Math.sin(j*Math.PI/4)]);
+   const trunk=ring(.17,0).map(([x,y,z])=>[x,z]);
+   q.solid(0x6a5542,trunk,()=>Y+dy,()=>Y-.15);
+   const a=ring(r*.69,dy-r*.74),b=ring(r,dy),c=ring(r*.73,dy+r*.70);
+   for(let j=0;j<8;j++){
+    const k=(j+1)%8;
+    q.tri(0x426745,a[j],a[k],v(t,dy-r*.92));
+    q.quad(0x426745,a[j],a[k],b[k],b[j]);
+    q.quad((i+j)%3?0x58804b:0x648d54,b[j],b[k],c[k],c[j]);
+    q.tri(0x739755,c[j],c[k],v(t,dy+r))
+   }
+  }
+ };
+})();

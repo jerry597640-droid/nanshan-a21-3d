@@ -15,8 +15,8 @@ if(has(p,x,z)){t++;if(has(q,x,z))a++}
 }return t?a/t:0}
 const fixed={station:[0xc7b9ad,0x925044,0x29393d,0x6d6059,0xe1d4c6],bus:[0xabb0b0,0x79878e,0x32464e,0x757e82,0xced1ce],office:[0xc4bab0,0xa49e95,0x405861,0x777b78,0xd3c9bc],historic:[0xc4b19a,0x975b47,0x464f4c,0x665b55,0xe2cead],shop:[0xc8bfad,0xb39f85,0x4f5552,0x77736b,0xdcd0bc],canopy:[0xc8c9c4,0x949f9f,0x54717d,0x747d80,0xd8dad4]};
 function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()=>true}){
- const isPres=regionID==='pres',isStation=regionID==='tpc',isXinyi=regionID==='xinyi',isDaan=regionID==='daan',isNorth=regionID==='north',isTaocity=regionID==='taocity',isWanhua=regionID==='wanhua',isMiramar=regionID==='miramar',isSci=regionID==='sci',isTcSeven=regionID==='tc7',outRegion=isSci||isTcSeven,isZsPhoto=regionID==='zsphoto',isDome=regionID==='dome',el=k=>document.getElementById(regionID+'-'+k);
- const D=({pres:globalThis.A21PresData,tpc:globalThis.A21TpCoreData,xinyi:globalThis.A21XinyiData,daan:globalThis.A21DaanData,dome:globalThis.A21DomeData,north:globalThis.A21NorthPhotoData,taocity:globalThis.A21TaocityPhotoData,wanhua:globalThis.A21WanhuaPhotoData,zsphoto:globalThis.A21ZsPhotoData,sci:globalThis.A21SciPhotoData,tc7:globalThis.A21TcSevenPhotoData,miramar:globalThis.A21MiramarPhotoData})[regionID];if(!D||!el('panel'))return null;
+ const isPres=regionID==='pres',isStation=regionID==='tpc',isXinyi=regionID==='xinyi',isDaan=regionID==='daan',isNorth=regionID==='north',isTaocity=regionID==='taocity',isWanhua=regionID==='wanhua',isMiramar=regionID==='miramar',isMinsheng=regionID==='minsheng',isSci=regionID==='sci',isTcSeven=regionID==='tc7',outRegion=isSci||isTcSeven,isZsPhoto=regionID==='zsphoto',isDome=regionID==='dome',el=k=>document.getElementById(regionID+'-'+k);
+ const D=({pres:globalThis.A21PresData,tpc:globalThis.A21TpCoreData,xinyi:globalThis.A21XinyiData,daan:globalThis.A21DaanData,dome:globalThis.A21DomeData,north:globalThis.A21NorthPhotoData,taocity:globalThis.A21TaocityPhotoData,wanhua:globalThis.A21WanhuaPhotoData,zsphoto:globalThis.A21ZsPhotoData,sci:globalThis.A21SciPhotoData,tc7:globalThis.A21TcSevenPhotoData,miramar:globalThis.A21MiramarPhotoData,minsheng:globalThis.A21Minsheng51Data})[regionID];if(!D||!el('panel'))return null;
  const SHOT=isStation?globalThis.A21TpShot:null;
  const m=api.manager,{Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial}=api, pr=p=>api.geoToWorld(...p), root=new Group(), fac=new Group(), context=new Group(), buildings=new Group(), roads=new Group();
  root.name=D.rootName||(isPres?'總統府｜凱達格蘭大道':'臺北車站｜中山北路 × 市民大道');context.name='臺北沿線｜周邊公開外框';buildings.name='臺北沿線｜詳模';fac.name='臺北沿線｜停車與交通設施';roads.name='臺北沿線｜道路設施與立體分層';const scenery=new Group();scenery.name='逸仙公園與市民大道｜景觀與鋪面';root.add(buildings,context,roads,fac,scenery);m.scene.add(root);root.visible=false;
@@ -71,7 +71,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   const q=g, topY=()=>top, y0=()=>hg;
   // Distant fill uses source silhouettes and classified colors; window grids
   // are reserved for surrounding focus rows rather than every filled tile.
-  if(mode==='context'&&(isWanhua||isZsPhoto||isMiramar||outRegion)&&type!=='canopy'){
+  if(mode==='context'&&(isWanhua||isZsPhoto||isMiramar||isMinsheng||outRegion)&&type!=='canopy'){
    q.polygon(roof,b.p,b.holes,topY);
    for(const ring of [b.p,...b.holes])for(let i=0;i<ring.length;i++){
     const a=ring[i],v=ring[(i+1)%ring.length];
@@ -90,11 +90,12 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   if(isXinyi&&mode==='focus'){const options={b,q,ground:hg,groundAt:height,top,height,project:pr,rect,mode};
     if(globalThis.A21XY25Heroes?.(api,options)||globalThis.A21XYCivicHero?.(api,options)||globalThis.A21XyFoothill?.draw?.(api,options))return true;
   }
-  if((isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||outRegion)&&mode==='focus'){
+  if((isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||isMinsheng||outRegion)&&mode==='focus'){
    const opts={b,q,ground:hg,groundAt:height,top,height,project:pr,rect,mode};
    if(isNorth&&(globalThis.A21Yuanshan?.draw?.(api,opts)||globalThis.A21JianRiver?.draw?.(api,opts)||globalThis.A21TamsuiWest?.draw?.(api,opts)))return true;
    if(isTaocity&&globalThis.A21TaoStation?.draw?.(api,opts))return true;
    if(isMiramar&&globalThis.A21Miramar?.draw?.(api,opts))return true;
+   if(isMinsheng&&globalThis.A21Minsheng51?.draw?.(api,opts))return true;
    if(isWanhua&&(globalThis.A21WanhuaHeroes?.draw?.(api,opts)||globalThis.A21WanhuaSite?.draw?.(api,opts)||globalThis.A21WanhuaGarage?.draw?.(api,opts)))return true;
    if(isSci&&globalThis.A21ScienceMuseum?.draw?.(api,opts))return true;
    if(isTcSeven&&globalThis.A21TcSeven?.draw?.(api,opts))return true;
@@ -154,8 +155,8 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
  }
  const nearbyMesh=()=>{
   const k=[];for(const o of m.region?.urban?.children||[])if(o.visible&&o.userData?.survey?.rows?.length)k.push([o,o.userData.survey.rows]);
-  if(m.district?.root?.visible&&m.district?.blocks?.visible)for(const r of m.district.rows||[])if(r.buildings?.visible){const rows=(isDome||isXinyi||isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar)?r.domeSourceRows:r.buildingRows;if(rows?.length)k.push([r.buildings,rows]);}
-  if(isDome||isXinyi||isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar)for(const c of m.studio?.live?.cells?.values()||[])if(c.obj?.visible&&c.domeSourceRows?.length)k.push([c.obj,c.domeSourceRows]);
+  if(m.district?.root?.visible&&m.district?.blocks?.visible)for(const r of m.district.rows||[])if(r.buildings?.visible){const rows=(isDome||isXinyi||isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||isMinsheng)?r.domeSourceRows:r.buildingRows;if(rows?.length)k.push([r.buildings,rows]);}
+  if(isDome||isXinyi||isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||isMinsheng)for(const c of m.studio?.live?.cells?.values()||[])if(c.obj?.visible&&c.domeSourceRows?.length)k.push([c.obj,c.domeSourceRows]);
   return k
  };
  const legacySources=()=>[
@@ -194,7 +195,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   domeLegacyMass.clear();domeMaskPoll=0
  }
  function syncDomeMass(now){
-  if(!isDome&&!isXinyi&&!isDaan&&!isNorth&&!isTaocity&&!isWanhua&&!isZsPhoto&&!isMiramar)return;
+  if(!isDome&&!isXinyi&&!isDaan&&!isNorth&&!isTaocity&&!isWanhua&&!isZsPhoto&&!isMiramar&&!isMinsheng)return;
   if(!siteOK||!buildOn){if(domeLegacyMass.size)releaseDomeMass();return}
   if(now<domeMaskPoll)return;domeMaskPoll=now+1350;
   const mL=m.studio?.mass;
@@ -290,16 +291,16 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   for(const b of rows){
    if(isXinyi&&['xy-101','xy-ns','xy-breeze'].includes(b.variant)&&typeof globalThis.A21XinyiTowers!=='function')continue;
    if((isDome||(isXinyi&&b.sharedPrevious))&&((b.heroModule==='dome'&&typeof globalThis.A21DomeHero!=='function')||(b.heroModule==='sys'&&typeof globalThis.A21SysHero!=='function')))continue;
-   const xyHero=((isDaan||isDome||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||outRegion)&&b.replace===true)||isXinyi&&(b.replace===true||['xy-101','xy-ns','xy-breeze'].includes(b.variant));
+   const xyHero=((isDaan||isDome||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||isMinsheng||outRegion)&&b.replace===true)||isXinyi&&(b.replace===true||['xy-101','xy-ns','xy-breeze'].includes(b.variant));
    if(!xyHero&&overlaps(b,b.style==='canopy'?.75:.22))continue;
    const hits=[...lookup(b.b)].filter(r=>coverage(r.p,b.p)>.39||coverage(b.p,r.p)>.44);
    const main=isPres&&b.variant==='pres-main'||xyHero;
    const usable=main?hits.filter(r=>coverage(r.p,b.p)>.59):hits;
    if(usable.some(r=>(!main&&coverage(r.p,b.p)<.66)||r.mesh.userData?.survey?.pending)||!main&&!hits.length&&staticOccupancy(b))continue;
-   const individual=main&&(!(isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||outRegion)||(b.name&&!b.photoFacade))?new Group():null;
+   const individual=main&&(!(isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||isMinsheng||outRegion)||(b.name&&!b.photoFacade))?new Group():null;
    const writer=individual?batch(individual):group;
    if(!make(b,writer,'focus')){pending++;continue}
-   if(individual){individual.name=xyHero?(isXinyi?'信義地標公開外觀｜':isDome?'雙地標街廓｜':isNorth?'北臺北公開外觀｜':isTaocity?'桃園站區公開外觀｜':isWanhua?'艋舺街廓｜':isZsPhoto?'中山街廓｜':isMiramar?'美麗華街廓｜':isSci?'臺中科博館｜':isTcSeven?'臺中七期｜':'大安地標公開外觀｜')+String(b.name||b.id):'總統府公開外觀｜中央塔樓與雙天井';individual.userData.a21FocusId=b.id;writer.finish();buildings.add(individual)}
+   if(individual){individual.name=xyHero?(isXinyi?'信義地標公開外觀｜':isDome?'雙地標街廓｜':isNorth?'北臺北公開外觀｜':isTaocity?'桃園站區公開外觀｜':isWanhua?'艋舺街廓｜':isZsPhoto?'中山街廓｜':isMiramar?'美麗華街廓｜':isMinsheng?'民生街廓｜':isSci?'臺中科博館｜':isTcSeven?'臺中七期｜':'大安地標公開外觀｜')+String(b.name||b.id):'總統府公開外觀｜中央塔樓與雙天井';individual.userData.a21FocusId=b.id;writer.finish();buildings.add(individual)}
    total++;chosen.push(b);shownIDs.push(b.id);
    for(const r of usable){if(!hide.has(r.mesh))hide.set(r.mesh,new Set());hide.get(r.mesh).add(r.row)}
   }
@@ -361,7 +362,9 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   if(isTaocity)globalThis.A21TaoStation?.landscape?.(api,{q,height,project:pr,D});
   if(isSci)globalThis.A21ScienceMuseum?.landscape?.(api,{q,height,project:pr,D});
   if(isTcSeven)globalThis.A21TcSeven?.landscape?.(api,{q,height,project:pr,D});
+  if(isDome)globalThis.A21SysHero?.landscape?.(api,{q,height,project:pr,D});
   if(isMiramar)globalThis.A21Miramar?.landscape?.(api,{q,height,project:pr,D});
+  if(isMinsheng)globalThis.A21Minsheng51?.landscape?.(api,{q,height,project:pr,D});
   if(isWanhua){const t={q,height,project:pr,D};globalThis.A21WanhuaSite?.landscape?.(api,t);globalThis.A21WanhuaHeroes?.landscape?.(api,t);}
   if(isZsPhoto){const t={q,height,project:pr,D};globalThis.A21ZhongshanSchools?.landscape?.(api,t);globalThis.A21ZhongshanNorth?.landscape?.(api,t);}
   if(isDaan){const y={q,height,project:pr,D};globalThis.A21Rongjin?.landscape?.(api,y);globalThis.A21NtnuSouth?.landscape?.(api,y);globalThis.A21FuheBridge?.landscape?.(api,y);globalThis.A21TaipeiArena?.landscape?.(api,y);globalThis.A21CkHero?.landscape?.(api,y);globalThis.A21CkNtnu?.landscape?.(api,y);globalThis.A21CkEast?.landscape?.(api,y);globalThis.A21DaCulture?.landscape?.(api,y);globalThis.A21DaRenai?.landscape?.(api,y);globalThis.A21DaSuccess?.landscape?.(api,y);}
@@ -415,7 +418,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
    }
    // Xinyi: the survey points are public; dimensions, trim and inactive lenses are illustrative.
    // A YouBike sign at a registered station point, not a dock count or live availability.
-   if((isDome||isXinyi||isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||outRegion)&&f.kind==='bike'&&f.render!==false){
+   if((isDome||isXinyi||isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||isMinsheng||outRegion)&&f.kind==='bike'&&f.render!==false){
     const post=(dx,dz,w,l,lo,hi,c)=>q.solid(c,rect([x+dx,z+dz],w,l),()=>g+hi,()=>g+lo);
     post(0,0,.12,.12,-.1,2.12,0x394f53);post(0,0,.68,.13,1.69,2.23,0xe9802a);
     post(0,0,.68,.135,1.69,1.75,0x9cba3f);
@@ -434,7 +437,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
     }
     facCount++;continue;
    }
-   if((isXinyi||isDome||isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||outRegion)&&((park&&(f.entrance||f.surface)&&f.render!==false)||f.kind==='signal'||(f.kind==='bus'&&!f.shelter))){
+   if((isXinyi||isDome||isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||isMinsheng||outRegion)&&((park&&(f.entrance||f.surface)&&f.render!==false)||f.kind==='signal'||(f.kind==='bus'&&!f.shelter))){
     const sign=(pt)=>{
      const y=height(...pt);if(!Number.isFinite(y))return;
      const [a,b]=pt;
@@ -548,6 +551,9 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   q.finish()
  }
  const shots=!isStation?[]:[
+  {id:'photo-49',name:'照片 49｜臺北車站南面、紅瓦與採光頂',point:[121.51704,25.04719],d:149,approach:[-.303,1.48],targetAbove:13,note:'從站前廣場望向臺北車站與市民大道。紅色斜屋面、淺色斜脊、中央橫帶採光頂依照片與交通部公開外觀資料重整。保留原高架、廣場與站體。屋頂尺寸與色調為視覺近似。',source:'https://www.motc.gov.tw/201409050001/app/data/doc?detailNo=1440945455801307136&id=1374&module=daownload&serno=9f210c1d-78b9-470f-90cb-6c27369188d1&type=s#page=10'},
+  {id:'r5',name:'中山地下街 R5｜長安西路電梯',point:[121.5201907,25.0508086],d:84,approach:[-.19,1.08],targetAbove:1.7,note:'捷運官方導覽將 R5 標在長安西路。此處定位公開電梯點，不重建立體出入口或地下通道。',source:'https://web.metro.taipei/c/img/ZhongshanMetroMall.pdf#page=1'},
+
   {id:'shot',name:'截圖視角｜市民高架、逸仙公園與街廓',point:[121.52095,25.04834],d:217,approach:[-1.24,-.55],note:'同一張原 A21 地圖。截圖用於定位和觀感比對；屋頂配色及近景細節依公開輪廓與材質分類示意。'},
   {id:'towers',name:'截圖近景｜中山北路雙塔與行一停車場',point:[121.52120,25.04849],d:143,approach:[-1.23,-.56],note:'兩棟大樓保留各自輪廓與外牆。行一大客車場車輛與標線是場景示意，不代表即時停車。'},
   {id:'park',name:'逸仙公園｜步道、植栽與市民大道',point:[121.52016,25.04779],d:76,approach:[-.78,-.68],note:'保留梅屋敷、水池和步橋。步道寬、植栽高度、屋頂材質近似，非測繪。',source:'https://pkl.gov.taipei/News_Content.aspx?n=43E05059FCC72525&s=589D48A27524811A'}
@@ -573,7 +579,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   document.getElementById('native-national-panel').open=true;
   el('note').textContent=v.note||D.site.note;
   const links=el('links');links.replaceChildren();
-  const pose=(isXinyi||isDaan||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||outRegion)&&v.id.startsWith('photo-')&&v.approach?{bearing:(Math.atan2(-v.approach[0],v.approach[1])*180/Math.PI+360)%360,tilt:Math.atan(Math.hypot(...v.approach))*180/Math.PI,d:Math.round(v.d*Math.hypot(1,...v.approach))}:null;
+  const pose=v.id.startsWith('photo-')&&v.approach?{bearing:(Math.atan2(-v.approach[0],v.approach[1])*180/Math.PI+360)%360,tilt:Math.atan(Math.hypot(...v.approach))*180/Math.PI,d:Math.round(v.d*Math.hypot(1,...v.approach))}:null;
   const earth='https://earth.google.com/web/@'+v.point[1].toFixed(6)+','+v.point[0].toFixed(6)+',0a,'+(pose?.d??(v.id==='site'?640:280))+'d,35y,'+(pose?.bearing.toFixed(1)??0)+'h,'+(pose?.tilt.toFixed(1)??53)+'t,0r';
   for(const [i,url,label] of [[0,v.source,'圖資／外觀來源'],[1,earth,'Google Earth 同點']]){
    if(typeof url!=='string'||!url.startsWith('https://'))continue;
@@ -593,11 +599,12 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
  function update(force=false){
   const now=performance.now();if(!force&&now<last)return;last=now+530;
   const t=m.controls.target,d=m.camera.position.distanceTo(t);
-  inside=owns(t.x,t.z)&&Math.hypot(t.x-local[0],t.z-local[1])<(isNorth?4160:isTaocity?1720:isWanhua?1570:isZsPhoto?2150:isMiramar?2150:outRegion?2900:isDaan?3520:isXinyi?1820:1120)&&d<2400&&!m.studio?.rail?.isolated&&!(isTaocity&&m.studio?.rail?.active&&m.studio.rail.line?.line?.id==='TRA');
+  inside=owns(t.x,t.z)&&Math.hypot(t.x-local[0],t.z-local[1])<(isNorth?4160:isTaocity?1720:isWanhua?1570:isZsPhoto?2150:(isMiramar||isMinsheng)?2150:outRegion?2900:isDaan?3520:isXinyi?1820:1120)&&d<2400&&!m.studio?.rail?.isolated&&!(isTaocity&&m.studio?.rail?.active&&m.studio.rail.line?.line?.id==='TRA');
   siteOK=inside&&Number.isFinite(height(...local));root.visible=siteOK;
   buildings.visible=context.visible=siteOK&&buildOn;
   roads.visible=siteOK&&roadsOn;fac.visible=siteOK&&facOn;scenery.visible=siteOK&&facOn&&lookOn;
   if(isStation)globalThis.A21TpStationExtras?.(api,sitesOn());
+  if(isDome)globalThis.A21SysHero?.sync?.(api,siteOK&&facOn);
   if(!siteOK){if(outRegion)(isSci?globalThis.A21ScienceMuseum:globalThis.A21TcSeven)?.sync?.(api,false,rows,shownIDs);if(domeLegacyMass.size)releaseDomeMass();if(authoredMasks.size)releaseAuthored();if(masks.size)restore();if(courtMasks.size)releaseCourt();seen=false;lastG='';csig='';writes();return;}
   const ss=[...new Set([D.site.point,...(D.terrainProbes||[])])].map(pr).map(p=>sign(...p)).join('|')+(outRegion?'|'+terrainEpoch():'');
   if(ss!==lastG||!seen){lastG=ss;seen=true;rebuildF();}
@@ -614,6 +621,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
    if(k!==roadKey){roadKey=k;rebuildR()}
   }
   if(outRegion)(isSci?globalThis.A21ScienceMuseum:globalThis.A21TcSeven)?.sync?.(api,siteOK&&buildOn,rows,shownIDs);
+  if(isStation&&m.studio?.stationBuildings)api.syncStationEnvelopes?.();
   syncAuthored();syncDomeMass(now);protectCourts(now);
   writes()
  }
@@ -621,6 +629,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   if(!inside&&!siteOK&&!masks.size){if(focusID!=='site')writes();return}
   inside=siteOK=false;root.visible=false;restore();releaseCourt();releaseAuthored();releaseDomeMass();seen=false;lastG='';csig='';last=0;
   if(isStation)globalThis.A21TpStationExtras?.(api,false);
+  if(isDome)globalThis.A21SysHero?.sync?.(api,false);
   if(outRegion)(isSci?globalThis.A21ScienceMuseum:globalThis.A21TcSeven)?.sync?.(api,false,rows,shownIDs);
   writes();
  }

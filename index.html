@@ -99,11 +99,11 @@
     <script src="./a21-xy-neighbors.js?v=xinyi1" defer></script>
     <script src="./a21-daan-style.js?v=xinyi1" defer></script>
     <script src="./a21-xy-river.js?v=ms-clear1" defer></script>
-    <script src="./a21-dome-data.js?v=dome1" defer></script>
+    <script src="./a21-dome-data.js?v=taipei-photo49" defer></script>
     <script src="./a21-dome-hero.js?v=dome1" defer></script>
-    <script src="./a21-sys-hero.js?v=dome1" defer></script>
+    <script src="./a21-sys-hero.js?v=taipei-photo49" defer></script>
     <script src="./a21-dome-blocks.js?v=dome1" defer></script>
-    <script src="./a21-tpcore.js?v=wanhua-zs1" defer></script>
+    <script src="./a21-tpcore.js?v=taipei-photo49" defer></script>
     <script src="./a21-tao-isolate.js?v=footprint-fix1" defer></script>
     <script src="./a21-legacy-components.js?v=footprint-fix1" defer></script>
     <script src="./a21-yuan-tao-data.js?v=north-tao1" defer></script>
@@ -120,9 +120,11 @@
     <script src="./a21-sciencemuseum.js?v=wanhua-zs1" defer></script>
     <script src="./a21-tc7.js?v=wanhua-zs1" defer></script>
     <script src="./a21-miramar.js?v=wanhua-zs1" defer></script>
-    <script src="./a21-national.js?v=wanhua-zs1" defer></script>
+    <script src="./a21-minsheng51-data.js?v=taipei-photo49" defer></script>
+    <script src="./a21-minsheng51.js?v=taipei-photo49" defer></script>
+    <script src="./a21-national.js?v=taipei-photo49" defer></script>
     <script src="./a21-google3d.js?v=google3d2" defer></script>
-    <script type="module" src="./a21-national-launch.js?v=wanhua-zs1"></script>
+    <script type="module" src="./a21-national-launch.js?v=taipei-photo49"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-BypGkfDH.css">
     <link rel="stylesheet" href="./assets/a21-day-082c27970c.css">
     <link rel="stylesheet" href="./assets/area-02ff80aae0.css">
@@ -283,7 +285,7 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
           <details class="county-audit" id="dome-panel">
             <summary>國父紀念館 × 臺北大巨蛋｜松菸街廓 3D</summary>
             <select id="dome-select" aria-label="國父紀念館與大巨蛋周邊定位"></select>
-            <div class="nation-buttons"><button type="button" id="dome-site" data-scene="site">南側雙地標</button><button type="button" id="dome-north" data-scene="north">市民大道側</button><button type="button" id="dome-hall" data-scene="hall">國父紀念館</button><button type="button" id="dome-stadium" data-scene="stadium">大巨蛋</button><button type="button" id="dome-songyan" data-scene="songyan">松菸</button><button type="button" id="dome-parking" data-scene="parking">停車</button></div>
+            <div class="nation-buttons"><button type="button" id="dome-site" data-scene="site">南側雙地標</button><button type="button" data-scene="photo-50">照片 50・國父紀念館與大巨蛋</button><button type="button" id="dome-north" data-scene="north">市民大道側</button><button type="button" id="dome-hall" data-scene="hall">國父紀念館</button><button type="button" id="dome-stadium" data-scene="stadium">大巨蛋</button><button type="button" id="dome-songyan" data-scene="songyan">松菸</button><button type="button" id="dome-parking" data-scene="parking">停車</button></div>
             <div class="nation-buttons"><button id="dome-buildings" type="button" aria-pressed="true">建物外觀</button><button id="dome-facilities" type="button" aria-pressed="true">公共設施與停車</button><button id="dome-roads" type="button" aria-pressed="true">道路標線</button><button id="dome-google" type="button">Google 3D 對照</button></div>
             <div id="dome-status" role="status"></div><small id="dome-note"></small><small id="dome-links"></small><small id="dome-sources"></small>
           </details>
@@ -322,6 +324,13 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
             <div class="nation-buttons"><button type="button" data-scene="photo-41">照片 41・市政府、捷運與夏綠地</button> <button type="button" data-scene="photo-42">照片 42・秋紅谷、市政與潮洋</button> <button type="button" data-scene="photo-43">照片 43・潮洋、國一及筏子溪</button></div>
             <div class="nation-buttons"><button id="tc7-buildings" type="button" aria-pressed="true">建物外觀</button><button id="tc7-facilities" type="button" aria-pressed="true">公共設施與停車</button><button id="tc7-roads" type="button" aria-pressed="true">道路標線</button><button id="tc7-google" type="button">Google 3D 對照</button></div>
             <div id="tc7-status" role="status"></div><small id="tc7-note"></small><small id="tc7-links"></small><small id="tc7-sources"></small>
+          </details>
+          <details class="county-audit" id="minsheng-panel">
+            <summary>松山民生社區與新東公園｜3D 街廓</summary>
+            <select id="minsheng-select" aria-label="民生社區視角"></select>
+            <div class="nation-buttons"><button type="button" data-scene="photo-51">照片 51・民生社區與河岸</button></div>
+            <div class="nation-buttons"><button id="minsheng-buildings" type="button" aria-pressed="true">建物外觀</button><button id="minsheng-facilities" type="button" aria-pressed="true">公共設施與停車</button><button id="minsheng-roads" type="button" aria-pressed="true">道路標線</button><button id="minsheng-google" type="button">Google 3D 對照</button></div>
+            <div id="minsheng-status" role="status"></div><small id="minsheng-note"></small><small id="minsheng-links"></small><small id="minsheng-sources"></small>
           </details>
           <details class="county-audit" id="miramar-panel">
             <summary>美麗華、劍南路站與美堤｜3D 街廓</summary>
@@ -362,12 +371,12 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
           <details class="county-audit" id="tpc-panel">
             <summary>臺北車站 × 中山北路 × 市民大道｜街區近景</summary>
             <select id="tpc-select" aria-label="臺北車站與市民大道定位"></select>
-            <div class="nation-buttons"><button id="tpc-site" type="button">街區全景</button><button id="tpc-shot" type="button">截圖視角</button><button id="tpc-towers" type="button">雙塔近景</button><button id="tpc-park" type="button">逸仙公園</button><button id="tpc-main" type="button">臺北車站</button><button id="tpc-bus" type="button">臺北轉運站</button><button id="tpc-junction" type="button">中山北路口</button><button id="tpc-parking" type="button">站區停車</button></div>
+            <div class="nation-buttons"><button id="tpc-site" type="button">街區全景</button><button id="tpc-shot" type="button">截圖視角</button><button id="tpc-towers" type="button">雙塔近景</button><button id="tpc-park" type="button">逸仙公園</button><button id="tpc-main" type="button">臺北車站</button><button type="button" data-scene="photo-49">照片 49・臺北車站南面</button><button id="tpc-bus" type="button">臺北轉運站</button><button id="tpc-junction" type="button">中山北路口</button><button id="tpc-parking" type="button">站區停車</button></div>
             <div class="nation-buttons"><button id="tpc-buildings" type="button" aria-pressed="true">建物細節</button><button id="tpc-facilities" type="button" aria-pressed="true">交通與停車設施</button><button id="tpc-roads" type="button" aria-pressed="true">道路標線</button><button id="tpc-look" type="button" aria-pressed="true">街區屋頂與景觀</button><button id="tpc-google" type="button">Google 3D 對照</button></div>
             <div id="tpc-status" role="status"></div><small id="tpc-note"></small><small id="tpc-links"></small><small id="tpc-sources"></small>
           </details>
           <details class="county-audit" id="detail3d-panel"><summary>全區近景｜建築、道路、設施與鐵路 3D</summary>
-            <select id="detail3d-place" aria-label="全區近景 3D 快速定位"><option value="">快速定位</option><option value="taipei">大台北｜台北車站</option><option value="tpcore">臺北車站 × 中山北路 × 市民大道</option><option value="pres">總統府 × 凱達格蘭大道</option><option value="xinyi">信義區｜市府、富邦 A25、雙塔、象山</option><option value="dome">國父紀念館 × 大巨蛋 × 松菸</option><option value="daan">大安公園・仁愛敦化・忠孝東路</option><option value="north">圓山、劍潭、三重河濱</option><option value="sci">臺中科博館、植物園與草悟道</option><option value="tc7">臺中七期・市政與筏子溪</option><option value="miramar">美麗華、劍南路站與美堤</option><option value="wanhua">萬華車站、龍山寺與老松</option><option value="zsphoto">中山區・吉林、馬偕與成淵</option><option value="taocity">桃園車站與文昌公園｜照片視角</option><option value="maishuai">基隆河｜麥帥一、二橋</option><option value="zhongchuan">基隆中船路與相鄰街廓</option><option value="chpt">桃園平鎮｜中華精測廠房</option><option value="shenao">瑞芳｜建基路、深澳、大社公園、弘祥新村</option><option value="klhub">基隆市區｜火車站、城際轉運站、港頭與停車</option><option value="yokohama">基隆復興路｜新橫濱、夢悅城與停車場</option><option value="zhongshan">基隆復興路｜全民一家、米蘭皇家、美之國</option><option value="xinfeng">基隆新豐街｜巴塞隆納、海洋世界、登輝</option><option value="barcelona">基隆巴塞隆納社區</option><option value="longtan">桃園｜竹科龍潭園區</option><option value="apple">桃園楊梅｜蘋果村透天</option><option value="sakura">桃園楊梅｜櫻花旭、櫻花馥</option><option value="alila">桃園楊梅｜宜誠阿麗拉</option><option value="yuemu">桃園楊梅｜月沐青一期</option><option value="taoyuan">桃園｜台鐵桃園站</option><option value="keelung">基隆｜基隆站、港區</option><option value="keelung-community">基隆｜深溪路、新豐街三社區</option><option value="fuxing">基隆｜復興路 × 德安路</option><option value="hsinchu">新竹市｜台鐵新竹站</option><option value="zhubei">新竹縣｜台鐵竹北站</option><option value="hsr">新竹縣｜高鐵新竹站</option><optgroup label="中部"><option value="miaoli">苗栗縣｜台鐵苗栗站</option><option value="sanyi">苗栗縣｜三義市街</option><option value="taichung">台中市｜台中車站</option><option value="changhua">彰化縣｜彰化車站</option><option value="bagua">彰化縣｜八卦山</option></optgroup><optgroup label="南部"><option value="chiayi">嘉義市｜台鐵嘉義站</option><option value="chiayi-hsr">嘉義縣｜高鐵嘉義站</option><option value="tainan">台南市｜台鐵台南站</option><option value="kaohsiung">高雄市｜高雄車站</option><option value="kpmc">高雄｜流行音樂中心</option><option value="kaohsiung-harbor">高雄市｜哈瑪星、鼓山渡輪</option><option value="pingtung">屏東縣｜台鐵屏東站</option><option value="donggang">屏東縣｜東港碼頭</option><option value="alishan">嘉義縣｜阿里山車站</option><option value="tainan-temple">台南市｜孔廟周邊</option></optgroup><optgroup label="東部"><option value="taitung">台東縣｜台鐵台東站</option><option value="hualien">花蓮縣｜台鐵花蓮站</option><option value="yilan">宜蘭縣｜台鐵宜蘭站</option><option value="hualien-town">花蓮縣｜花蓮市區</option><option value="fugang">台東縣｜富岡港</option></optgroup></select>
+            <select id="detail3d-place" aria-label="全區近景 3D 快速定位"><option value="">快速定位</option><option value="taipei">大台北｜台北車站</option><option value="tpcore">臺北車站 × 中山北路 × 市民大道</option><option value="pres">總統府 × 凱達格蘭大道</option><option value="xinyi">信義區｜市府、富邦 A25、雙塔、象山</option><option value="dome">國父紀念館 × 大巨蛋 × 松菸</option><option value="daan">大安公園・仁愛敦化・忠孝東路</option><option value="north">圓山、劍潭、三重河濱</option><option value="sci">臺中科博館、植物園與草悟道</option><option value="tc7">臺中七期・市政與筏子溪</option><option value="minsheng">民生社區與西松國小</option><option value="miramar">美麗華、劍南路站與美堤</option><option value="wanhua">萬華車站、龍山寺與老松</option><option value="zsphoto">中山區・吉林、馬偕與成淵</option><option value="taocity">桃園車站與文昌公園｜照片視角</option><option value="maishuai">基隆河｜麥帥一、二橋</option><option value="zhongchuan">基隆中船路與相鄰街廓</option><option value="chpt">桃園平鎮｜中華精測廠房</option><option value="shenao">瑞芳｜建基路、深澳、大社公園、弘祥新村</option><option value="klhub">基隆市區｜火車站、城際轉運站、港頭與停車</option><option value="yokohama">基隆復興路｜新橫濱、夢悅城與停車場</option><option value="zhongshan">基隆復興路｜全民一家、米蘭皇家、美之國</option><option value="xinfeng">基隆新豐街｜巴塞隆納、海洋世界、登輝</option><option value="barcelona">基隆巴塞隆納社區</option><option value="longtan">桃園｜竹科龍潭園區</option><option value="apple">桃園楊梅｜蘋果村透天</option><option value="sakura">桃園楊梅｜櫻花旭、櫻花馥</option><option value="alila">桃園楊梅｜宜誠阿麗拉</option><option value="yuemu">桃園楊梅｜月沐青一期</option><option value="taoyuan">桃園｜台鐵桃園站</option><option value="keelung">基隆｜基隆站、港區</option><option value="keelung-community">基隆｜深溪路、新豐街三社區</option><option value="fuxing">基隆｜復興路 × 德安路</option><option value="hsinchu">新竹市｜台鐵新竹站</option><option value="zhubei">新竹縣｜台鐵竹北站</option><option value="hsr">新竹縣｜高鐵新竹站</option><optgroup label="中部"><option value="miaoli">苗栗縣｜台鐵苗栗站</option><option value="sanyi">苗栗縣｜三義市街</option><option value="taichung">台中市｜台中車站</option><option value="changhua">彰化縣｜彰化車站</option><option value="bagua">彰化縣｜八卦山</option></optgroup><optgroup label="南部"><option value="chiayi">嘉義市｜台鐵嘉義站</option><option value="chiayi-hsr">嘉義縣｜高鐵嘉義站</option><option value="tainan">台南市｜台鐵台南站</option><option value="kaohsiung">高雄市｜高雄車站</option><option value="kpmc">高雄｜流行音樂中心</option><option value="kaohsiung-harbor">高雄市｜哈瑪星、鼓山渡輪</option><option value="pingtung">屏東縣｜台鐵屏東站</option><option value="donggang">屏東縣｜東港碼頭</option><option value="alishan">嘉義縣｜阿里山車站</option><option value="tainan-temple">台南市｜孔廟周邊</option></optgroup><optgroup label="東部"><option value="taitung">台東縣｜台鐵台東站</option><option value="hualien">花蓮縣｜台鐵花蓮站</option><option value="yilan">宜蘭縣｜台鐵宜蘭站</option><option value="hualien-town">花蓮縣｜花蓮市區</option><option value="fugang">台東縣｜富岡港</option></optgroup></select>
             <div class="nation-buttons"><button type="button" id="detail3d-buildings" aria-pressed="false">外區近景建築細節</button><button type="button" id="detail3d-roads" aria-pressed="false">3D 道路補線</button><button type="button" id="detail3d-facilities" aria-pressed="false">3D 設施</button><button type="button" id="detail3d-rail" aria-pressed="false">3D 鐵路補線</button></div>
             <small id="a21-maishuai-note" hidden>麥帥一、二橋及彩虹河濱公園對照視角。 <button type="button" id="a21-maishuai-junction">麥帥二橋匝道近景</button> <a href="https://heo.gov.taipei/News_Content.aspx?n=E65DBD99C91AEAC4&amp;s=BF9CD0E82F81D538&amp;sms=3A0FD6D3764BFBA7" target="_blank" rel="noopener">市府河濱公園資料</a></small>
             <div id="detail3d-status" aria-live="polite">開啟圖層，再拉近看道路及設施。</div>
