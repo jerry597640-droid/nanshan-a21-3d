@@ -44,7 +44,7 @@
     <script src="./a21-keelung-communities-data.js?v=klc1" defer></script>
     <script src="./a21-keelung-neighborhood-data.js?v=klc1" defer></script>
     <script src="./a21-keelung-communities.js?v=klc1" defer></script>
-    <script src="./a21-yuemu-data.js?v=yuemu1" defer></script>
+    <script src="./a21-yuemu-data.js?v=yuemu2" defer></script>
     <script src="./a21-yuemu-complex.js?v=yuemu1" defer></script>
     <script src="./a21-yuemu-phase2.js?v=yuemu1" defer></script>
     <script src="./a21-alila-data.js?v=alila1" defer></script>
@@ -52,7 +52,8 @@
     <script src="./a21-sakura-data.js?v=sakura1" defer></script>
     <script src="./a21-sakura-complex.js?v=sakura1" defer></script>
     <script src="./a21-sakura-fu.js?v=sakura1" defer></script>
-    <script src="./a21-yuemu.js?v=sakura1" defer></script>
+    <script src="./a21-yuemu-finish.js?v=yuemu2" defer></script>
+    <script src="./a21-yuemu.js?v=yuemu2" defer></script>
     <script src="./a21-national.js?v=sakura1" defer></script>
     <script src="./a21-google3d.js?v=google3d2" defer></script>
     <script type="module" src="./a21-national-launch.js?v=street2"></script>
@@ -229,11 +230,11 @@ body:has(.infra-quick:not([hidden])) #dag-quick{display:none}
           <details class="county-audit" id="ymc-panel">
             <summary>桃園楊梅｜月沐青一期與金溪路 3D</summary>
             <select id="ymc-place" aria-label="選擇月沐青或附近公共設施"></select>
-            <div class="nation-buttons"><button id="ymc-quick" type="button">一期近景</button><button id="ymc-on" type="button" aria-pressed="true">月沐青圖層</button><button id="ymc-estate" type="button" aria-pressed="true">一期建物</button><button id="ymc-buildings" type="button" aria-pressed="true">周邊外框</button><button id="ymc-roads" type="button" aria-pressed="false">3D 道路</button><button id="ymc-facilities" type="button" aria-pressed="true">公共設施</button><button id="ymc-google" type="button">所選地點｜Google 3D</button></div>
+            <div class="nation-buttons"><button id="ymc-quick" type="button">一期近景</button><button id="ymc-facade" type="button">一期外牆近看</button><button id="ymc-on" type="button" aria-pressed="true">月沐青圖層</button><button id="ymc-estate" type="button" aria-pressed="true">一期建物</button><button id="ymc-buildings" type="button" aria-pressed="true">周邊外框</button><button id="ymc-roads" type="button" aria-pressed="false">3D 道路</button><button id="ymc-facilities" type="button" aria-pressed="true">公共設施</button><button id="ymc-google" type="button">所選地點｜Google 3D</button></div>
             <div id="ymc-status" role="status">選擇月沐青一期，可在原地圖查看近景。</div>
-            <small id="ymc-note">一期在金溪路 285 巷；相鄰二期另列為示意量體，不代表完工。</small>
+            <small id="ymc-note">一期和二期分開配色與建模。周邊外牆是依公開輪廓的分類示意；未核對材料規格。</small>
             <small>周邊約 400 公尺。只使用可公開再利用的圖資；一期外觀、部分尺寸與高度採示意重建。道路沿用原有 3D 圖層；未收錄未確認建物、私人公設內部或地下配置。</small>
-            <small><a href="https://newhouse.591.com.tw/home/housingArticle/detail?id=1350" target="_blank" rel="noopener">一期外觀參考</a> · <a href="https://www.dyf.com.tw/archcase2.php?ID=511" target="_blank" rel="noopener">一期工程案例</a> · <a href="https://tour.tycg.gov.tw/zh-tw/event/newsdetail/6527" target="_blank" rel="noopener">桃園市政府停車設施</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps 歸屬與授權</a> · <a href="https://doi.org/10.5281/zenodo.8174931" target="_blank" rel="noopener">Qian Shi 等：East Asian Buildings（CC BY 4.0；已裁切）</a> · <a href="https://www.busnow.app/area/%E6%A1%83%E5%9C%92%E5%B8%82/%E6%A5%8A%E6%A2%85%E5%8D%80" target="_blank" rel="noopener">楊梅公車站點資料</a></small>
+            <small><a href="https://newhouse.591.com.tw/home/housingArticle/detail?id=1350" target="_blank" rel="noopener">一期外觀參考</a> · <a href="https://www.dyf.com.tw/archcase2.php?ID=511" target="_blank" rel="noopener">一期工程案例</a> · <a href="https://newhouse.591.com.tw/home/housingArticle/detail?id=2470" target="_blank" rel="noopener">二期設計外觀參考</a> · <a href="https://community.rakuya.com.tw/95410" target="_blank" rel="noopener">二期沿街實照參考</a> · <a href="https://tour.tycg.gov.tw/zh-tw/event/newsdetail/6527" target="_blank" rel="noopener">桃園市政府停車設施</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps 歸屬與授權</a> · <a href="https://doi.org/10.5281/zenodo.8174931" target="_blank" rel="noopener">Qian Shi 等：East Asian Buildings（CC BY 4.0；已裁切）</a> · <a href="https://www.busnow.app/area/%E6%A1%83%E5%9C%92%E5%B8%82/%E6%A5%8A%E6%A2%85%E5%8D%80" target="_blank" rel="noopener">楊梅公車站點資料</a></small>
           </details>
           <details class="county-audit" id="klc-panel">
             <summary>基隆三社區｜信義城、早安國揚、第一特獎</summary>

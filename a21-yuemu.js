@@ -30,7 +30,8 @@ function match(a,p){
  return k>.28&&(inRing(a.x,a.z,p)||inRing(...center(p),a.pts)||k>.86);
 }
 function install(api,{go,grade,streets},kind='yuemu'){
- const isAlila=kind==='alila', isSakura=kind==='sakura';
+ const isAlila=kind==='alila', isSakura=kind==='sakura', isMoon=kind==='yuemu';
+ const finish=isMoon?window.A21YuemuFinish:null;
  const data=isAlila?window.A21AlilaData:isSakura?window.A21SakuraData:window.A21YuemuData;
  const complex=isAlila?window.A21AlilaComplex:isSakura?window.A21SakuraComplex:window.A21YuemuComplex;
  const fu=isSakura?window.A21SakuraFu:null;
@@ -40,6 +41,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
  const {Group,Mesh,MeshStandardMaterial,MeshBasicMaterial,BufferGeometry,Float32BufferAttribute}=api;
  const m=api.manager, root=new Group(), surroundings=new Group(), facilityRoot=new Group();
  root.name='桃園楊梅｜'+site.name;surroundings.name='公開外框補缺｜'+site.name+' 400 m';facilityRoot.name='金溪路｜公共設施與站點';
+ const contextHull=new Group();contextHull.name='鋪底建物｜材質分類';surroundings.add(contextHull);
  root.add(surroundings,facilityRoot);m.scene.add(root);root.visible=false;
  const project=p=>api.geoToWorld(...p), O=project([site.lon,site.lat]);
  const covered=p=>Math.hypot(p[0]-O[0],p[1]-O[1])<=R;
@@ -47,7 +49,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
  const phaseRaw=isAlila?[]:isSakura?fu?.buildings||[]:Array.isArray(window.A21YuemuAdjacent)?window.A21YuemuAdjacent:window.A21YuemuAdjacent?.buildings||complex.adjacent||[];
  const phase=rows(phaseRaw,project).map((v,i)=>({...v,n:i+1,colour:0xaabaab}));
  const phaseRoot=new Group();phaseRoot.name=(isSakura?'櫻花馥':'月沐青二期')+'｜鄰近基地示意（非完工認定）';root.add(phaseRoot);
- const phaseInfo=isSakura?fu?.site:window.A21YuemuAdjacent?.site||null;
+ const phaseInfo=isSakura?fu?.site:finish?.phase2||window.A21YuemuAdjacent?.site||null;
  const phaseID=isSakura?'fu':'phase2', phaseName=isSakura?'櫻花馥':'月沐青二期';
  const legacyMasks=new Map();
  const nearbyThemes=[
@@ -62,6 +64,8 @@ function install(api,{go,grade,streets},kind='yuemu'){
  let estate=null, second=null, secondItems=[], scoped=false, selected='site', enabled=true, onEstate=true, onContext=true, onFacilities=true, last=0, sig='', ready=0, expected=0, merged=0, near=false;
  const gradeAt=(x,z)=>{const g=grade(x,z);return g&&Number.isFinite(g.y)&&!g.key?.endsWith(':flat')?g.y:undefined};
  const gradeKey=(x,z)=>{const g=grade(x,z);return g&&Number.isFinite(g.y)&&!g.key?.endsWith(':flat')?g.key+'@'+g.y.toFixed(2):'-'};
+ const extraRoof=isMoon&&api.LocalRoofDetails?new api.LocalRoofDetails(surroundings,(x,z)=>gradeAt(x,z)??0):null;
+ const contextMat=new MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.9,side:2});
  const mat={wall:new MeshStandardMaterial({color:0xe6dfd4,roughness:.83,side:2}), stone:new MeshStandardMaterial({color:0x786d65,roughness:.86,side:2}), dark:new MeshStandardMaterial({color:0x493d37,roughness:.87,side:2}), glass:new MeshStandardMaterial({color:0x536977,roughness:.49,metalness:.12,side:2}), metal:new MeshStandardMaterial({color:0x565358,roughness:.65,metalness:.23,side:2}), paint:new MeshStandardMaterial({color:0xc8c4b1,roughness:.91,side:2}), asphalt:new MeshStandardMaterial({color:0x7c7b75,roughness:.96,side:2,polygonOffset:true,polygonOffsetFactor:-1}), white:new MeshBasicMaterial({color:0xe7e6ce,side:2}), mark:new MeshStandardMaterial({color:0x348998,roughness:.72,side:2})};
  Object.assign(mat,{
   water:new MeshStandardMaterial({color:0x587f77,roughness:.38,metalness:.18,side:2}),
@@ -70,8 +74,9 @@ function install(api,{go,grade,streets},kind='yuemu'){
   seam:new MeshStandardMaterial({color:0x514a43,roughness:.93,side:2}),
   leaves:new MeshStandardMaterial({color:0x536c49,roughness:.91,side:2})
  });
- if(complex.palette)for(const [name,v] of Object.entries(complex.palette))if(mat[name]&&Number.isInteger(v))mat[name].color.setHex(v);
- const secondaryMat=fu?.palette?Object.fromEntries(Object.entries(mat).map(([k,v])=>{const q=v.clone();if(Number.isInteger(fu.palette[k]))q.color.setHex(fu.palette[k]);return [k,q]})):mat;
+ if(complex.palette)for(const [name,v] of Object.entries({...complex.palette,...finish?.primary}))if(mat[name]&&Number.isInteger(v))mat[name].color.setHex(v);
+ const secondaryPalette=fu?.palette||finish?.secondary;
+ const secondaryMat=secondaryPalette?Object.fromEntries(Object.entries(mat).map(([k,v])=>{const q=v.clone();if(Number.isInteger(secondaryPalette[k]))q.color.setHex(secondaryPalette[k]);return [k,q]})):mat;
  function builder(group,name,scheme=mat){
   const bags=new Map();
   const add=(key,p,indices)=>{
@@ -106,16 +111,16 @@ function install(api,{go,grade,streets},kind='yuemu'){
    const rect=(c,a,b,u,v,e=0)=>q.quad(c,p3(a,u,e),p3(b,u,e),p3(b,v,e),p3(a,v,e));
    const first=Math.min(h*.32,u.groundFloor||site.groundFloor||4.2), step=(h-first)/(levels-1);
    const floor=n=>n===0?0:first+(n-1)*step;
-   const baseY=isAlila?floor(2):(isSakura?first:2.4);
+   const baseY=isAlila?floor(2):(isSakura||isMoon?first:2.4);
    rect('stone',0,1,-7.5,baseY);rect('wall',0,1,baseY,h);
    rect('dark',0,1,h,h+.52,.035);
    if(L<2.5)continue;
    const bays=Math.max(1,Math.round(L/(isSakura?3.18:3.45)));
-   if((isAlila||isSakura)&&L>5){
+   if((isAlila||isSakura||isMoon)&&L>5){
     const stop=.06, upper=h-.54;
     rect('dark',stop,1-stop,baseY+.1,upper,.038);
     // Pale projecting frames around the repeating two- and three-bay grey-brown facade.
-    const frameCount=Math.max(1,Math.ceil(bays/3)), piers=Array.from({length:frameCount+1},(_,j)=>stop+j*(1-2*stop)/frameCount);
+    const frameCount=Math.max(1,Math.ceil(bays/(isMoon&&secondary?4:3))), piers=Array.from({length:frameCount+1},(_,j)=>stop+j*(1-2*stop)/frameCount);
     for(const x of piers)rect('wall',Math.max(.01,x-.235/L),Math.min(.99,x+.235/L),baseY+.04,h+.05,.145);
     rect('wall',stop,1-stop,upper,h+.12,.14);
     for(let y=baseY+.95;y<h-.6;y+=.43)rect('seam',stop,1-stop,y,y+.017,.046);
@@ -125,19 +130,44 @@ function install(api,{go,grade,streets},kind='yuemu'){
       rect('dark',x,Math.min(.995,x+.09/L),.34,baseY-.18,.058);
     }
    }
+   if(isMoon&&L>6&&(i+u.n)%2===0){
+    rect('white',.018,.982,first-.18,first+.10,.22);
+    if(secondary){
+     const columns=Math.max(2,Math.round(L/3.1));
+     for(let j=0;j<columns;j++){
+      const t=(j+.11)/columns,u=(j+.87)/columns;
+      rect('metal',t,u,.20,first-.36,.044);
+      if((j+i)%7!==0){
+       const a=t+(u-t)*.06,b=u-(u-t)*.06,m=.5*(a+b);
+       rect('glass',a,b,.28,first-.65,.065);
+       rect('metal',m-.018/L,m+.018/L,.28,first-.65,.086);
+       rect('metal',a,b,first-1.18,first-1.09,.093);
+      }else for(let k=.38;k<first-.47;k+=.36)rect('stone',t,u,k,k+.028,.060);
+      rect('band',u,Math.min(.995,u+.055),0,first-.17,.09);
+      for(let b=0;b<3;b++){
+       const a=p3(t,.08+b*.095,.54-b*.14), c=p3(u,.08+b*.095,.54-b*.14), d=p3(u,.08+b*.095,.37-b*.14), e=p3(t,.08+b*.095,.37-b*.14);
+       q.quad('dark',a,c,d,e);
+      }
+     }
+    }else{
+     for(const t of [.13,.50,.84])rect('dark',t,Math.min(.97,t+.095),.11,first-.42,.041);
+     rect('band',.32,.67,first-.23,first-.03,.35);
+    }
+   }
    for(let n=0;n<levels;n++){
     const floorY=floor(n),ceilY=floor(n+1);
-    if(n)rect((isAlila||isSakura)?'band':'stone',0,1,floorY-.05,floorY+.14,isAlila?.112:.045);
+    if(n)rect((isAlila||isSakura||isMoon)?'band':'stone',0,1,floorY-.05,floorY+.14,isAlila?.112:.045);
     for(let j=0;j<bays;j++){
      const t=j/bays,T=(j+1)/bays,a=t+(T-t)*.18,b=t+(T-t)*.77;
      const y=floorY+(n?.89:.68),Y=ceilY-.37;
      rect('dark',a,b,y-.08,Y+.05,isAlila?.068:.041);rect('glass',a+(b-a)*.053,b-(b-a)*.053,y,Y,isAlila?.094:.059);
      rect('metal',(a+b)/2-.008,(a+b)/2+.008,y,Y,isAlila?.105:.073);
      if(n&&L>=5.2&&((i+j+u.n)%(isAlila?3:4)===0)&&(!isAlila||[a,b,(a+b)/2].every(t=>{const P=p3(t,0,1.22);return !units.some(v=>v!==u&&inRing(ox+P[0],oz+P[2],v.pts))}))){
-       const c=a-(b-a)*.10,d=b+(b-a)*.14,out=isAlila?1.04:.72;
+       const c=a-(b-a)*.10,d=b+(b-a)*.14,out=isAlila?1.04:isMoon&&secondary?.42:.72;
        q.quad('stone',p3(c,floorY+.12),p3(d,floorY+.12),p3(d,floorY+.12,out),p3(c,floorY+.12,out));
        rect('metal',c,d,floorY+.87,floorY+.96,out);
-       if(isAlila)rect('glass',c,d,floorY+.33,floorY+.83,out-.025);
+       if(isAlila||isMoon&&secondary)rect('glass',c,d,floorY+.33,floorY+.83,out-.025);
+       if(isMoon)rect(secondary?'metal':'white',c,d,floorY+.10,floorY+.23,out+.03);
        for(const k of [c,d])rect('metal',k-.012,k+.012,floorY+.12,floorY+.97,out);
      }
     }
@@ -176,14 +206,15 @@ function install(api,{go,grade,streets},kind='yuemu'){
  const items=[];
  let garden=null;
  function buildGarden(){
-  if(!isAlila||site.garden===false)return null;
-  const gr=new Group(), b=builder(gr,'阿麗拉中庭｜景觀示意');
-  gr.name='阿麗拉開放天井｜水景、木色鋪面與植栽示意';
-  const f=(u,v,y)=>[.857*u+.515*v,y,.515*u-.857*v];
+  if(!(isAlila||isMoon)||site.garden===false)return null;
+  const gr=new Group(), b=builder(gr,site.name+'中庭｜景觀示意');
+  gr.name=site.name+(isAlila?'｜水景與植栽示意':'｜景觀鋪面與植栽示意');
+  const f=(u,v,y)=>isMoon?[.815*u*.56+.58*v*.70,y,.58*u*.56-.815*v*.70]:[.857*u+.515*v,y,.515*u-.857*v];
   const box=(paint,l,r,a,z,y)=>b.quad(paint,f(l,a,y),f(r,a,y),f(r,z,y),f(l,z,y));
   box('paint',-10.4,10.4,-10.9,10.9,.16);
   box('stone',-6.3,4.6,-4.2,3.7,.25);
-  box('water',-5.95,4.25,-3.85,3.35,.28);
+  if(isAlila)box('water',-5.95,4.25,-3.85,3.35,.28);
+  else box('paint',-5.95,4.25,-3.85,3.35,.28);
   box('deck',4.65,8.9,-4.15,5.9,.275);
   box('deck',-9.2,8.9,4.05,6.4,.275);
   for(let i=0;i<14;i++){const x=4.66+i*.303;box('stone',x,x+.026,-4.12,5.85,.279)}
@@ -237,10 +268,17 @@ function install(api,{go,grade,streets},kind='yuemu'){
  function rebuildContext(old){
   const readyRows=neighborhood.filter(v=>v.pts.every(p=>Number.isFinite(gradeAt(...p)))&&!old.some(p=>match(v,p)));
   expected=neighborhood.length;ready=readyRows.length;merged=expected-ready;
-  discard(surroundings);
+  discard(contextHull);
+  extraRoof?.unregister(kind);
   if(!readyRows.length)return;
-  const mesh=new Mesh(api.buildGeometry(readyRows,(x,z)=>gradeAt(x,z)??0),mat.paint);
-  mesh.name='未重複的公開建物輪廓';mesh.receiveShadow=true;surroundings.add(mesh)
+  let detailed=readyRows;
+  if(isMoon){
+   const colors=[0xc3b8aa,0xccc1ae,0xaaa99e,0xb6a597,0xb1bbc0,0xd3c7b4];
+   detailed=readyRows.map((r,i)=>({...r,colour:colors[i%colors.length],meta:r.area>800?8:0}));
+   extraRoof?.register(kind,detailed.filter(r=>r.h>=4&&!r.holes?.length));
+  }
+  const mesh=new Mesh(api.buildGeometry(detailed,(x,z)=>gradeAt(x,z)??0),isMoon?(m.district?.nearMat||contextMat):mat.paint);
+  mesh.name=isMoon?'公開外框｜周邊外牆材質分類推估':'未重複的公開建物輪廓';mesh.receiveShadow=true;contextHull.add(mesh)
  }
  function rebuildFacilities(){
   discard(facilityRoot);
@@ -261,6 +299,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
    }
    // Publicly mapped location marker, not a claimed shelter or precise installed equipment.
    const y=gradeAt(x,z), a=.45;
+   if(isMoon&&f.id.startsWith('bus-'))q.quad('metal',[x-.047,y,z],[x+.047,y,z],[x+.047,y+1.65,z],[x-.047,y+1.65,z]);
    q.quad('mark',[x-a,y+.35,z],[x+a,y+.35,z],[x+a,y+1.4,z],[x-a,y+1.4,z]);
    q.quad('white',[x-a,y+1.37,z+.02],[x+a,y+1.37,z+.02],[x+a,y+1.45,z+.02],[x-a,y+1.45,z+.02]);q.flush()
   }
@@ -275,13 +314,13 @@ function install(api,{go,grade,streets},kind='yuemu'){
  }
  function focus(id='site'){
   globalThis.a21YangmeiSelected=kind;
-  const extra=id===phaseID&&phase.length?{id:phaseID,point:phaseInfo&&[phaseInfo.lon,phaseInfo.lat].every(Number.isFinite)?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))}:null;
-  const facade=(isAlila||isSakura)&&id==='facade';
+  const extra=(id===phaseID||isMoon&&id==='facade2')&&phase.length?{id:phaseID,point:phaseInfo&&[phaseInfo.lon,phaseInfo.lat].every(Number.isFinite)?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))}:null;
+  const facade=id==='facade'||isMoon&&id==='facade2';
   const dest=extra||facilities.find(f=>f.id===id);selected=dest?.id||(facade?'facade':'site');if(extra)onContext=true;enabled=true;if(!dest){onEstate=true;onContext=true}else onFacilities=true;
   if(nation)nation.open=true;if(el('panel'))el('panel').open=true;if(el('place'))el('place').value=selected;
   toggled('detail3d-roads',true);
   const [lon,lat]=dest?.point||[site.lon,site.lat];
-  go({lon,lat,height:dest?115:facade?54:248,approach:facade?(isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:[-.60,-.72]});sync();
+  go({lon,lat,height:facade?54:dest?115:248,approach:facade?(isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:[-.60,-.72]});sync();
  }
  function update(force=false){
   const t=performance.now();if(!force&&t<last)return;last=t+480;
@@ -299,7 +338,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
     applyLegacyMask(scoped&&onEstate&&shown>0);
    phaseRoot.visible=onContext&&phase.length>0;
    if(phaseRoot.visible&&!second&&phase.every(v=>v.pts.every(p=>Number.isFinite(gradeAt(...p))))){
-     if(isSakura){
+     if(isSakura||isMoon){
       second=new Group();second.name=phaseName+'｜示意外牆及量體';phaseRoot.add(second);
       for(const u of phase){const mesh=buildUnit(u,true);secondItems.push({u,mesh});second.add(mesh)}
      }else{
@@ -315,6 +354,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
    const next=[old.length,legacyMasks.size,gradeKey(...O),...facilities.map(v=>gradeKey(...v.xy)),m.nationalTerrain?.stats?.().active].join('|');
    if(scoped&&sig!==next){sig=next;rebuildContext(old);rebuildFacilities()}
   }else{if(estate)estate.visible=false;applyLegacyMask(false);}
+  extraRoof?.update(m.camera,m.controls.target,m.quality,!!(root.visible&&scoped&&onContext),m.theme==='digital-twin');
   const label=el('status');if(label){
    let s=!root.visible?'選擇近景以查看'+site.name+'。':!Number.isFinite(g)?'等待原地圖地形，暫不放置模型。':shown+' 個一期量體'+(phase.length?'｜'+phaseName+' '+phase.length+' 個示意':'')+'｜公開周邊外框 '+expected+' 筆（補入 '+ready+' 筆）｜'+facilities.length+' 筆設施'+(!scoped?'｜周邊圖層由另一處近景顯示':'');
    if(label.textContent!==s)label.textContent=s;
@@ -322,12 +362,12 @@ function install(api,{go,grade,streets},kind='yuemu'){
   sync();
  }
  if(el('place')){
-  el('place').append(new Option(site.name,'site'));if(isAlila||isSakura)el('place').append(new Option('外牆近看｜低角度','facade'));if(phase.length)el('place').append(new Option(phaseName+'｜相鄰量體示意',phaseID));for(const f of facilities)el('place').append(new Option(f.name,f.id));
+  el('place').append(new Option(site.name,'site'));el('place').append(new Option('主社區外牆近看｜低角度','facade'));if(isMoon&&phase.length)el('place').append(new Option('二期外牆近看｜低角度','facade2'));if(phase.length)el('place').append(new Option(phaseName+'｜相鄰量體示意',phaseID));for(const f of facilities)el('place').append(new Option(f.name,f.id));
   el('place').onchange=()=>focus(el('place').value)
  }
  const action={quick:()=>focus(),facade:()=>focus('facade'),on:()=>{enabled=!enabled;if(enabled)globalThis.a21YangmeiSelected=kind;update(true)},estate:()=>{onEstate=!onEstate;update(true)},buildings:()=>{onContext=!onContext;if(onContext)globalThis.a21YangmeiSelected=kind;update(true)},facilities:()=>{onFacilities=!onFacilities;if(onFacilities)globalThis.a21YangmeiSelected=kind;update(true)},roads:()=>{toggled('detail3d-roads',!streets()?.stats().roadsOn);sync()},google:()=>{
-  const f=facilities.find(f=>f.id===selected),[x,y]=selected===phaseID&&phase.length?(phaseInfo?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))):(f?.point||[site.lon,site.lat]);
-  const q=new URLSearchParams({detail3d:'1',[kind]:selected,x:String(x),y:String(y),google3d:'1',v:isAlila?'alila1':isSakura?'sakura1':'yuemu1'});window.open(location.pathname+'?'+q,'_blank','noopener,noreferrer')
+  const f=facilities.find(f=>f.id===selected),[x,y]=selected===phaseID&&phase.length?(phaseInfo&&[phaseInfo.lon,phaseInfo.lat].every(Number.isFinite)?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))):(f?.point||[site.lon,site.lat]);
+  const q=new URLSearchParams({detail3d:'1',[kind]:selected,x:String(x),y:String(y),google3d:'1',v:isAlila?'alila1':isSakura?'sakura1':'yuemu2'});window.open(location.pathname+'?'+q,'_blank','noopener,noreferrer')
  }};
  for(const [k,fn] of Object.entries(action))if(el(k))el(k).onclick=fn;
  sync();
