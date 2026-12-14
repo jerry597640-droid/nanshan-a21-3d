@@ -272,7 +272,7 @@ function install(api,{go,grade,streets,regionID='tpc',owns=()=>true}){
    const individual=main&&(!isDaan||(b.name&&!b.photoFacade))?new Group():null;
    const writer=individual?batch(individual):group;
    if(!make(b,writer,'focus')){pending++;continue}
-   if(individual){individual.name=xyHero?(isXinyi?'信義地標公開外觀｜':isDome?'雙地標街廓｜':'大安地標公開外觀｜')+String(b.name||b.id):'總統府公開外觀｜中央塔樓與雙天井';writer.finish();buildings.add(individual)}
+   if(individual){individual.name=xyHero?(isXinyi?'信義地標公開外觀｜':isDome?'雙地標街廓｜':'大安地標公開外觀｜')+String(b.name||b.id):'總統府公開外觀｜中央塔樓與雙天井';individual.userData.a21FocusId=b.id;writer.finish();buildings.add(individual)}
    total++;chosen.push(b);shownIDs.push(b.id);
    for(const r of usable){if(!hide.has(r.mesh))hide.set(r.mesh,new Set());hide.get(r.mesh).add(r.row)}
   }
