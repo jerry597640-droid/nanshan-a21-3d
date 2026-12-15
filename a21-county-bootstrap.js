@@ -5,7 +5,7 @@ const choices=document.getElementById('native-counties'),status=document.getElem
 const home=new Map();
 [...choices.options].slice(1).forEach((option,i)=>{home.set(codes[i],option.value.split(',').map(Number));option.value=codes[i]});
 const q=new URLSearchParams(location.search);
-const version='taipei-check2';
+const version='klcity1';
 const labels={east:'東南區',west:'西城區',north:'北區'};
 const zoneKeys=Object.keys(labels);
 const sortZones=items=>zoneKeys.filter(k=>items.includes(k));
@@ -29,7 +29,7 @@ document.getElementById('county-a21-home').addEventListener('click',()=>{
 });
 const regionGroups={
  tpe:'taipei tpcore pres xinyi dome daan north nccu miramar minsheng wanhua zsphoto maishuai',
- ntp:'shenao danjiang',kl:'klhub yokohama zhongshan xinfeng barcelona zhongchuan fuxing keelung keelung-community community ships',
+ ntp:'shenao danjiang',kl:'klcity klhub yokohama zhongshan xinfeng barcelona zhongchuan fuxing keelung keelung-community community ships',
  ty:'taoyuan taocity chpt longtan apple sakura alila yuemu oxford',hc:'hsinchu',hs:'hsr zhubei',ml:'miaoli sanyi',
  tc:'taichung sci tc7 tcmetro',ch:'changhua bagua',cy:'chiayi',cc:'chiayi-hsr alishan',tn:'tainan tainan-temple',
  kh:'kaohsiung kpmc kaohsiung-harbor khmetro dagang',pt:'pingtung donggang',tt:'taitung fugang',hl:'hualien hualien-town',yl:'yilan'
@@ -47,7 +47,7 @@ const overview=document.getElementById('native-overview');
 choices.addEventListener('change',()=>{if(home.has(choices.value))navigate(choices.value)});
 overview.addEventListener('click',e=>{if(globalThis.A21CountyLayers?.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
 const read=async file=>{
- const r=await fetch(new URL('./data/county/'+file+'?v=county-layer1',import.meta.url));
+ const r=await fetch(new URL('./data/county/'+file+'?v=klcity1',import.meta.url));
  if(!r.ok)throw new Error(file+' '+r.status);
  return r.json();
 };

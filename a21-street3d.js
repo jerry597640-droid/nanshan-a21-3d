@@ -341,6 +341,11 @@ function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad,spec
   if(tt.length)rec.rl=mesh(api.buildRoads(tt,h),rm,'3D 鐵路補線｜地面及高架路基（示意）');
   if(ll.length)rec.lr=mesh(api.buildRoads(ll,h),rm,'3D 鐵路補線｜輕軌路基（示意）');
   if(f.length)rec.f=mesh(buildFacility(f),fm,'3D 設施｜場地、月台與站點');
+  // Share the live street overlay's currently drawn features, not a second copy.
+  if(globalThis.A21CountyLayers?.ids.includes('kl')){
+   if(rec.r)rec.r.userData.detailRoadPaths=rr;
+   if(rec.f)rec.f.userData.klFacilityRows=f;
+  }
   rec.count={ports:rec.f?f.filter(o=>['ferry_terminal','dock','marina'].includes(o.type)).length:0,roads:rec.r?rr.length:0,bridges:rec.r?rr.filter(o=>o.flags).length:0,rail:rec.rl?tt.length:0,lightRail:rec.lr?ll.length:0,railBridges:(rec.rl?tt.filter(o=>o.flags).length:0)+(rec.lr?ll.filter(o=>o.flags).length:0),facility:(rec.f?f.length:0)+(rec.fl?ff.length:0),tunnels:parsed.hidden.tunnels,matched:parsed.hidden.duplicate,pendingGrade:parsed.hidden.grade};
   rec.sig=sig;
  }
