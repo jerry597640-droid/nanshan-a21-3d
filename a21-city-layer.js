@@ -48,7 +48,7 @@ function spatial(rows){
 }
 const finish=['面磚／粉刷','玻璃帷幕','金屬板','石材／塗裝','赭紅飾帶','停車樓格柵'];
 const accents=[0xd7cdba,0x83a6b3,0x90a1a7,0xdabf9b,0xad5030,0x92a9b4];
-function install(api,{go,grade,state,street3d,bRoot,terrain}){
+function install(api,{go,grade,state,street3d,bRoot,terrain,override}){
  if(!counties.some(k=>globalThis.A21CountyLayers?.ids.includes(k)))return null;
  const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
  const root=new Group();root.visible=false;root.name=city+'｜地上街廓補充';m.scene.add(root);
@@ -388,7 +388,8 @@ function install(api,{go,grade,state,street3d,bRoot,terrain}){
    if(!near([x,z]))continue;
    info.source++;
    const [pts,...holes]=rings.map(toWorld),box=bounds(pts);
-   const row={x,z,pts,holes,box,h:h/10,colour,meta:(kind<<2)|(code===2?0:2)};
+   const row={id:rec[0],x,z,pts,holes,box,h:h/10,colour,meta:(kind<<2)|(code===2?0:2)};
+   if(override?.maskRow?.(row)){info.matched++;continue}
    const found=[...query(box)].find(old=>intersects(row,old));
    if(found){
     info.matched++;
@@ -504,7 +505,7 @@ function install(api,{go,grade,state,street3d,bRoot,terrain}){
   if(!loaded.length){if(stamp||counts.source!=null)clear();stamp='';status(nErr?'圖資暫時無法載入，稍後將重試。':'載入附近圖資…');return}
   if(activeLoads.size&&loaded.length<ids.length){status('載入附近圖資 '+loaded.length+'/'+ids.length+'…');return}
   const src=sources(t,radius),dem=terrain?.stats?.().surfaceRevision??0;
-  const key=[Math.round(t.x/120),Math.round(t.z/120),close,radius,shell.visible,loaded.join(),src.ids.join(),dem,grade(t.x,t.z)?.key,!!m.region?.dem].join('|');
+  const key=[Math.round(t.x/120),Math.round(t.z/120),close,radius,shell.visible,loaded.join(),src.ids.join(),dem,override?.revision()||0,grade(t.x,t.z)?.key,!!m.region?.dem].join('|');
   if(stamp!==key){
    build(t,radius,src,loaded.map(k=>store.get(k)),close);
    stamp=key
