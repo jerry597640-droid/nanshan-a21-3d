@@ -112,7 +112,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
  if(complex.palette)for(const [name,v] of Object.entries({...complex.palette,...finish?.primary}))if(mat[name]&&Number.isInteger(v))mat[name].color.setHex(v);
  if(isYoko||isHub)mat.yokoShelter=new MeshStandardMaterial({color:0xe47a38,roughness:.76,side:2});
  if(isHub){
-  const tones={hubRoof:0xc9cdd1,hubYellow:0xe3aa43,hubOrange:0xd68149,hubBlue:0x5788ae,hubPave:0xaaa9a4,hubPV:0x8c9faf,hubUnder:0xa67242};
+  const tones={hubRoof:0xc9cdd1,hubYellow:0xe3aa43,hubOrange:0xd68149,hubBlue:0x5788ae,hubPave:0xaaa9a4,hubPV:0x8c9faf,hubUnder:0xa67242,klRun:0x2378b2,klRunStripe:0xe6edda,klRoofTurf:0x698c4e,klMallGlass:0x354a50};
   for(const [k,v] of Object.entries(tones))mat[k]=new MeshStandardMaterial({color:v,side:2,roughness:.68});
  }
  const industrialSchemes=isIndustrial?Object.fromEntries(Object.entries({
@@ -273,7 +273,8 @@ function install(api,{go,grade,streets},kind='yuemu'){
  function buildUnit(u,secondary=false){
   const g=new Group();g.name=(secondary?phaseName:site.name)+(u.label?'｜'+u.label:'｜外觀量體 '+u.n);g.visible=false;
   const q=builder(g,g.name,secondary?secondaryMat:industrialSchemes?.[u.variant]||keelungPalette(u));
-  const [ox,oz]=[u.x,u.z];const h=u.h-(isHub&&u.variant==='kl-crown'?3.04:0),p=u.pts.map(([x,z])=>[x-ox,z-oz]);
+  const eastMall=isHub&&u.variant==='kl-east-mall'&&globalThis.A21KlWestLandmarks?.dressESquare;
+  const [ox,oz]=[u.x,u.z];const h=eastMall?Math.min(u.h,15.45):u.h-(isHub&&u.variant==='kl-crown'?3.04:0),p=u.pts.map(([x,z])=>[x-ox,z-oz]);
   const supportMean=isHub?u.pts.reduce((sum,[x,z])=>sum+(gradeAt(x,z)??NaN),0)/u.pts.length:NaN;
   const groundAt=(x,z)=>{const y=gradeAt(x+ox,z+oz);return Number.isFinite(y)&&Number.isFinite(supportMean)?Math.min(.30,y-supportMean-.08):0};
 
@@ -303,6 +304,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   }
   if(isHub&&['rail-south','rail-north','bus-terminal'].includes(u.variant)){stationBody(q,pr,hp,{...u,groundAt,roofLocal:(u.roofPts||[]).map(([x,z])=>[x-ox,z-oz])});q.flush();g.position.set(ox,0,oz);return g;}
   q.add(isKeelung&&(u.variant==='fishmarket'||['market','shed'].includes(u.style))?'band':'wall',roof.map(([x,z])=>[x,h,z]),api.triangulate(pr,hp).flat());
+  if(eastMall)g.userData.esquare={runMetres:eastMall(q,pr,h),source:u.id,roof:h,designHeight:17.95};
   if(isHub&&u.variant==='kl-crown'){
    const [a,b,c,d]=bounds(pr),x=(a+c)*.5,z=(b+d)*.5,A=(c-a)*.23,B=(d-b)*.25;
    const qx=[[x-A,z-B],[x+A,z-B],[x+A,z+B],[x-A,z+B]];
@@ -384,6 +386,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
     if(storeys>1)for(let n=shop?1:0;n<storeys;n++){
      const f=h/storeys,y=n*f+Math.min(.82,.31*f),Y=Math.min(y+Math.min(1.64,.53*f),h-.20);
      if(Y-y<.30)continue;
+     if(eastMall&&L>7){rect('klMallGlass',.08,.92,y-.12,Math.min(h-.4,Y+.68),.117);rect('band',.055,.945,Y+.70,Y+.79,.136);for(let j=1;j<count;j++){const t=j/count;rect('metal',t,t+.046/L,y-.12,Y+.68,.138)}continue;}
      if(isHub&&u.variant==='kl-crown'&&L>4){rect('glass',.07,.93,y,Y,.121);rect('band',0,1,Y+.08,Y+.21,.147);for(let j=1;j<count;j++){const t=j/count;rect('metal',t,t+.031/L,y,Y,.15)}continue;}
      if(isHub&&u.variant==='kl-parking'&&n+1>=Number(u.parkingFrom||3)){rect('dark',.07,.93,y-.16,Y+.12,.069);rect('band',0,1,Y+.13,Y+.31,.088);for(const a of [.06,.30,.56,.78])rect('stone',a,a+.044,y-.18,Y+.22,.127);continue;}
      if(n>0)rect('band',0,1,n*f-.065,n*f+.09,.055);
@@ -725,6 +728,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   };
   const readyRows=[];merged=0;pending=0;
   for(const v of neighborhood){
+   if(isHub&&globalThis.a21Nation?.klLegacy?.maskRow(v)){merged++;continue}
    if(matched(v)){merged++;continue}
    if(!v.pts.every(p=>Number.isFinite(gradeAt(...p)))){pending++;continue}
    readyRows.push(v);
@@ -874,7 +878,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   for(const [k,value] of [['on',enabled],['estate',onEstate],...(isZhongshan?[['estimates',onEstimate]]:[]),['buildings',onContext],['facilities',onFacilities],['roads',streets()?.stats().roadsOn]])el(k)?.setAttribute('aria-pressed',String(!!value));
   const label=el('note');if(label)label.textContent=(selected==='site'||selected==='facade')?site.note:selected===phaseID?(phaseInfo?.note||'二期相鄰基地；外框與高度為分區示意，不代表工程完工。'):(facilities.find(f=>f.id===selected)?.note||site.note);
  }
- function focus(id='site'){
+ function focus(id='site',moveCamera=true){
   globalThis.a21YangmeiSelected=kind;
   const extra=(id===phaseID||isMoon&&id==='facade2'||isSakura&&id==='fu-facade')&&phase.length?{id:phaseID,point:phaseInfo&&[phaseInfo.lon,phaseInfo.lat].every(Number.isFinite)?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))}:null;
   const facade=id==='facade'||isMoon&&id==='facade2'||isSakura&&id==='fu-facade';
@@ -882,7 +886,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   if(nation)nation.open=true;if(el('panel'))el('panel').open=true;if(el('place'))el('place').value=selected;
   toggled('detail3d-roads',true);
   const [lon,lat]=dest?.point||(facade?(site.facadePoint||site.facade||(isIndustrial?facilities.find(f=>f.kind==='service')?.point:null)):null)||[site.lon,site.lat];
-  go({lon,lat,height:facade?(isIndustrial?125:isZhong?78:54):dest?(isIndustrial&&dest.kind==='art'?72:dest.kind==='plant'?178:dest.cameraHeight||115):isLongtan?1140:isChpt?340:isZhong?620:isShenao?Math.min(2600,Math.max(800,R*.59)):isXinfeng?520:isZhongshan?670:isYoko?510:isHub?890:248,approach:dest?.approach||(facade?(isChpt?[-1.14,.20]:isBarcelona?[.22,.98]:isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:isHub?[-.06,-.78]:[-.60,-.72])});sync();
+  if(moveCamera)go({lon,lat,height:facade?(isIndustrial?125:isZhong?78:54):dest?(isIndustrial&&dest.kind==='art'?72:dest.kind==='plant'?178:dest.cameraHeight||115):isLongtan?1140:isChpt?340:isZhong?620:isShenao?Math.min(2600,Math.max(800,R*.59)):isXinfeng?520:isZhongshan?670:isYoko?510:isHub?890:248,approach:dest?.approach||(facade?(isChpt?[-1.14,.20]:isBarcelona?[.22,.98]:isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:isHub?[-.06,-.78]:[-.60,-.72])});sync();
  }
  function update(force=false){
   const t=performance.now();if(!force&&t<last)return;last=t+480;
@@ -893,7 +897,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
    if(!estate)createEstate();
    estate.visible=onEstate;if(garden)garden.position.set(O[0],g,O[1]);
    for(const {u,mesh} of items){
-    const yy=u.pts.map(v=>gradeAt(...v));mesh.visible=(!isZhongshan||onEstimate||!u.estimated)&&yy.every(Number.isFinite);
+    const yy=u.pts.map(v=>gradeAt(...v));mesh.visible=(!isHub||!globalThis.a21Nation?.klLegacy?.mask(u.id))&&(!isZhongshan||onEstimate||!u.estimated)&&yy.every(Number.isFinite);
     if(mesh.visible){mesh.position.y=yy.reduce((a,b)=>a+b,0)/yy.length;shown++}
    }
    surroundings.visible=scoped&&onContext;facilityRoot.visible=scoped&&onFacilities;
@@ -916,7 +920,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
     if(mesh.visible)mesh.position.y=yy.reduce((a,b)=>a+b,0)/yy.length;
    }
    const old=originalRows();
-   const next=[old.length,legacyMasks.size,gradeKey(...O),...facilities.map(v=>gradeKey(...v.xy)),m.nationalTerrain?.stats?.().active].join('|');
+   const next=[old.length,legacyMasks.size,gradeKey(...O),...facilities.map(v=>gradeKey(...v.xy)),m.nationalTerrain?.stats?.().active,isHub?(globalThis.a21Nation?.klLegacy?.revision()||0):0].join('|');
    if(boundaryRoot)boundaryRoot.visible=onFacilities;
    if(scoped&&sig!==next){sig=next;rebuildContext(old);rebuildFacilities();refreshBoundary()}
   }else{if(estate)estate.visible=false;appleBatch.visible=false;applyLegacyMask(false);}

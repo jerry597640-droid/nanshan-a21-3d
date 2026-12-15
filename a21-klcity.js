@@ -55,7 +55,7 @@ function spatial(rows){
 }
 const finish=['面磚／粉刷','玻璃帷幕','金屬板','石材／塗裝','赭紅飾帶','停車樓格柵'];
 const accents=[0xd7cdba,0x83a6b3,0x90a1a7,0xdabf9b,0xad5030,0x92a9b4];
-function install(api,{go,grade,state,street3d,bRoot,terrain}){
+function install(api,{go,grade,state,street3d,bRoot,terrain,override}){
  const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
  const root=new Group();root.name='基隆七區｜地上街廓補充';m.scene.add(root);
  const shell=new Group(),road=new Group(),parking=new Group(),fixtures=new Group();
@@ -336,7 +336,8 @@ function install(api,{go,grade,state,street3d,bRoot,terrain}){
    if(!near([x,z]))continue;
    info.source++;
    const [pts,...holes]=rings.map(toWorld),box=bounds(pts);
-   const row={x,z,pts,holes,box,h:h/10,colour,meta:(kind<<2)|(code===2?0:2)};
+   const row={id:rec[0],x,z,pts,holes,box,h:h/10,colour,meta:(kind<<2)|(code===2?0:2)};
+   if(override?.maskRow?.(row)){info.matched++;continue}
    const found=[...query(box)].find(old=>intersects(row,old));
    if(found){
     info.matched++;
@@ -451,7 +452,7 @@ function install(api,{go,grade,state,street3d,bRoot,terrain}){
   const loaded=ids.filter(k=>store.has(k)),nErr=ids.filter(k=>errors.has(k)).length;
   if(!loaded.length){if(stamp||counts.source!=null)clear();stamp='';status(nErr?'圖資暫時無法載入，稍後將重試。':'載入附近圖資…');return}
   const src=sources(t,radius),dem=terrain?.stats?.().surfaceRevision??0;
-  const key=[Math.round(t.x/120),Math.round(t.z/120),close,radius,shell.visible,loaded.join(),src.ids.join(),dem,grade(t.x,t.z)?.key,!!m.region?.dem].join('|');
+  const key=[Math.round(t.x/120),Math.round(t.z/120),close,radius,shell.visible,loaded.join(),src.ids.join(),dem,override?.revision()||0,grade(t.x,t.z)?.key,!!m.region?.dem].join('|');
   if(stamp!==key){
    build(t,radius,src,loaded.map(k=>store.get(k)),close);
    stamp=key
