@@ -8,11 +8,24 @@ const anchor=[120.65683,24.18122], atlas={
  av:['臺中流行影音中心',[120.6576832,24.181633],175,14,85,'7 層外觀：金黃色「雨後春筍」與深色曲面螢幕。其尺度與格柵為示意。'],
  visitor:['中央公園遊客中心',[120.6560285,24.1793677],230,7,86,'中央公園南段、遊客服務與周邊步道。'],
  park:['中央公園中段',[120.65407,24.18509],365,5,91,'步道、道路及停車沿用臺中分區圖資。'],
+ library:['臺中市立圖書館總館（綠美圖）',[120.6547131,24.1926398],205,12,78,'市圖總館與市立美術館共用臺中綠美圖，定位至公開圖書館外框，不新增重疊建物。'],
+ museum:['臺中市立美術館（綠美圖）',[120.6545119,24.1930544],205,12,78,'市立美術館與市圖總館共構，定位至公開美術館外框。銀白擴張網與玻璃為可見外觀。'],
  green:['臺中綠美圖',[120.65468,24.19281],245,12,78,'銀白金屬擴張網、玻璃與盒狀結構，實際畫 7 個公開外框。'],
- expo:['臺中國際會展中心一期',[120.6517755,24.1938603],420,9,75,'一期「大樹之門」起伏大屋頂，二期未畫成現況。'],
+ expo:['臺中國際會展中心一期（水湳）',[120.6517755,24.1938603],420,9,75,'一期「大樹之門」起伏大屋頂，二期未畫成現況。'],
  parkingSouth:['停車定位｜河南路與經貿路口',[120.658405,24.177795],162,5,86,'市府路外停車資料 #1591：僅定位，不代表入口、當前開放或即時車位。'],
  parkingNorth:['停車定位｜環中路與中科路旁',[120.649905,24.196676],165,5,75,'市府路外停車資料 #1204：僅定位，停車範圍依臺中市圖層。'],
  bus:['水湳轉運中心',[120.6531249,24.1973541],234,11,76,'市府記錄 2026 年 8 月啟用；太陽能屋頂及玻璃外觀。地下停車不建成地上建物。'],
+ opera:['臺中國家歌劇院',[120.6405173,24.1629258],118,11.8,100,'伊東豊雄設計。惠來路前的三組收腰開口、曲牆、空中花園和廣場水景，皆為外觀重建。'],
+ cityhall:['臺灣大道市政大樓（臺中市政府）',[120.646842,24.1617236],135,13,105,'藍灰玻璃帷幕、惠中樓／文心樓及挑空川堂。沿用原地圖七期，同一棟不再加畫。'],
+ council:['臺中市議會（議政大樓）',[120.6447936,24.1585805],127,19,108,'藍玻璃外牆、上層深凹議事廳和水平格柵。模型只畫可見外觀，不還原室內。'],
+ axis:['市民公園、夏綠地與市政軸線',[120.64587,24.16044],339,10,102,'保留臺灣大道、文心路、市政北三路、七期公園廣場及捷運市政府站。步道及標線以現有公開圖資表示。'],
+ operaPark:['地下｜歌劇院 B1 惠來路入口方向',[120.6415563,24.1633309],122,4,102,'館方確認 B1 汽車入口在惠來路二段，地圖定位為鄰近 OSM 地下停車點，非確定坡道邊界或入口座標。'],
+ hallB1:['地下｜市政大樓附設（惠中路方向）',[120.6459495,24.1615534],117,4,105,'市府公告附設地下停車場由惠中路進入；定位採 OSM 場內入口註記，非實測路口。'],
+ hallSurface:['地面｜市政大樓文心側停車區',[120.6477718,24.1618004],110,4,105,'沿用 OSM 地面停車範圍，市府公告平面停車場由文心路進入。不是地下停車場或即時可停車資訊。'],
+ civicPark:['地下｜市政公園停車場',[120.64434,24.1608572],155,4,101,'市政公園地下停車場登記點；議會旁停車參考，不代表市議會自有汽車入口。'],
+ greenPark:['停車｜綠美圖中科路／經貿七路方向',[120.6553931,24.1929518],137,7,78,'場館公布車輛出入口為中科路與經貿七路，視角為中科路邊參考；未繪地下車格或確定進出線。'],
+ expoPark:['停車｜水湳會展中心黎明路／僑大路方向',[120.65204,24.194453],288,6,77,'會展中心公布黎明路及僑大路入口；視角定位至會展場區，非任一入口實測點。限高及開放資訊請見場館。'],
+ wuriExpo:['另一場館｜烏日台中國際展覽館',[120.6126244,24.1058582],240,5,36,'烏日的高鐵五路展館與水湳會展中心不同。只定位既有臺中區公開外框，未加精細 3D。'],
 };
 const sources={
  competition:'https://www.taichung.gov.tw/946310/post',
@@ -23,7 +36,21 @@ const sources={
  green:'https://www.taichung.gov.tw/2989795/post',
  expo:'https://www.taichung.gov.tw/2815383/post',
  bus:'https://www.taichung.gov.tw/3339488/post',
+ opera:'https://www.npac-ntt.org/about/architecture/design',
+ cityhall:'https://www.taichung.gov.tw/8868/8872/9962/925133',
+ council:'https://www.tccc.gov.tw/ebook/no02/files/basic-html/page10.html',
+ axis:'https://www.taichung.gov.tw/586342/post',
+ library:'https://tgm.taichung.gov.tw/zh',
+ museum:'https://www.tcam.museum/zh',
+ operaPark:'https://www.npac-ntt.org/visit/transportation',
+ hallB1:'https://www.news.taichung.gov.tw/278850/post',
+ hallSurface:'https://www.news.taichung.gov.tw/278850/post',
+ civicPark:'https://www.taichung.gov.tw/586342/post',
+ greenPark:'https://www.tcam.museum/zh/visit?tapeID=art10VYBne',
+ expoPark:'https://www.ticec.com.tw/wSite/sp?BaseDSD=7&CtUnit=235&ctNode=443&mp=1&xdUrl=%2FwSite%2Fap%2Fsp_TrafficInfo.jsp',
+ wuriExpo:'https://www.tc-iec.com/index.php/about',
 };
+const tcSeven={opera:'tc7-b-222636759',cityhall:'tc7-b-222413435',council:'tc7-b-222636758',hallSurface:'tc7-parking-314433659'};
 const rot=(x,z,a)=>[x*Math.cos(a)-z*Math.sin(a),x*Math.sin(a)+z*Math.cos(a)];
 const mix=(a,b,t)=>a+(b-a)*t;
 const lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
@@ -206,6 +233,18 @@ function install(api,{grade,go,state}){
   } else if(v.k==='green'){
    b.prism('glaze',shrink(r,.988),base,h-.25,'ivory');b.prism('mesh',r,h-.62,h,'ivory');
    facade(b,'mesh',r,0,h,2.35);
+   if(v.i===3||v.i===5){
+    for(let i=0;i<r.length;i++){
+     const a=r[i],c=r[(i+1)%r.length],d=Math.hypot(c[0]-a[0],c[1]-a[1]);
+     if(d<3)continue;
+     const [dx,dz]=[(c[0]-a[0])/d,(c[1]-a[1])/d],sgn=inside([mix(a[0],c[0],.5)+dz*.2,mix(a[1],c[1],.5)-dx*.2],r)?-1:1;
+     const pt=(t,y)=>[mix(a[0],c[0],t)+sgn*dz*.155,y,mix(a[1],c[1],t)-sgn*dx*.155];
+     for(let j=0,n=Math.ceil(d/3.4);j<n;j++)for(let y=3;y<h-4;y+=4.6){
+      b.tube('silver',pt(j/n,y),pt((j+1)/n,y+2.3),.047,4);
+      b.tube('silver',pt(j/n,y+4.6),pt((j+1)/n,y+2.3),.047,4);
+     }
+    }
+   }
    if(v.i===2||v.i===6)b.surface('damp',shrink(r,.67),h+.027);
   } else if(v.k==='expo'){
    const roof=(x,z)=>{
@@ -222,6 +261,15 @@ function install(api,{grade,go,state}){
      const g=(x,y)=>cy(p(x,y),roof(...p(x,y)));
      b.tri(k%5?'ivory':'mesh',g(j,k),g(j+1,k),g(j,k+1));
      if(j+k<n-1)b.tri(k%5?'ivory':'mesh',g(j+1,k),g(j+1,k+1),g(j,k+1));
+    }
+   }
+   for(let i=0;i<r.length;i++){
+    const P=r[i],Q=r[(i+1)%r.length],d=Math.hypot(Q[0]-P[0],Q[1]-P[1]);
+    if(d<110)continue;
+    for(let j=0,n=Math.floor(d/12);j<n;j++){
+     const u=(j+.37)/n,t=(j+.67)/n,a=lerp(P,Q,u),c=lerp(P,Q,t);
+     const p=lerp(a,[0,0],.02),q=lerp(c,[0,0],.02);
+     b.quad('silver',cy(p,23),cy(q,23),cy(q,roof(...q)-1.1),cy(p,roof(...p)-1.1));
     }
    }
    for(let i=0;i<r.length;i++)for(let j=0;j<20;j++){
@@ -242,25 +290,38 @@ function install(api,{grade,go,state}){
   g.position.set(v.x,v.grade,v.z);b.flush(g);actual.add(g);return g;
  }
  const panel=document.createElement('details');panel.id='taiwantower-panel';panel.className='county-audit';
- panel.innerHTML='<summary>水湳經貿園區｜臺灣塔歷史提案</summary><div style="display:flex;gap:.4rem;flex-wrap:wrap"><select aria-label="水湳地標定位" id="tower-select" style="min-width:0;max-width:100%;flex:1"></select><button id="tower-go" type="button">前往</button><button id="tower-g3" type="button">Google 3D 對照</button></div><label style="display:flex;align-items:center;min-height:38px;gap:.4rem"><input type="checkbox" id="tower-historic" style="accent-color:#f6bd69;width:16px;height:16px">顯示 2011 臺灣塔概念（未興建）</label><div role="status" id="tower-status" style="font-size:12px;color:#f9cc84"></div><small id="tower-place" style="display:block;line-height:1.6;color:#bae7ee"></small><small><a href="./data/taiwantower/README.md" target="_blank" rel="noopener" style="color:#a5d8ff">資料來源和現況／提案差異</a> ・ <a href="'+sources.relocation+'" target="_blank" rel="noopener" style="color:#a5d8ff">營運塔另案</a></small>';
+ panel.innerHTML='<summary>臺中市政・藝文地標</summary><div style="display:flex;gap:.4rem;flex-wrap:wrap"><select aria-label="臺中市政藝文地標定位" id="tower-select" style="min-width:0;max-width:100%;flex:1"></select><button id="tower-go" type="button">前往</button><button id="tower-g3" type="button">Google 3D 對照</button></div><label style="display:flex;align-items:center;min-height:38px;gap:.4rem"><input type="checkbox" id="tower-historic" style="accent-color:#f6bd69;width:16px;height:16px">歷史選項：顯示 2011 臺灣塔（未興建）</label><div role="status" id="tower-status" style="font-size:12px;color:#f9cc84"></div><small id="tower-place" style="display:block;line-height:1.6;color:#bae7ee"></small><small><a href="./data/taiwantower/README.md" target="_blank" rel="noopener" style="color:#a5d8ff">圖資與模型說明</a> ・ <a id="tower-source" href="'+sources.park+'" target="_blank" rel="noopener" style="color:#a5d8ff">所選地標的官方來源</a></small>';
  document.getElementById('county-layer-status').after(panel);
  const badge=document.createElement('div');badge.id='tower-concept-badge';badge.textContent='臺灣塔｜2011 歷史提案・未興建';badge.hidden=true;
  badge.style.cssText='position:fixed;z-index:21;left:50%;transform:translateX(-50%);top:max(env(safe-area-inset-top),12px);max-width:92vw;pointer-events:none;text-align:center;white-space:nowrap;background:#241c13e8;border:1px solid #e3ae57;border-radius:10px;padding:6px 10px;color:#ffe0a5;font:600 12px system-ui;';
  document.body.append(badge);
  const el=k=>document.getElementById('tower-'+k);
  const sel=el('select'),ck=el('historic');
- for(const [k,[n]]of Object.entries(atlas))sel.add(new Option(n,k));
+ const menus=[
+  ['七期｜市政與歌劇院',['cityhall','council','opera','axis']],
+  ['水湳｜綠美圖、會展與中央公園',['green','library','museum','expo','bus','av','park','visitor']],
+  ['地下停車、地面場區與車道方向',['operaPark','hallB1','hallSurface','civicPark','greenPark','expoPark','parkingSouth','parkingNorth']],
+  ['其他展館與未建提案',['wuriExpo','site']]
+ ];
+ for(const [title,keys]of menus){
+  const group=document.createElement('optgroup');group.label=title;
+  for(const k of keys)group.append(new Option(atlas[k][0],k));
+  sel.append(group);
+ }
+ sel.value='cityhall';
  function focus(k='site'){
   const v=Object.hasOwn(atlas,k)?k:'site';
   sel.value=v;const [name,[lon,lat],height,targetAbove,terrainHint,info]=atlas[v];
-  el('place').textContent=info;panel.open=true;
+  el('place').textContent=info;el('source').href=sources[v]||sources.park;panel.open=true;
+  if(v!=='site'&&ck.checked){ck.checked=false;proposal.visible=false;badge.hidden=true}
+  if(tcSeven[v]&&globalThis.a21Nation?.tc7?.focus(tcSeven[v]))return;
   go({lon,lat,height:ck.checked&&v==='site'?(innerWidth<650?535:440):height,terrainHint,targetAbove:(ck.checked&&v==='site'?155:targetAbove),approach:v==='site'?[-.91,.85]:[-.65,1.11]});
  }
  ck.checked=false;
  ck.onchange=()=>{if(!ck.checked){proposal.visible=false;badge.hidden=true;update(true);return}focus('site');update(true)};
  el('go').onclick=()=>focus(sel.value);sel.onchange=()=>focus(sel.value);
  el('g3').onclick=()=>document.getElementById('native-google3d')?.click();
- el('place').textContent=atlas.site[5];
+ el('place').textContent='七期、市政及水湳地標；臺灣塔未建提案需另行勾選。';
  const ray=new Raycaster(),canvas=m.renderer.domElement;
  let pin=null;
  canvas.addEventListener('pointerdown',e=>{if(e.isPrimary!==false)pin=[e.clientX,e.clientY]});
@@ -309,7 +370,7 @@ function install(api,{grade,go,state}){
   }else if(concept){deleteModel(concept);concept=null;conceptStamp=''}
   badge.hidden=!stable;
   const n=new Set(models.filter(v=>v.group).map(v=>v.k)).size;
-  const info=stable?'歷史設計示意｜原址概略定位；不代表已完工。':want?'歷史提案等候可靠地形。':ck.checked?'已勾選歷史提案，返回中央公園南段即可查看。':n?'現況模式｜本視窗 '+n+' 組地標，歷史提案關閉。':'現況模式｜靠近水湳後載入。';
+  const info=stable?'歷史設計示意｜原址概略定位；不代表已完工。':want?'歷史提案等候可靠地形。':ck.checked?'已勾選歷史提案，返回中央公園南段即可查看。':n?'現況模式｜本視窗 '+n+' 組水湳地標；未建提案關閉。':tcSeven[sel.value]||['axis','operaPark','hallB1','civicPark'].includes(sel.value)?'現況模式｜沿用七期建物與道路圖層；未建提案關閉。':sel.value==='wuriExpo'?'現況模式｜烏日的既有外框，不是水湳會展中心。':'現況模式｜靠近地標後載入；未建提案關閉。' ;
   if(info!==message){message=info;el('status').textContent=info}
  }
  function maskRow(row){
@@ -325,7 +386,7 @@ function install(api,{grade,go,state}){
    (inside([row.x,row.z],v.pts)||inside([v.x,v.z],row.pts))&&
    row.pts.filter(p=>test(v,p)).length>=row.pts.length*.45&&Math.min(A,v.area)/Math.max(A,v.area)>.23));
  }
- const focusRoute=value=>{if(value==='concept'){ck.checked=true;focus('site')}else focus(value)};
+ const focusRoute=value=>{if(value==='concept'){ck.checked=true;focus('site')}else focus(value==='civic'?'cityhall':value)};
  return {root,focus,focusRoute,update,maskRow,revision:()=>maskVersion,stats:()=>({concept:proposal.visible,visible:root.visible,actual:models.filter(v=>v.group).map(v=>v.id),panel:panel.open,selected:sel.value}),core:proposal};
 }
 globalThis.A21TaiwanTower={install,sources,focusSites:atlas};

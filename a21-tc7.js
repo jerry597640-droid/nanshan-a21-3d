@@ -70,63 +70,121 @@ function draw(api,{b,q,ground,groundAt,top,rect}){
    s(frame,0,1,hi-.7,hi+.2,.24);
   })
  };
- if(k==='cityhall'||k==='council'){
-  const hall=k==='cityhall',gap=w*(hall?.276:.54),wing=(w-gap)/2,opening=base+h*(hall?.744:.827);
+ if(k==='council'){
+  // Published Council exterior: low mirrored podium, upper recessed chamber
+  // and silver louvers. Not a ground-to-roof opening or an interior model.
+  const podium=base+h*.55,soffit=base+h*.86,half=w*.218, setback=d*.148,
+    podiumRing=rect(c,w,d,orient),frameTone=0x759bb0;
+  plinth(ink,podiumRing,base+2.8);
+  glazed(podiumRing,base+2.84,podium,7);
+  for(const t of [-1,1]){
+   const wing=W=>rect(uv(t*(w*.5-half)*.50+t*half,0),W,d,orient),W=w*.5-half;
+   const p=wing(W);
+   glazed(p,podium,top,7);q.polygon(stone,p,[],()=>top);
+   const side=stand=>uvh(t*half,stand,podium);
+   for(const v of [-1,1]){
+    q.quad(ink,side(v*d*.5),side(v*setback),uvh(t*half,v*setback,soffit),uvh(t*half,v*d*.5,soffit));
+   }
+  }
+  const cap=rect(c,2*half+.018,d,orient);
+  glazed(cap,soffit,top,2);q.polygon(stone,cap,[],()=>top);q.polygon(0x515d64,cap,[],()=>soffit-.018);
+  const inset=rect(c,2*half,setback*2,orient);
+  glazed(inset,podium,soffit,5);
+  for(const t of [-1,1]){
+   for(let j=0;j<11;j++){
+    const U=2*half*(1-j*.044),y=base+h*(.446+j*.0215),sill=t*mix(d*.502,d*.20,j/10);
+    // Horizontal louver bands continue below the chamber recess without blocking the plaza.
+    block(j%3===0?0xb6c5cf:0x90a7b8,0,sill,U,.63,y,y+.16);
+   }
+   q.quad(frameTone,uvh(-half,t*setback,soffit-.25),uvh(half,t*setback,soffit-.25),uvh(half,t*d*.5,soffit-.25),uvh(-half,t*d*.5,soffit-.25));
+  }
+  return true
+ }
+ if(k==='cityhall'){
+  const gap=w*.276,wing=(w-gap)/2,opening=base+h*.744;
   for(const s of [-1,1]){
    const mid=s*(gap+wing)/2,p=rect(uv(mid,0),wing,d,orient);
-   plinth(ink,p,base+4.3);glazed(p,base+3.2,top,hall?9:13);
+   plinth(ink,p,base+4.3);glazed(p,base+3.2,top,10);
    q.polygon(stone,p,[],()=>top);
+   // Smaller crown equipment and entrance-side glass mullions, not raised wing mass.
    for(const t of [-1,1]){
-    for(let j=0;j<3;j++)block(steel,mid+s*(j-1)*wing*.28,t*d*.24,wing*.17,d*.24,top+.06,top+1.8);
-    for(let j=0;j<5;j++)block(0x9eabad,mid+s*(wing*.5-1.4)-s*j*1.65,t*(d*.5+.3),.22,.43,base+1.7,top+.18);
+    for(let j=0;j<3;j++)block(steel,mid+s*(j-1)*wing*.28,t*d*.24,wing*.14,d*.21,top+.06,top+1.35);
+    for(let j=0;j<5;j++)block(0x9eabad,mid+s*(wing*.5-1.4)-s*j*1.65,t*(d*.5-.23),.21,.38,base+1.7,top+.12);
    }
   }
-  // Track the full-width portal; do not fill it with an opaque generic building.
-  const span=rect(uv(0,0),gap+.12,d*(hall?.91:.94),orient);
+  const span=rect(uv(0,0),gap+.026,d*.91,orient);
   q.solid(steel,span,()=>top,()=>opening);
-  q.polygon(0x949fa3,span,[],()=>opening);
-  glazed(span,opening,top,hall?3:2);
+  q.polygon(0x849399,span,[],()=>opening-.018);
+  glazed(span,opening,top,3);
+  const pad=rect(c,gap,d*.99,orient);q.polygon(0xbcbaba,pad,[],p=>surface(p)+.12);
   for(const s of [-1,1]){
-   block(frame,0,s*(d/2-.4),w+.3,.9,top-.42,top+.37);
-   block(0xc2c9c8,0,s*d*(hall?.454:.47),gap,.3,opening-.12,opening+.28)
-  }
-  if(hall){
-   const pad=rect(c,gap,d*.99,orient);q.polygon(0xbcbaba,pad,[],p=>surface(p)+.13);
-   for(const s of [-1,1]){
-    block(0x778a93,s*(gap*.5-1.5),0,2.6,d*.32,null,opening);
-    for(let j=0;j<4;j++)block(0x8598a2,s*(gap*.5+4.3),0,.33,d*(.55+j*.11),top+.11,top+.52);
-   }
-  }else{
-   block(0x344f64,0,d*.05,gap*.86,d*.66,null,base+11.5);
-   block(0x778994,0,d*.05,gap*.88,d*.69,base+11.5,base+12.6);
-   for(const s of [-1,1])for(let j=0;j<6;j++)block(0x8796a0,(j-2.5)*gap*.145,s*d*.339,1,.55,null,base+11.55)
+   block(0xb1bebf,0,s*(d/2-.33),w-.25,.66,top-.42,top+.24);
+   block(0x879ba5,0,s*d*.446,gap,.26,opening-.15,opening+.22);
+   block(0x778a93,s*(gap*.5-1.1),0,1.7,d*.31,null,opening);
+   block(0x637f8d,s*(gap*.5-3.3),0,.48,d*.64,base+4.05,base+4.28);
+   // The sign face is intentionally unlit and contains no invented content.
+   block(0x1d2c37,0,s*d*.456,gap*.32,.35,opening+.50,opening+2.42);
   }
   return true
  }
  if(k==='opera'){
-  plinth(0x877f77,r,base+1.1);q.polygon(0x969685,r,[],()=>top-.9);
+  const y0=base+1.03,yRoof=base+Math.min(h-.6,32), N=36;
+  const colors=[0xc9c8c3,0xd2cfca,0xd4d1ca,0xc9c7c1],
+    openings=[[[.37,.24,.77,.1]],[[.184,.25,1,-.14],[.523,.27,1,.1],[.827,.215,.91,-.12]],[[.53,.35,.78,-.07]],[[.22,.22,.96,.12],[.58,.32,.97,-.07],[.88,.16,.81,.04]]];
+  plinth(0xa19d93,r,base+1.05);
+  q.polygon(0x7f925e,r,[],()=>yRoof-.045);
   skin(r,(pt,s,L,i)=>{
-   s(0xc7beb1,0,1,base+.9,top-.6,0);
-   s(0xd9d0c2,0,1,top-.9,top-.48,.14);
-   const n=L>92?4:3;
-   for(let j=0;j<n;j++){
-    const ct=(j+.5)/n;
-    // Curving double-waisted glazing, inset light concrete soffits and glazing grids.
-    const side=(a,m)=>{const r=Math.sin((a-.5)*Math.PI);return ct+(m*(.113+.337*r*r)+(j%2===0?.042:-.044)*r)/n};
-    const v=(a,m,o)=>pt(side(a,m),base+1+a*(h-2),o);
-    for(let u=0;u<22;u++){
-     const A=u/22,B=(u+1)/22;
-     q.quad(0x557180,v(A,-1,.05),v(A,1,.05),v(B,1,.05),v(B,-1,.05),2);
-     for(const t of [-1,1])q.quad(0xe0d8c9,v(A,t,.1),v(A,t*1.065,.92),v(B,t*1.065,.92),v(B,t,.1));
-     for(const t of [-.63,-.33,0,.33,.63])q.quad(0x9caeb0,v(A,t-.008,.1),v(A,t+.008,.1),v(B,t+.008,.1),v(B,t-.008,.1));
-     if(u%2===1)q.quad(0x98a7a6,v(A,-1,.11),v(A,1,.11),v(A+.004,1,.11),v(A+.004,-1,.11))
+   const defs=openings[i]||[],profile=(j,t)=>{
+    const [center,width,span,tilt]=j;
+    const u=Math.min(1,Math.max(0,t/span)),lo=Math.cos(u*Math.PI)**2;
+    const rad=(.25+lo*.75)*width*.5,C=center+tilt*(u-.5)*.08;
+    return [C-rad,C+rad];
+   };
+   for(let k=0;k<N;k++){
+    const u=k/N,v=(k+1)/N,a=mix(y0,yRoof,u),b=mix(y0,yRoof,v);
+    let A=0,B=0;
+    for(const j of defs){
+     if(u>=j[2])continue;
+     const [l,r]=profile(j,u),[L2,R2]=profile(j,v);
+     if(l>A+.003&&L2>B+.003)q.quad(colors[i],pt(A,a,0),pt(l,a,0),pt(L2,b,0),pt(B,b,0));
+     const glassU=(u>.70?0x668b8d:u>.23?0x477078:0x38545a);
+     q.quad(glassU,pt(l,a,-.48),pt(r,a,-.48),pt(R2,b,-.48),pt(L2,b,-.48),2);
+     for(const f of [0,1]){
+      const F1=f?r:l,F2=f?R2:L2;
+      q.quad(0xe5e0d8,pt(F1,a,-.48),pt(F1+(f?.008:-.008),a,.26),pt(F2+(f?.008:-.008),b,.27),pt(F2,b,-.48));
+     }
+     for(const f of [.195,.389,.59,.795]){
+      const x=mix(l,r,f),Y=mix(L2,R2,f),e=.083/L;
+      q.quad(0x8b9998,pt(x-e,a,-.454),pt(x+e,a,-.454),pt(Y+e,b,-.454),pt(Y-e,b,-.454));
+     }
+     if(k%2===0)q.quad(0x84938f,pt(l,a,-.442),pt(r,a,-.442),pt(r,a+.066,-.442),pt(l,a+.066,-.442));
+     A=r;B=R2;
     }
+    if(A<.995&&B<.995)q.quad(colors[i],pt(A,a,0),pt(1,a,0),pt(1,b,0),pt(B,b,0));
    }
+   s(0xe3dfd3,0,1,yRoof-.38,yRoof+.39,.062);
   });
-  for(const u of [-.36,-.12,.13,.36])for(const v of [-.225,.215]){
-   const pa=Array.from({length:18},(_,j)=>uv(u*w+Math.cos(j*Math.PI/9)*w*.102,v*d+Math.sin(j*Math.PI/9)*d*.175));
-   q.solid(0x83905e,pa,()=>top-.55,()=>top-.95);
-   const pn=pa.map((p,i)=>p.map((a,j)=>mix(uv(u*w,v*d)[j],a,.55)));q.solid(0xcec6b8,pn,()=>top,()=>top-.58)
+  const ring=(u,v,R,S,n=24)=>Array.from({length:n},(_,k)=>uv(u+Math.cos(k/n*2*Math.PI)*R,v+Math.sin(k/n*2*Math.PI)*S));
+  // Rounded concrete ventilation forms + curving paths, visually separated
+  // from the 32 m garden deck. Sizes and locations are approximated.
+  for(const [u,v,R,S,H] of [[-.29,-.13,.102,.11,3.3],[.23,.15,.106,.094,3.9],[.31,-.24,.075,.11,2.8],[-.13,.19,.095,.12,2.9],[.03,-.26,.08,.097,2.06],[-.35,.23,.07,.098,1.8]]){
+   let P=ring(u*w,v*d,R*w,S*d),y=yRoof;
+   for(let a=1;a<=7;a++){
+    const t=a/7,z=yRoof+H*t,f=.33+.67*(1-t)**2.4,C=ring(u*w,v*d,R*w*f,S*d*f);
+    for(let j=0;j<P.length;j++)q.quad(a%2===0?0xe1ded6:0xd8d5cb,lift(P[j],y),lift(P[(j+1)%P.length],y),lift(C[(j+1)%C.length],z),lift(C[j],z));
+    if(a===7)q.polygon(0x929795,C,[],()=>z);
+    P=C;y=z;
+   }
+  }
+  for(const [u,v,W,D,H]of [[.16,-.11,.23,.16,5.65],[-.33,-.04,.105,.15,5.3]]){
+   block(0x93958f,u*w,v*d,W*w,D*d,yRoof-.08,yRoof+H);
+   block(0xbfc1b9,u*w,v*d,W*w*.97,D*d*.96,yRoof+H-.05,yRoof+H+.04);
+  }
+  for(const [u,v,R,S] of [[.34,.09,.09,.085],[-.24,.035,.105,.08],[.04,.23,.085,.105],[-.15,-.23,.072,.055]])q.polygon(0xdcd6c6,ring(u*w,v*d,R*w,S*d),[],()=>yRoof+.044);
+  for(let j=0;j<27;j++){
+   const t=j/27,T=(j+1)/27,f=u=>Math.sin(u*6.4-.5)*d*.14;
+   const a=(t-.47)*w*.85,b=(T-.47)*w*.85,y=yRoof+.034;
+   q.quad(0xd7d1c0,uvh(a,f(t)-1.35,y),uvh(b,f(T)-1.35,y),uvh(b,f(T)+1.35,y),uvh(a,f(t)+1.35,y));
   }
   return true
  }
@@ -206,7 +264,8 @@ function draw(api,{b,q,ground,groundAt,top,rect}){
  return true
 }
 function landscape(api,{q,project,height,D}){
- for(const obj of D.tc7Ground||[]){
+ const fountain={kind:"pond",tone:0x6397ae,ring:[[120.6409927,24.1626585],[120.6410174,24.1626248],[120.6410728,24.1626234],[120.6411129,24.162629],[120.6411576,24.1626374],[120.6411976,24.1626529],[120.6412254,24.1626712],[120.6412531,24.1626866],[120.6412885,24.1627204],[120.6413132,24.1627611],[120.641327,24.1627948],[120.6413394,24.1628216],[120.6413286,24.1628623],[120.6413116,24.162882],[120.6412916,24.1628918],[120.6412731,24.1629003],[120.6412331,24.1629073],[120.6412007,24.1629031],[120.6411468,24.1628918],[120.6410559,24.1628244],[120.6410035,24.1627555],[120.6409927,24.1626993]]};
+ for(const obj of [...(D.tc7Ground||[]),fountain]){
   const p=(obj.ring||obj.pts||[]).map(project);
   if(obj.kind==='trees'||obj.kind==='shore'){
    for(let i=1;i<p.length;i++){
