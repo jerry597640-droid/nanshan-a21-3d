@@ -5,7 +5,7 @@ const choices=document.getElementById('native-counties'),status=document.getElem
 const home=new Map();
 [...choices.options].slice(1).forEach((option,i)=>{home.set(codes[i],option.value.split(',').map(Number));option.value=codes[i]});
 const q=new URLSearchParams(location.search);
-const version='citybatch1';
+const version='citybatch2';
 const labels={east:'東南區',west:'西城區',north:'北區'};
 const zoneKeys=Object.keys(labels);
 const sortZones=items=>zoneKeys.filter(k=>items.includes(k));
@@ -31,7 +31,7 @@ const regionGroups={
  tpe:'taipei tpcore pres xinyi dome daan north nccu miramar minsheng wanhua zsphoto maishuai',
  ntp:'ntpcity shenao danjiang',kl:'klcity klhub yokohama zhongshan xinfeng barcelona zhongchuan fuxing keelung keelung-community community ships',
  ty:'tycity taoyuan taocity chpt longtan apple sakura alila yuemu oxford',hc:'hccity hsinchu',hs:'hscounty hsr zhubei',ml:'mlcity miaoli sanyi',
- tc:'taichung sci tc7 tcmetro',ch:'changhua bagua',cy:'chiayi',cc:'chiayi-hsr alishan',tn:'tainan tainan-temple',
+ tc:'tccity taichung sci tc7 tcmetro',ch:'changhua bagua',cy:'chiayi',cc:'chiayi-hsr alishan',tn:'tainan tainan-temple',
  kh:'kaohsiung kpmc kaohsiung-harbor khmetro dagang',pt:'pingtung donggang',tt:'taitung fugang',hl:'hualien hualien-town',yl:'yilan'
 };
 const byScene=Object.fromEntries(Object.entries(regionGroups).flatMap(([k,v])=>v.split(' ').map(s=>[s,k])));
@@ -47,7 +47,7 @@ const overview=document.getElementById('native-overview');
 choices.addEventListener('change',()=>{if(home.has(choices.value))navigate(choices.value)});
 overview.addEventListener('click',e=>{if(globalThis.A21CountyLayers?.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
 const read=async file=>{
- const r=await fetch(new URL('./data/county/'+file+'?v=citybatch1',import.meta.url));
+ const r=await fetch(new URL('./data/county/'+file+'?v=citybatch2',import.meta.url));
  if(!r.ok)throw new Error(file+' '+r.status);
  return r.json();
 };
@@ -118,7 +118,7 @@ try{
  // Allow the active camera to straddle edges; the packed solid building scope is stricter.
  const activeViewport=(x,y)=>allowed(x,y)||id!=='all'&&[[-.012,0],[.012,0],[0,-.012]].some(([a,b])=>allowed(x+a,y+b));
  const name=ids.length>1?'已開啟 '+ids.length+' 個縣市':id==='tpe'?'臺北市・'+(taipeiZones.map(k=>labels[k]).join('＋')||'底圖'):counties[codes.indexOf(id)]||(id==='all'?'全臺輕量總覽':'跨縣市專題');
- const enabled=(g,src,zone)=>id==='shared'?(!src.includes('-county-')&&!/a21-wanhua-data-tpe-(west|north)/.test(src)&&!/a21-(city-layer|ntpcity|tycity|hccity|hscounty|mlcity)\.js/.test(src)):g==='*'||g==='!all'&&id!=='all'||g.split(' ').some(has)&&(!zone||zone.split(' ').some(k=>inZone(k)||k==='jingmei'&&jingmei&&inZone('east')));
+ const enabled=(g,src,zone)=>id==='shared'?(!src.includes('-county-')&&!/a21-wanhua-data-tpe-(west|north)/.test(src)&&!/a21-(city-layer|ntpcity|tycity|hccity|hscounty|mlcity|tccity)\.js/.test(src)):g==='*'||g==='!all'&&id!=='all'||g.split(' ').some(has)&&(!zone||zone.split(' ').some(k=>inZone(k)||k==='jingmei'&&jingmei&&inZone('east')));
  const terrainNearby=(x,y)=>!ids.length||ids.some(k=>(k==='tpe'&&currentTaipei.length?currentTaipei.map(d=>d.bounds):[bounds[k]?.bounds]).some(b=>!b||x>b[0]-.065&&x<b[2]+.065&&y>b[1]-.065&&y<b[3]+.065));
  const districtFiles=has('tpe')&&!has('ntp')?currentTaipei.flatMap(d=>d.district):null;
  const gates=Object.freeze({id,ids,name,taipeiZone,taipeiZones,center:id==='tpe'?zoneCenters[taipeiZone]:home.get(id),legacy,isHome,allowed,activeViewport,terrainNearby,match,navigate,shared:id==='shared',mass:ids.flatMap(k=>k==='tpe'?currentTaipei.flatMap(d=>d.mass):mass[k]||[]),districtFiles,hasDetail:id!=='all'});

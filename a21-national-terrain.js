@@ -38,6 +38,7 @@
   }
   function sample(data,u,v){
     if(!data)return undefined;
+    if(data.coarse)return sample(data.coarse,(data.dx+u)/data.scale,(data.dy+v)/data.scale);
     const {h,w,t}=data;const x=clamp(u*w-.5,0,w-1),y=clamp(v*t-.5,0,t-1);
     const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,k=Math.min(w-1,i+1),l=Math.min(t-1,j+1);
     return (1-b)*((1-a)*h[j*w+i]+a*h[j*w+k])+b*((1-a)*h[l*w+i]+a*h[l*w+k]);
@@ -94,7 +95,26 @@
         loader.load(url,tex=>{clearTimeout(t);if(timed){tex.dispose();return}tex.colorSpace=SRGBColorSpace;tex.anisotropy=2;resolve(tex)},undefined,err=>{clearTimeout(t);if(!timed)reject(err)});
       });
     }
+    // If an individual native zoom tile is unavailable, use the matching
+    // child window of a coarser tile from the same elevation source. No
+    // invented elevations: dem-less imagery remains an unreliable flat tile.
+    const coarse=new Map();
     async function elevation(t){
+      try{return await fetchElevation(t)}
+      catch(err){
+        const [lo,la]=ll(t.x+.5,t.y+.5,t.n);
+        if(disposed||t.z<=11||!globalThis.A21CountyLayers?.ids.includes('tc')||
+           lo<120.42||lo>121.49||la<23.96||la>24.48)throw err;
+        const scale=2**(t.z-11),x=Math.floor(t.x/scale),y=Math.floor(t.y/scale),k=x+'/'+y;
+        if(!coarse.has(k)){
+          if(coarse.size>=10)coarse.delete(coarse.keys().next().value);
+          const p=fetchElevation({x,y,z:11});
+          coarse.set(k,p);p.catch(()=>{if(coarse.get(k)===p)coarse.delete(k)});
+        }
+        return {coarse:await coarse.get(k),scale,dx:t.x-x*scale,dy:t.y-y*scale}
+      }
+    }
+    async function fetchElevation(t){
       const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),11500);inFlight.add(ctrl);
       try{
         const r=await fetch(ELEV+t.z+'/'+t.x+'/'+t.y+'.png',{signal:ctrl.signal,credentials:'omit'});
@@ -222,7 +242,7 @@
       const a=clamp((x-p[k])/(p[k+3]-p[k]),0,1),b=clamp((z-p[k+2])/(p[e+2]-p[k+2]),0,1);
       const y=a<=b?p[k+1]*(1-b)+p[e+1]*(b-a)+p[e+4]*a:
         p[k+1]*(1-a)+p[k+4]*(a-b)+p[e+4]*b;
-      if(Number.isFinite(y))return {key:r.key+(joint?'/stitched':'')+':'+(r.dem?'dem':'flat'),y};
+      if(Number.isFinite(y))return {key:r.key+(joint?'/stitched':'')+':'+(r.dem?.coarse?'coarse11':r.dem?'dem':'flat'),y};
     }
     function setLegacyKeelung(on){
       const n=on?1:0;if(klCoverage.value===n)return;
@@ -234,8 +254,8 @@
     }
     function setRoads(on){roads=!!on;lastGate=0;apply();update()}
     function setBaseVisible(on){if(baseVisible===!!on)return;baseVisible=!!on;apply()}
-    function dispose(){disposed=true;for(const c of inFlight)c.abort();for(const r of [...cache.values()])release(r);root.removeFromParent?.()}
-    return {root,sources,bounds,update,heightAt,surfaceAt,setLegacyKeelung,setRoads,setBaseVisible,dispose,stats:()=>({cached:cache.size,pending:running,active:[...cache.values()].filter(r=>r.mesh?.visible).length,dem:[...cache.values()].filter(r=>r.dem).length,roads,zoom:displayZ,surfaceRevision,stitched:[...cache.values()].filter(r=>r.present&&r.vertices?.joint).length})}
+    function dispose(){disposed=true;coarse.clear();for(const c of inFlight)c.abort();for(const r of [...cache.values()])release(r);root.removeFromParent?.()}
+    return {root,sources,bounds,update,heightAt,surfaceAt,setLegacyKeelung,setRoads,setBaseVisible,dispose,stats:()=>({cached:cache.size,pending:running,active:[...cache.values()].filter(r=>r.mesh?.visible).length,dem:[...cache.values()].filter(r=>r.dem).length,coarse11:[...cache.values()].filter(r=>r.present&&r.dem?.coarse).length,roads,zoom:displayZ,surfaceRevision,stitched:[...cache.values()].filter(r=>r.present&&r.vertices?.joint).length})}
   }
   install.internals={decode,plan,xy,ll,inside,bounds,sample};
   globalThis.installA21NationTerrain=install;
