@@ -190,7 +190,10 @@ function install(api,{go,grade,state,street3d,bRoot,terrain}){
  // older source supplies its height. No second full building is drawn here.
  function detail(out,row,appearance){
   const p=row.pts,y=p.map(pt=>ground(...pt));if(!y.every(Number.isFinite))return false;
-  const floor=y.reduce((a,b)=>a+b,0)/y.length,top=Math.max(floor+row.h,Math.max(...y)+1.7);
+  // Use the same elevation samples as the actual extrusion so the eaves
+  // do not separate from sloped, long or irregular footprints.
+  const sample=row.outlineHeights||y;
+  const floor=sample.reduce((a,b)=>a+b,0)/sample.length,top=Math.max(floor+row.h,Math.max(...sample)+1.7);
   if(!(top-floor>2.6)||row.baseH>0)return false;
   const type=appearance[4],tint=accents[type];
   const orient=Math.sign(p.reduce((sum,[x,z],i)=>sum+x*p[(i+1)%p.length][1]-z*p[(i+1)%p.length][0],0))||1;
@@ -353,9 +356,10 @@ function install(api,{go,grade,state,street3d,bRoot,terrain}){
     const a=pts[i],b=pts[(i+1)%pts.length],n=Math.max(1,Math.ceil(len(a,b)/9));
     for(let j=0;j<n;j++)outline.push(mix(a,b,j/n))
    }
-   if(!outline.every(v=>Number.isFinite(ground(...v)))){info.waiting++;continue}
+   const outlineHeights=outline.map(v=>ground(...v));
+   if(!outlineHeights.every(Number.isFinite)){info.waiting++;continue}
    row.pts=outline;ready.push(row);picked.push({rec,pts,holes,h:row.h,matched:false});
-   if(close&&len([x,z],pos)<410&&detail(shellDetail,{...row,pts},rec))info.relief++;
+   if(close&&len([x,z],pos)<410&&detail(shellDetail,{...row,pts,outlineHeights},rec))info.relief++;
   }
   if(ready.length){
    const g=api.buildGeometry(ready,ground);
@@ -405,7 +409,7 @@ function install(api,{go,grade,state,street3d,bRoot,terrain}){
   }
   streetDetail.flush(fixtures,'基隆｜公車站牌、行穿線、號誌、候車與休憩設施');
   currentTargets=source.bodies.map(([o])=>o).concat(shell.children.filter(o=>o.isMesh));
-  counts={...info,buildMs:Math.round(performance.now()-start)}
+  counts={...info,center:api.worldToGeo(t.x,t.z),buildMs:Math.round(performance.now()-start)}
  }
  const ray=new api.Raycaster(),canvas=m.renderer.domElement;let pin;
  canvas.addEventListener('pointerdown',e=>{pin=e.isPrimary!==false?[e.clientX,e.clientY]:null});
@@ -438,14 +442,14 @@ function install(api,{go,grade,state,street3d,bRoot,terrain}){
   root.visible=range<3100&&entries.length>0&&!m.studio?.rail?.isolated&&[shell,road,parking,fixtures].some(o=>o.visible);
   if(!root.visible){
    for(const id of [...store.keys(),...activeLoads.keys()])release(id);
-   if(stamp)clear();stamp='';
+   if(stamp||counts.source!=null)clear();stamp='';
    status(!Object.values(enabled).some(Boolean)?'七區補充圖層已關閉。':'請選擇行政區或拉近至基隆街區。');return
   }
   const ids=entries.map(r=>r[0]);
   for(const id of [...store.keys(),...activeLoads.keys()])if(!ids.includes(id))release(id);
   for(const id of ids)if(!store.has(id)&&!activeLoads.has(id)&&(errors.get(id)||0)<Date.now()&&activeLoads.size<3)load(id);
   const loaded=ids.filter(k=>store.has(k)),nErr=ids.filter(k=>errors.has(k)).length;
-  if(!loaded.length){if(stamp)clear();stamp='';status(nErr?'圖資暫時無法載入，稍後將重試。':'載入附近圖資…');return}
+  if(!loaded.length){if(stamp||counts.source!=null)clear();stamp='';status(nErr?'圖資暫時無法載入，稍後將重試。':'載入附近圖資…');return}
   const src=sources(t,radius),dem=terrain?.stats?.().surfaceRevision??0;
   const key=[Math.round(t.x/120),Math.round(t.z/120),close,radius,shell.visible,loaded.join(),src.ids.join(),dem,grade(t.x,t.z)?.key,!!m.region?.dem].join('|');
   if(stamp!==key){
