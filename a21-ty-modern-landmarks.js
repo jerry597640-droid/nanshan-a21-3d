@@ -22,7 +22,7 @@ const conchWalk=[[[121.0163778,24.9900954],[121.0162114,24.9901034],[121.0160265
 const sites={
  library:['桃園市立圖書館新總館',[121.3002,25.01808],147,16,[.69,1.06],'8 層圖書館、5 層影城及共同裙樓，外側木色格柵、玻璃和綠螺旋露台。地下停車沿用原圖；不畫成地面停車樓。'],
  ink:['橫山書法藝術館',[121.21842,25.02097],106,6,[-.7,.92],'五座墨色硯台量體，帶斜面屋頂、深色金屬格柵及灰白基座；保留原公園、水岸與行人動線。'],
- kids:['桃園市兒童美術館',[121.20635,25.00532],127,6,[-.90,1.04],'沿地形升起的白色斜屋面與戶外階梯，玻璃、白網板及中央露台。與尚未開放的美術館本館分開。'],
+ kids:['桃園市兒童美術館',[121.20635,25.00532],127,6,[-.90,1.04],'青塘園旁的藝術山丘：白色抬升屋緣、折返戶外階梯、植栽露台與分格玻璃。前景白橋是既有青塘園跨湖景觀橋，沿用原路網、不另疊橋面。它不是跨高鐵南路、已竣工待開放的兩館連通空橋；本館模型也與兒美館分開。'],
  main:['桃園市立美術館本館｜施工定位',[121.20722,25.00427],230,3,[.77,1.17],'施工場址參考位置，未開放；勾選可看施工地界示意。市府公開設計不代表實際完工外觀。'],
  expo:['桃園會展中心',[121.20019,25.00315],206,8,[.62,1.02],'展覽館棟紅色金屬板、會議中心棟黑白幾何帷幕與玻璃入口；旁側 A19 站及原停車圖資不變。'],
  conch:['永安海螺文化體驗園區',[121.0152,24.98982],123,4,[.69,1.05],'雙層白色海螺曲面、鏤空採光、低層連續玻璃，港口道路、防波設施、漁港及停車保留原圖。']
@@ -221,13 +221,31 @@ function install(api,{go,grade,state}){
   // South-west low terrace, north-east high section, inferred from published site photographs.
   const P=axes(r,1,2),f=(x,z)=>3.4+18.15*clamp(P.uv([x,z])[0],0,1);
   b.prism('concrete',r,gnd,.48);
+  // Photo-confirmed white vertical screen on the western long slope edge;
+  // leave the dark central glazed wedge and low glass plinth exposed.
+  const west=[0,1,2,3].map(j=>{const [p,q]=edge(r,j);return {j,x:(p[0]+q[0])/2,span:Math.abs(P.uv(p)[0]-P.uv(q)[0])}}).filter(e=>e.span>.5).sort((a,b)=>a.x-b.x)[0]?.j;
   for(let j=0;j<4;j++){
    const [a,c]=edge(offset(r,.039),j),N=Math.max(2,Math.ceil(dist(a,c)/2.65));
+   if(j===west){
+    const M=Math.ceil(dist(a,c)/.32);
+    for(let i=0;i<M;i++){
+     const t=(i+.5)/M,d=blend(a,c,t),u=P.uv(d)[0];
+     if(u>.30&&u<.49)continue;
+     const hi=f(...d)-.70;
+     if(hi<1.75)continue;
+     const p=blend(d,avg(r),-.007),q=blend(blend(a,c,Math.min(1,t+.7/M)),avg(r),-.007);
+     b.panel('white',p,q,1.42,hi);
+    }
+   }
    for(let i=0;i<N;i++){
     const p=blend(a,c,i/N),q=blend(a,c,(i+1)/N),h=(x,z)=>Math.max(2.3,f(x,z)-.55);
     b.panel(j%2?'glassLight':'glass',p,q,.48,h);b.tube('white',at(p,.45),at(p,h),.118,5);
     if(i%4<3&&j!==1)b.panel('clear',blend(p,avg(r),-.007),blend(q,avg(r),-.007),2.2,h);
     const seam=blend(p,q,.23);b.line('glass',at(seam,1.07),at(seam,h));
+    for(const yb of [3.45,6.8,10.15,13.5,16.85]){
+     if(Math.min(h(...p),h(...q))<yb+.13)break;
+     b.tube('mullion',at(p,yb),at(q,yb),.048,5);
+    }
    }
   }
   const roof=(x,z)=>f(x,z)+.36;
@@ -235,11 +253,31 @@ function install(api,{go,grade,state}){
   for(let j=0;j<15;j++){
    const u=.022+j*.062,a=u+.061,N=.07+.075*((j+1)%4);
    const R=rbox(P,u,N,a,.96),H=roof(...P(u+.023,.62))-.23;
-   b.prism(j%3===1?'deepConcrete':'ivory',R,H-.13,H,j%3===1?'grass':'soffit');
-   if(j<14)b.panel('ivory',P(a,N),P(a,.96),H,H+1.13);
+   b.prism(j%3===1?'deepConcrete':'ivory',R,H-.16,H,j%3===1?'grass':'soffit');
+   // Keep the modeled climb as linked roof-local tread flights rather
+   // than cliff-like parapets spanning across the whole terrace.
+   if(j<14){
+    const pathV=j%2===0?.73:.18,loV=Math.max(N+.018,pathV);
+    const hiV=Math.min(.91,loV+.14);
+    const rise=18.15*.062;
+    for(let t=0;t<6;t++){
+     const u1=a-.004+t*.062/6,u2=a-.004+(t+1)*.062/6;
+     const h=H+rise*(t+1)/6;
+     b.prism('ivory',rbox(P,u1,loV,u2,hiV),h-.18,h,'soffit');
+    }
+    const landing=Math.max(N+.015,.15);
+    b.prism('ivory',rbox(P,u+.007,landing,u+.017,.91),H+.015,H+.045,'soffit');
+    for(const v of [loV,hiV]){
+     b.tube('mullion',at(P(a-.004,v),H+.98),at(P(a+.058,v),H+rise+.98),.041,5);
+     for(const t of [0,3,6]){
+      const pp=P(a-.004+t*.062/6,v),y0=H+rise*t/6;
+      b.tube('mullion',at(pp,y0+.03),at(pp,y0+.98),.032,5);
+     }
+    }
+   }
    for(let k=0;k<4;k++){
-    const v=.27+k*.14;if((j+k)%4!==2||v<N+.07)continue;
-    const U=rbox(P,u+.008,v,a-.006,v+.10);b.cap('grass',U,H+.022);
+    const v=.22+k*.175;if(v<N+.06||Math.abs(v-(j%2===0?.73:.18))<.115)continue;
+    const U=rbox(P,u+.005,v,a-.004,v+.14);b.cap('grass',U,H+.022);
     if(j%3===1)plant(b,P(u+.029,v+.041),H+.023,1.15,(j+k)*.7);
    }
   }
@@ -256,7 +294,7 @@ function install(api,{go,grade,state}){
    const [p,q]=edge(Q,0),A=blend(p,avg(Q),-.012),D=blend(q,avg(Q),-.012);
    b.panel('glass',A,D,B+.68,H-.94);slats(b,'mullion',A,D,B+.67,H-.95,1.17,.052);
   }
-  b.finish();Object.assign(g.userData,{steps:15,features:['白斜屋面','戶外階梯','露台植栽','玻璃帷幕'],bridgeBuilt:false});return g;
+  b.finish();Object.assign(g.userData,{steps:15,flights:14,treads:84,features:['白斜屋面','折返戶外階梯','露台植栽','分格玻璃帷幕','青塘園原水岸保留'],bridgeBuilt:false});return g;
  };
  builds.expo=y=>{
   const s='expo',g=group(s,'桃園會展中心｜紅色展館、幾何帷幕與玻璃門廳',y),b=make(g),gnd=ground(s,y),A=foot(s),C=foot(s,1),hA=21.9,hC=32.2;

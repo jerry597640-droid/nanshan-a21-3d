@@ -10,7 +10,7 @@ const profiles={
  fubon:{name:'富邦美術館',reuse:['xinyi','xy-museum'],ref:'https://www.rpbw.com/project/fubon-tower-and-fubon-art-museum',tip:'指向美術館，而非富邦 A25 辦公塔。保留低層雙展館、白色屋面、採光天窗及紅色吊臂。'},
  nanshan:{name:'臺北南山廣場',reuse:['xinyi','xy-ns'],ref:'https://www.mjd.co.jp/zh-CHT/projects/27998/',tip:'三座量體的既有外觀。保留上段向內斜的帷幕塔身；不是尚在規劃中的 A21。'},
  dome:{name:'台北大巨蛋',reuse:['dome','stadium','dome-main'],ref:'https://www.gov.taipei/News_Content.aspx?n=F0DDAF49B89E9413&s=F589EC754D56A720&sms=72544237BBE4C5F6',tip:'沿用大巨蛋園區模型及原道路。銀灰色鈦板弧形屋頂，不增疊屋蓋。'},
- le:{name:'砳建築｜南港重陽路',p:footprints.le.p,d:81,y:25,terrain:9,view:[-1.02,.74],ref:'https://www.aedas.com/en/news/le-architecture-wins-ctbuh-award-of-excellence/',tip:'南港區重陽路479號。設計者公布約60公尺，取意基隆河鵝卵石；西側植栽屏風、灰白直向框架和琉璃帷幕用原創模型近似。'},
+ le:{name:'砳建築｜南港重陽路',p:footprints.le.p,d:91,y:29,terrain:9,view:[.82,.96],ref:'https://www.aedas.com/en/news/le-architecture-wins-ctbuh-award-of-excellence/',tip:'南港區重陽路479號。設計者公布約60公尺，取意基隆河鵝卵石；西側植栽屏風、灰白直向框架和琉璃帷幕用原創模型近似。'},
  sky:{name:'台北天空塔',reuse:['xinyi','xy-sky'],ref:'https://www.skyscrapercenter.com/building/taipei-sky-tower/29218',tip:'沿用原斜面玻璃及塔頂模型；約280公尺為建築來源資料。本圖不是營運或開幕資訊。'},
  gc:{name:'廣慈博愛園區｜信義福德街',p:[121.582005,25.038485],d:194,y:23,terrain:27,view:[.65,.91],ref:gc,tip:'行政大樓 A／社福大樓 B／社宅 C、D、E 分開。路網及公共綠帶沿用 A21，地下層不建地面假量體。'},
  sys:{name:'國父紀念館',reuse:['dome','hall','sys-hall'],ref:'https://www.yatsen.gov.tw/',tip:'沿用原館體、屋脊與臺階；大巨蛋和紀念館各有自己的定位，周邊同一畫面。'},
@@ -181,27 +181,124 @@ function install(api,{go,grade,state,existing={}}){
    }
    b.face('bronze',t,at);b.deck('bronzeLight',e,r,6.14,6.2);
   }else if(key==='le'||key==='leSide'){
-   const main=key==='le',H=main?60:8.1,C=[0,0];
-   const q=[];
-   for(let i=0;i<r.length;i++){
-    const c=r[i],v=r[(i+1)%r.length],w=r[(i+2)%r.length],a=pt(c,v,.5),d=pt(v,w,.5);
-    for(let j=0;j<3;j++){const t=j/3;q.push(pt(pt(a,v,t),pt(v,d,t),t))}
-   }
+   const main=key==='le',H=main?60:8.1;
+   // Local north-west/south-east axis follows the mapped rotated footprint.
+   // Every rib fits the measured cross-span at its own station before inset.
+   const uv=r.map(p=>[p[0]*F.u[0]+p[1]*F.u[1],p[0]*F.v[0]+p[1]*F.v[1]]),
+     min=Math.min(...uv.map(p=>p[0])),max=Math.max(...uv.map(p=>p[0])),ax=max-min;
+   const local=(s,t,h)=>[F.u[0]*s+F.v[0]*t,h,F.u[1]*s+F.v[1]*t];
+   const limits=s=>{
+    const q=[];
+    uv.forEach((p,i)=>{const d=uv[(i+1)%uv.length];if((p[0]<=s&&s<d[0])||(d[0]<=s&&s<p[0]))q.push(mix(p[1],d[1],(s-p[0])/(d[0]-p[0])))});
+    return [Math.min(...q),Math.max(...q)];
+   };
+   const peaks=main?[.67,.77,.85,.92,.967,.991,1,.992,.968,.93,.876,.81,.738]:[.62,.76,.89,.965,1,1,.984,.935,.84,.71,.58];
+   const from=main?.055:.046,to=main?.955:.953,steps=main?40:28,floor=.47;
    base(.42);
-   const rows=main?20:3,shape=(f,lip=0)=>along(q,(main?(.947+.047*Math.sin(Math.PI*f*.91)-.225*Math.pow(f,7)):(.97-.34*Math.pow(f,2)))+lip,C);
-   const y=f=>.38+f*(H-.85),crown=shape(1);
-   for(let f=0;f<rows;f++){
-    const a=f/rows,c=(f+1)/rows,lo=y(a),hi=y(c),L=shape(a),T=shape(c);
-    L.forEach((p,i)=>{
-     const j=(i+1)%L.length,A=L[j],x=(p[0]+A[0])/2,w=[T[i],T[j]],k=i%11===2?'glassDark':(i+f)%6===0?'glassLight':'glass';
-     b.quad(k,Y(p,lo),Y(A,lo),Y(w[1],hi),Y(w[0],hi));
-     const stem=(p2,q2,t)=>{const s=pt(p2,q2,t);return pt(C,s,1.004)};
-     if(main&&i%2===0)b.quad('silver',Y(stem(p,A,.42),lo),Y(stem(p,A,.50),lo),Y(stem(w[0],w[1],.50),hi),Y(stem(w[0],w[1],.42),hi));
-     if(main&&x<-2.8&&i%3!==1&&f>1&&f<18){const v=pt(C,p,1.018),h=pt(C,A,1.018);b.quad(i%7?'green':'greenL',Y(v,lo+.38),Y(h,lo+.38),Y(pt(h,v,.13),lo+1.12),Y(pt(v,h,.13),lo+1.21))}
-    });
-    b.wrap('white',shape(a,.021),shape(a,.021),lo,lo+(main?.143:.24));
+   function curve(f,k,inner=0){
+    const s=mix(min,max,mix(from,to,f)),[a,c]=limits(s),mu=(a+c)/2,rad=(c-a)/2;
+    const x=f*(peaks.length-1),i=Math.min(peaks.length-2,Math.floor(x)),height=H*mix(peaks[i],peaks[i+1],x-i);
+    const t=k*Math.PI;
+    const xx=Math.cos(t)*(rad*(main?.946:.94)-inner*.52);
+    return local(s,mu+xx,floor+(height-floor-inner)*Math.pow(Math.max(0,Math.sin(t)),main?.68:.76));
    }
-   b.wrap('silver',crown,crown,H-.48,H);b.face('darkMetal',crown,H);
+   const sections=peaks.length-1;
+   // Loft modestly faceted glass between independent curved aluminum ribs.
+   for(let j=0;j<sections;j++){
+    const a=j/sections,c=(j+1)/sections;
+    for(let k=0;k<steps;k++){
+     const f=k/steps,g1=(k+1)/steps;
+     const glass=(k+j*3)%11===0?'glassLight':(k+j*2)%7<2?'glassDark':'glass';
+     b.quad(glass,curve(a,f,.43),curve(a,g1,.43),curve(c,g1,.43),curve(c,f,.43));
+     if(k%3===0||!main&&k%2===0){
+      const q=Math.min(g1,f+.004);
+      b.quad('silver',curve(a,f,.405),curve(a,q,.405),curve(c,q,.405),curve(c,f,.405));
+     }
+     // Thin exterior spandrels are subtle under the dominant white hoops.
+     if((k%2===0||!main)&&k>0&&k<steps-1){
+      const f0=Math.max(0,f-.0018);
+      b.quad('glassDark',curve(a,f0,.417),curve(a,f,.417),curve(c,f,.417),curve(c,f0,.417));
+     }
+    }
+   }
+   for(let j=0;j<=sections;j++){
+    const f=j/sections,w=(main?.43:.31)/(ax*(to-from)),l=Math.max(0,f-w*.5),u=Math.min(1,f+w*.5);
+    for(let k=0;k<steps;k++){
+     const a=k/steps,c=(k+1)/steps;
+     const L=curve(l,a),M=curve(l,c),N=curve(u,c),P=curve(u,a);
+     const l1=curve(l,a,main?.7:.38),m1=curve(l,c,main?.7:.38),n1=curve(u,c,main?.7:.38),p1=curve(u,a,main?.7:.38);
+     const V=curve(f,a),W=curve(f,c);
+     b.quad(j%4===1?'silver':'white',L,M,W,V);
+     b.quad(j%4===1?'silver':'white',V,W,N,P);
+     b.quad('silver',L,l1,m1,M);b.quad('ivory',P,N,n1,p1);
+    }
+   }
+   // Opposed recessed end faces. Build floor-by-floor horizontal glazing,
+   // projecting slab rims and stacked dark terraces rather than sealing
+   // the shell with a flat opaque crown or filling the oval with a slab.
+   for(const end of [0,1]){
+    const sEnd=end?.966:.034;
+    const segments=main?16:4,split=main?12:10;
+    const crown=curve(sEnd,.5,.96)[1];
+    const faceT=y=>{
+     const ratio=Math.max(0,Math.min(.999,(y-floor)/(crown-floor)));
+     const a=Math.asin(Math.pow(ratio,1/(main?.68:.76)))/Math.PI;
+     const L=curve(sEnd,a,1.04),R=curve(sEnd,1-a,1.04);
+     return [[L[0],y,L[2]],[R[0],y,R[2]]];
+    };
+    const interp=(a,c,f)=>a.map((v,i)=>mix(v,c[i],f));
+    if(main){
+     // Pale, nested oval trim in front of the recessed upper end glazing.
+     // Flattened geometry is three-dimensional and follows the inside of the arch.
+     const oval=(angle,Fx,Fy,off)=>{
+      const y=floor+(crown-floor)*(.688+Math.sin(angle)*Fy),ab=faceT(y);
+      const p=interp(...ab,.50+Math.cos(angle)*Fx),dir=(end?1:-1)*off;
+      return [p[0]+F.u[0]*dir,y,p[2]+F.u[1]*dir];
+     };
+     for(let j=0;j<36;j++){
+      const a=j*Math.PI/18,c=(j+1)*Math.PI/18;
+      for(const [fx,fy]of [[.417,.247],[.348,.206]]){
+       b.quad('white',oval(a,fx,fy,.045),oval(c,fx,fy,.045),oval(c,fx-.035,fy-.013,.045),oval(a,fx-.035,fy-.013,.045));
+       b.quad('silver',oval(a,fx,fy,.045),oval(a,fx,fy,-.18),oval(c,fx,fy,-.18),oval(c,fx,fy,.045));
+      }
+     }
+    }
+    for(let i=0;i<segments;i++){
+     const y0=mix(floor+.12,crown-.16,i/segments),y1=mix(floor+.12,crown-.16,(i+1)/segments),A=faceT(y0),B=faceT(y1);
+     for(let t=0;t<split;t++){
+      const v=t/split,w=(t+1)/split;
+      const corners=[interp(...A,v),interp(...A,w),interp(...B,w),interp(...B,v)];
+      // Modelling a dark, recessed terrace face, not a cut-through to sky.
+      const open=main&&[1,4,7,11,13].includes(i)&&t>=2&&t<split-2;
+      if(open){
+       const dir=(end?-1:1)*(i>=11?1.75:1.25);
+       const inner=corners.map(q=>[q[0]+F.u[0]*dir,q[1],q[2]+F.u[1]*dir]);
+       b.quad('glassDark',...inner);
+       b.quad('dark',corners[0],corners[1],inner[1],inner[0]);
+       b.quad('stoneDark',corners[2],corners[3],inner[3],inner[2]);
+       if(t===2)b.quad('dark',corners[0],corners[3],inner[3],inner[0]);
+       if(t===split-3)b.quad('dark',corners[1],inner[1],inner[2],corners[2]);
+      }else b.quad(i%5===2&&main?'dark':t%5===0?'glassLight':'glassDark',...corners);
+      const v1=Math.min(w,v+.012);
+      if(!open)b.quad('silver',interp(...A,v),interp(...A,v1),interp(...B,v1),interp(...B,v));
+     }
+     const dir=(end?1:-1)*(main?.64:.28),extended=q=>[q[0]+F.u[0]*dir,q[1],q[2]+F.u[1]*dir];
+     const inner=[interp(...A,.045),interp(...A,.955)],outer=inner.map(extended);
+     b.quad('ivory',inner[0],inner[1],outer[1],outer[0]);
+     b.quad('silver',outer[0],outer[1],outer[1].map((v,i)=>i===1?v-.15:v),outer[0].map((v,i)=>i===1?v-.15:v));
+    }
+   }
+   if(main){
+    const a0=F.v[0]>0?1:0; // west-facing half known from the architect's account
+    for(let j=1;j<sections;j++){
+     const v=j/sections;
+     for(let k=0;k<11;k++){
+      const t=(k+1)/29,p=a0?1-t:t,q=a0?1-(t+.010):t+.010;
+      const a=curve(v-.033,p,.18),c=curve(v+.033,p,.18),d=curve(v+.033,q,.07),e=curve(v-.033,q,.07);
+      b.quad(k%3===0?'greenL':'green',a,c,d,e);
+     }
+    }
+   }
   }else if(key==='gcA'){
    const H=47;const P=along(r,.97),Q=along(P,.88,[.1,1.5]);base(.58);
    b.block('stone',P,.54,12.1,'slab');belt(P,.58,12,{f:3,step:4,glass:'glassDark',jamb:'bronzeD',band:.36});

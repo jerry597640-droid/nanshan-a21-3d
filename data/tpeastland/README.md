@@ -28,3 +28,7 @@
 - `tmcPark`：北流官方 [交通資訊](https://www.tmc.taipei/tw/venue-transportation) 與 OSM 節點 #13698093987 近似定位地下入口。 `gcPark`：廣慈 A 行政中心地下停車入口參考 #11351211694。不是車位或營運狀態。 `r01`：以 [捷運局](https://www.dorts.gov.taipei/cp.aspx?n=0ac527d5fc9e596a&s=FF0FF59E0012F61C) 與 OSM #14134499628 定位；不建地下站體、不增建導向道路。
 - 只有近距離及有可辨認地形表面時，才在同一 Three.js scene 畫新模型、釋放舊量體顯示並移除精模。圖台地形是視覺地形非工程高程。只對載入後同址且重疊度高的公開背景輪廓或實例做可逆去重；沒有外框依據的路口、路上設施與其他地址保持原狀。
 - Google 按鈕僅開啟 A21 已有官方即時 3D 對照；依使用者的 Google Maps Platform 設定及覆蓋決定可用性。此專題不下載、不複用 Google Earth 紋理／模型，也不使用附件程式。
+
+### 南港砳建築｜七張街景補模
+
+只重畫既有 `le` 與 `leSide` 的近景外殼，地號對位沿用現有 OSM 建物輪廓 `705366780`、`705366781`。改成逐段獨立的立向銀白鋁肋、退入端部的深色窗帶與開放露台視覺、較低兩層玻璃拱殼，並在主樓西側表現植栽。依使用者提供的七種實景視角和 [Aedas 外觀說明](https://www.aedas.com/en/news/le-architecture-wins-best-international-office-architecture-and-is-on-ettoday/) 估繪；主樓約 60 m 依 [Aedas 設計說明](https://www.aedas.com/en/news/le-architecture-wins-ctbuh-award-of-excellence/)，附樓約 8.1 m 是圖台模型取值。肋距、窗格與露台深度非測繪成果。沒有重發參考影像或擷取圖磚。原地形、道路、交通、停車及同址替換規則不變。
