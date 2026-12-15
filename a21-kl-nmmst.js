@@ -6,10 +6,10 @@
 const raw={"edu":{"id":"w197731370","p":[121.7981557,25.1402841],"ring":[[121.7977501,25.1402054],[121.7978393,25.14014],[121.7979795,25.1401085],[121.7984617,25.1401228],[121.7984587,25.1403824],[121.7984585,25.1404991],[121.7982623,25.1404949],[121.7982401,25.1404668],[121.7982248,25.1404473],[121.7979502,25.140452],[121.7979286,25.1403677],[121.7978664,25.1403211],[121.7977594,25.1402829]]},"main":{"id":"w197731371","p":[121.7984,25.140835],"ring":[[121.7975401,25.1408724],[121.7976854,25.1406747],[121.7978929,25.1407273],[121.7979873,25.140725],[121.7979929,25.1406623],[121.7984593,25.1406678],[121.7984627,25.1405065],[121.7984699,25.1401231],[121.7991947,25.1401285],[121.7991928,25.1402506],[121.7990401,25.1402469],[121.7990372,25.1403664],[121.7989174,25.1403665],[121.7989147,25.1406719],[121.7992463,25.140673],[121.7992304,25.140996],[121.7982929,25.1409886],[121.7982919,25.1410972],[121.7978975,25.141092],[121.7979122,25.1409779],[121.797699,25.1409707],[121.7977265,25.1408823]]},"admin":{"id":"w197731372","p":[121.7993851,25.1404178],"ring":[[121.7989238,25.1405166],[121.7989245,25.1403731],[121.7990449,25.1403736],[121.7990455,25.1402509],[121.7992247,25.1402533],[121.7994017,25.1402557],[121.7997784,25.1402539],[121.7997753,25.1403853],[121.7997768,25.1405825],[121.7991087,25.1405789],[121.7990703,25.1405198]]},"archive":{"id":"w197731374","p":[121.7977329,25.1412804],"ring":[[121.7974047,25.1411878],[121.7980624,25.1411911],[121.7980625,25.1412679],[121.797945,25.1412731],[121.7977298,25.1414776],[121.7975054,25.1412654],[121.797408,25.1412615]]},"discover":{"id":"w253279089","p":[121.7954,25.14082],"ring":[[121.7938875,25.1399699],[121.7940458,25.1397877],[121.794232,25.1398059],[121.7944704,25.1399573],[121.7943702,25.1400483],[121.7945141,25.1401814],[121.7952381,25.1406091],[121.7952859,25.1405646],[121.7956481,25.1408366],[121.7956275,25.1408746],[121.795484,25.1411395],[121.7952658,25.1409431],[121.7950792,25.1407751],[121.7951025,25.140705],[121.7940938,25.1399964]]},"theater":{"id":"w253279113","p":[121.7968391,25.1404603],"ring":[[121.7964572,25.1406446],[121.7964736,25.1403202],[121.7967407,25.1403352],[121.7968009,25.1402324],[121.7973928,25.1402455],[121.7973858,25.1404081],[121.7972296,25.1404031],[121.7970898,25.1403987],[121.7968202,25.1407378],[121.7967602,25.1407331],[121.796753,25.1407882],[121.796557,25.1407795],[121.7965639,25.1406493]]},"link":{"id":"w294956335","p":[121.8031868,25.1448494],"ring":[[121.8028399,25.1446845],[121.8028684,25.1446411],[121.803021,25.1447232],[121.8030367,25.1446992],[121.8031327,25.1447509],[121.8031148,25.1447781],[121.8031757,25.1448108],[121.8031918,25.1447836],[121.8032922,25.1448358],[121.8032768,25.144861],[121.8033338,25.1448916],[121.803346,25.1448729],[121.8034427,25.1449249],[121.8034216,25.144957],[121.8035266,25.1450134],[121.8035021,25.1450508],[121.8033893,25.1449901],[121.8033687,25.1450215],[121.8032802,25.1449739],[121.8033052,25.1449359],[121.8032406,25.1449012],[121.8032165,25.1449379],[121.8031222,25.1448872],[121.803144,25.1448541],[121.8030806,25.14482],[121.803061,25.1448499],[121.8029633,25.1447974],[121.8029859,25.1447629]]},"tides":{"id":"w294956338","p":[121.8029327,25.1445287],"ring":[[121.8027324,25.1445674],[121.8028814,25.1443356],[121.8030994,25.1444504],[121.8030318,25.1445556],[121.8031033,25.1445932],[121.8030208,25.1447206]]},"tiden":{"id":"w294956339","p":[121.8037481,25.1448949],"ring":[[121.8034461,25.1448601],[121.8035159,25.1447488],[121.8035368,25.1447596],[121.803555,25.1447306],[121.8035325,25.144719],[121.8035727,25.144654],[121.8036986,25.1447095],[121.8040332,25.1449083],[121.8040662,25.1449295],[121.804003,25.1450337],[121.8038888,25.1449706],[121.8038673,25.1450051],[121.8038998,25.1450227],[121.8038587,25.1450794],[121.8036711,25.1451004],[121.8035893,25.1450494],[121.8036867,25.1449094],[121.8037236,25.1449284],[121.8037465,25.1448918],[121.8036089,25.144821],[121.8035506,25.1449138]]},"station":{"id":"w685152140","p":[121.8033195,25.1447158],"ring":[[121.8031732,25.1447088],[121.8032419,25.1446033],[121.8034659,25.1447228],[121.8033972,25.1448283]]}};
 const source='https://www.nmmst.gov.tw/',plan=source+'other/B42-pf.pdf#page=',tide=source+'other/wd-20260902102835.pdf#page=3';
 const cam={
- main:['海科館｜北火主題館',[121.79843,25.14065],114,13,[1.02,1.46],'原北部火力發電廠改建。深色開口牆、玻璃翼、折線陽台與屋頂採光帶。',plan+7],
+ main:['海科館｜北火主題館',[121.79843,25.14065],133,11,[1.02,1.33],'原北部火力發電廠改建。深色開口牆、玻璃翼、折線陽台與屋頂採光帶。',plan+7],
  campus:['八斗子｜主題館區全景',[121.79679,25.14045],334,8,[.23,1.20],'西起八斗子漁港旁的區域探索館，向東為海洋劇場與主題館；道路、停車、設施沿用基隆街廓。',source+'chhtml/content/702'],
  theater:['8K 海洋劇場',[121.796828,25.140478],74,10,[1.2,.95],'三片捲浪形屋面、深淺魚鱗抿石子立面及入口遮陽架。',source+'chhtml/content/453'],
- discover:['區域探索館',[121.795335,25.14080],65,9,[1.08,.97],'向外傾斜的金屬感端牆與觀景窗，帶狀平台架高，保留原停車區與通道。',plan+10],
+ discover:['區域探索館',[121.795335,25.14080],75,8,[1.08,.97],'向外傾斜的金屬感端牆與觀景窗，帶狀平台架高，保留原停車區與通道。',plan+10],
  edu:['教育中心',[121.79813,25.14029],64,5,[-.7,1.26],'低層量體、橫向窗帶、綠化屋頂與分格光電板。地下停車場不鋪到地面。',plan+7],
  admin:['行政中心',[121.79939,25.14043],65,6,[.75,1.28],'沿北寧路一側的低層辦公量體，淺色水平遮陽與植栽帶。',plan+7],
  archive:['研究典藏中心',[121.79773,25.14128],65,6,[.57,-1.09],'主題館西北側的折角館舍，依公開外框與屋頂形狀示意。',source+'other/B1474-pf.pdf#page=8'],
@@ -226,7 +226,7 @@ function install(api,{go,grade,state}){
    for(let s=0;s<3;s++){
     const a=xx[s],c=xx[s+1];for(let j=1;j<Z.length;j++){
      const x=[a,H[j-1],Z[j-1]],y=[a,H[j],Z[j]],X=[c,H[j-1],Z[j-1]],Y=[c,H[j],Z[j]];
-     b.quad(s===1?'alum':'light',x,y,Y,X);b.bar('graphite',x,y,.14);if(!s)b.bar('white',X,Y,.12);
+     b.quad(s===1?'alum':'light',x,y,Y,X);b.bar('graphite',x,y,.14);if(s===2)b.bar('white',X,Y,.12);
      if(!s||s===2){
       const q=!s?a:c;b.quad('gray',[q,8.16,Z[j-1]],[q,8.16,Z[j]],[q,H[j],Z[j]],[q,H[j-1],Z[j-1]]);
      }
@@ -245,9 +245,9 @@ function install(api,{go,grade,state}){
      b.quad('gray',[x+o,l+.2,z],[x+o,l+.2,end],[x,l,end],[x,l,z])
     }
    }
-   const a=r[6],c=r[7],u=norm([.84,.57]),q=(t,d)=>sum(Q(a,c,t),u,d);
-   for(let j=0;j<=10;j++){
-    const f=j/10;b.bar('alum',pt(q(f,-3),9.6),pt(q(f,3),10.1),.36,.29);
+   const a=r[7],c=r[8],u=norm([.84,-.57]),q=(t,d)=>sum(Q(a,c,t),u,d);
+   for(let j=0;j<=15;j++){
+    const f=j/15;b.bar('alum',pt(q(f,-3),9.6),pt(q(f,3),10.1),.36,.29);
     if(!(j%2)){const p=q(f,-.3);post('alum',p,ground(...p)-.45,9.85,.51)}
    }
    for(let d=-2;d<3;d+=.74)b.bar('graphite',pt(q(0,d),9.85+d*.08),pt(q(1,d),9.85+d*.08),.22,.16);
@@ -325,14 +325,18 @@ function install(api,{go,grade,state}){
  document.getElementById('county-layer-status')?.after(panel);
  const e=id=>panel.querySelector('#klnmmst-'+id),sel=e('select'),check=e('toggle');
  for(const k of Object.keys(cam))sel.add(new Option(cam[k][0],k));
- let enabled=true,selected='main',revision=0,last=0,waiting=0,shown=0;
+ let settle=null,enabled=true,selected='main',revision=0,last=0,waiting=0,shown=0;
  function show(k){
   selected=k;sel.value=k;e('info').textContent=cam[k][5];e('source').href=cam[k][6]
  }
  function focus(id='main'){
   const k=Object.hasOwn(cam,id)?id:'main';show(k);panel.open=true;
   const [,g,h,targetAbove,approach]=cam[k],a=grade(...api.geoToWorld(...g));
-  go({lon:g[0],lat:g[1],height:h*(innerWidth<650?1.43:1),targetAbove,approach,terrainHint:Number.isFinite(a?.y)?a.y:undefined});return true;
+  const height=h*(innerWidth<650?1.49:1);
+  // The first frame can still see the previous city's camera elevation clamp.
+  // Settle only an untouched named view, once, on the actual displayed DEM.
+  settle={p:api.geoToWorld(...g),height,targetAbove,approach,until:performance.now()+30000};
+  go({lon:g[0],lat:g[1],height,targetAbove,approach,terrainHint:Number.isFinite(a?.y)?a.y:undefined});return true;
  }
  show('main');sel.onchange=e('go').onclick=()=>focus(sel.value);
  e('google').onclick=()=>document.getElementById('native-google3d')?.click();
@@ -345,6 +349,14 @@ function install(api,{go,grade,state}){
  function update(force=false){
   const now=performance.now();if(!force&&now<last)return;last=now+210;
   const t=m.controls.target,dist=m.camera.position.distanceTo(t),allowed=county.ids.includes('kl')&&enabled&&state.buildings&&!m.studio?.rail?.isolated&&dist<1460;
+  if(settle&&enabled){
+   const {p:[x,z],targetAbove,height,approach:[dx,dz],until}=settle,g=grade(x,z);
+   if(now>until)settle=null;
+   else if(Math.hypot(t.x-x,t.z-z)<.3&&g&&/:dem$/.test(g.key)&&Number.isFinite(g.y)){
+    const y=g.y+targetAbove;
+    t.set(x,y,z);m.camera.position.set(x+height*dx,y+height,z+height*dz);m.controls.update();settle=null;
+   }
+  }
   const radius=Math.min(innerWidth<650?460:592,dist*.85+203);
   waiting=0;shown=0;
   for(const v of entries){
@@ -386,7 +398,8 @@ function install(api,{go,grade,state}){
  }
  const ray=new Raycaster(),canvas=m.renderer.domElement;
  let start=null;
- canvas.addEventListener('pointerdown',ev=>{if(ev.isPrimary!==false)start=[ev.clientX,ev.clientY]});
+ canvas.addEventListener('wheel',()=>{settle=null},{passive:true});
+ canvas.addEventListener('pointerdown',ev=>{settle=null;if(ev.isPrimary!==false)start=[ev.clientX,ev.clientY]});
  canvas.addEventListener('pointerup',ev=>{
   if(!start||!root.visible||ev.isPrimary===false)return;
   const gap=size(start,[ev.clientX,ev.clientY]);start=null;if(gap>5)return;
