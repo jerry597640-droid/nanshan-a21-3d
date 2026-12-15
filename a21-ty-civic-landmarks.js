@@ -8,7 +8,7 @@ const cam={
  tea:['大溪老茶廠',90,7,[.95,1.13],'兩層白灰牆、青灰藍窗櫺、保存的製茶廠量體與灰瓦式緩坡屋頂；沿用已公開的接近道路。材料色為照片近似。','https://www.ttch.com.tw/zh/tea/content/ff8080816759635d0167598e6bb1001a'],
  church:['基國派老教堂',28,3,[.88,-1.05],'溪石砌築、鑰匙孔形入口、曲弧山牆、灰瓦屋頂。不是附近的新三民教會，亦不建入口內部。','https://taiwangods.moi.gov.tw/Religious_Culture/html/cultural/3_0011.aspx?i=101'],
  art:['桃園展演中心',125,14,[.96,1.06],'銀灰鋁板帶狀量體、玻璃帷幕方格、不規則紅色入口及既有藝文廣場。非雙螺旋造型；尺寸與材料色為視覺近似。','https://www.afmc.gov.tw/Center_Art_Center'],
- park:['1895乙未保台紀念公園',140,6,[1.02,.79],'乙未之環保持架空，復馬路（本圖公開路網標為育達路二段）由環下穿越；半月鏡池、紀念牆與綠地分開建模。高度與淨空為視覺值，不作通行依據。','https://www.hakka.tycg.gov.tw/cp.aspx?n=15947'],
+ park:['1895乙未保台紀念公園',140,6,[1.02,.79],'乙未之環保持架空，復馬路（本圖公開路網標為育達路二段）由環下穿越；半月鏡池、紀念牆與綠地分開建模；公園下方停車場不畫成地面車格。高度與淨空為視覺值，不作通行依據。','https://www.hakka.tycg.gov.tw/cp.aspx?n=15947'],
  library:['龍潭圖書館暨鄧雨賢館',118,9,[-.88,1.1],'同一館區的 A 棟圖書館與東側音樂紀念館、B 棟展演空間。順坡屋面、灰色斜頂、木格柵與開放綠地；不複製地下空間。','https://pwb.tycg.gov.tw/News_Content.aspx?n=5035&s=799470']
 };
 const alias={airport:'t1',terminal:'t1',martyrs:'shrine',daxitea:'tea',biguopai:'church',arts:'art',exhibition:'art','1895':'park',ring:'park',longtan:'library',deng:'library'};

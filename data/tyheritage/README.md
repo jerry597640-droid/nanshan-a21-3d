@@ -28,3 +28,5 @@
 - 馬祖新村：[園區沿革](https://matsu.tyccc.gov.tw/park-history)、[文化局介紹](https://culture.tycg.gov.tw/matsu.htm)。
 - 中原建築館：[中原大學公告](https://www.cycu.edu.tw/?p=10497)、[校方建築系場地圖 p.9](https://acadm.cycu.edu.tw/wp-content/uploads/008342_%E5%BB%BA%E7%AF%89%E7%B3%BB_112%E7%94%B3%E8%AB%8B%E5%85%A5%E5%AD%B8%E9%9D%A2%E8%A9%A6%E3%80%81%E8%A1%93%E7%A7%91%E8%80%83%E8%A9%A6%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%85_0516v.pdf#page=9)、[建築館列冊文資](https://nchdb.boch.gov.tw/assets/overview/historicalBuilding/20210401000002)。
 - 蛋寶舊址：[市府歷史介紹](https://travel.tycg.gov.tw/zh-tw/event/taoyuan-walker/3455)、[客委會舊址介紹](https://romantichakka.hakka.gov.tw/zh-tw/attraction/Spot?a=928&id=867)、[經濟部工廠登記](https://findbiz.nat.gov.tw/fts/factory/32/10768000600717)；[當時的營業暫停報導](https://n.yam.com/Article/20230628769842)引述業者公告，不是當下開放狀態資訊。
+
+馬祖新村的公開外框並非開放分區。[桃園市文化局第四期工程說明](https://culture.tycg.gov.tw/News_Content.aspx?n=11103&s=1782069) 記載，B 區於 2026 年開工，預計 2028 年上半年竣工。模型不代表可入內或導航路線。

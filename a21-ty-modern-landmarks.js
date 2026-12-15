@@ -403,6 +403,47 @@ function install(api,{go,grade,state}){
  $('google').onclick=()=>document.getElementById('native-google3d')?.click();
  $('model').onchange=()=>update(true);$('planned').onchange=()=>update(true);
  const loaded=new Map(),stamps=new Map();
+ // Two exact old Taoyuan StudioMass records decoded from data/studio/county-ty-v1.bin.
+ // Confirm both part identity and matrix centre before changing a local instance.
+ const legacy=[
+  {site:'library',key:'t:-25920,0',x:-27360,z:1440,mode:4,count:20,slot:1,at:[-26704.8,1900.3]},
+  {site:'ink',key:'t:-34560,0',x:-34560,z:1440,mode:4,count:21,slot:19,at:[-34925.8,1611.9],detail:{first:[-34902,1573.2],last:[-34909.1,1585.1],count:21,h:16}}
+ ];
+ const suppressed=new Map(),suppressFine=new Map();
+ const tiny=api.Vector3?new api.Vector3(.0001,.0001,.0001):null;
+ const nearPoint=(p,q)=>p&&q&&Math.hypot(p[0]-q[0],p[1]-q[1])<.18;
+ function syncLegacy(){
+  const parts=m.studio?.mass?.parts||[];
+  for(const [mesh,{layer,index,mat}] of suppressed)if(!mesh.parent||!loaded.has(layer)){
+   if(mesh.parent){mesh.setMatrixAt(index,mat);mesh.instanceMatrix.needsUpdate=true}
+   suppressed.delete(mesh);
+  }
+  for(const [obj,{layer,base,replacement}] of suppressFine)if(!obj.parent||!loaded.has(layer)||obj.geometry!==replacement){
+   if(obj.parent&&obj.geometry===replacement)obj.geometry=base;else base.dispose();
+   if(obj.parent)replacement.dispose();suppressFine.delete(obj);
+  }
+  for(const K of legacy){
+   if(!loaded.has(K.site))continue;
+   const p=parts.find(o=>o.key===K.key&&o.x===K.x&&o.z===K.z&&o.mode===K.mode&&o.count===K.count);
+   if(!p)continue;
+   const mesh=p.mesh;
+   if(tiny&&mesh?.parent&&!suppressed.has(mesh)){
+    const mat=mesh.matrix.clone();mesh.getMatrixAt(K.slot,mat);
+    if(nearPoint([mat.elements[12],mat.elements[14]],K.at)){
+     mesh.setMatrixAt(K.slot,mat.clone().scale(tiny));mesh.instanceMatrix.needsUpdate=true;
+     suppressed.set(mesh,{layer:K.site,index:K.slot,mat});
+    }
+   }
+   const obj=p.detail,rows=obj?.userData.domeRows,F=K.detail;
+   if(!F||!obj?.parent||!rows?.length||suppressFine.has(obj))continue;
+   const rem=rows.filter(r=>r.pts?.length!==F.count||Math.abs(r.h-F.h)>.1||!nearPoint(r.pts[0],F.first)||!nearPoint(r.pts.at(-1),F.last));
+   if(rem.length!==rows.length-1)continue;
+   const base=obj.geometry,replacement=api.buildGeometry(rem,(x,z)=>m.region.ground(x,z));
+   replacement.deleteAttribute('unitPanel');obj.geometry=replacement;
+   suppressFine.set(obj,{layer:K.site,base,replacement});
+  }
+ }
+
  const probes=Object.fromEntries(Object.entries(src).map(([k,p])=>[k,[origins[k],...p.flatMap(d=>d.r)]]));
  const clear=g=>{g.traverse(o=>o.geometry?.dispose());g.removeFromParent()};
  let REV=0,next=0,msg='';
@@ -422,6 +463,7 @@ function install(api,{go,grade,state}){
    if(k!=='main'&&!!old!==!!sig)REV++;
    stamps.set(k,sig);
   }
+  syncLegacy();
   root.visible=loaded.size>0;
   const size=[...loaded.keys()].filter(k=>k!=='main').length;
   const status=(size?'精細模型已載入 '+size+' 組；保留原道路、停車與設施。':waiting?'等待現有地形，避免模型飄浮。':'靠近地標即載入。')+($('planned').checked?' 本館為施工定位，非完工模型。':'');
@@ -443,7 +485,7 @@ function install(api,{go,grade,state}){
   }
   return false;
  }
- return{root,focus,update,maskRow,revision:()=>REV,stats:()=>({selected:S.value,active:[...loaded.keys()],planned:$('planned').checked,site:Object.fromEntries([...loaded].map(([k,g])=>[k,g.userData]))})};
+ return{root,focus,update,maskRow,revision:()=>REV,stats:()=>({selected:S.value,active:[...loaded.keys()],planned:$('planned').checked,legacySuppressed:suppressed.size+ suppressFine.size,site:Object.fromEntries([...loaded].map(([k,g])=>[k,g.userData]))})};
 }
 globalThis.A21TyModernLandmarks={install,sites,terrainWeight};
 })();

@@ -5,7 +5,7 @@ const choices=document.getElementById('native-counties'),status=document.getElem
 const home=new Map();
 [...choices.options].slice(1).forEach((option,i)=>{home.set(codes[i],option.value.split(',').map(Number));option.value=codes[i]});
 const q=new URLSearchParams(location.search);
-const version='tyland20';
+const version='tyland21';
 const labels={east:'東南區',west:'西城區',north:'北區'};
 const zoneKeys=Object.keys(labels);
 const sortZones=items=>zoneKeys.filter(k=>items.includes(k));
@@ -47,7 +47,7 @@ const overview=document.getElementById('native-overview');
 choices.addEventListener('change',()=>{if(home.has(choices.value))navigate(choices.value)});
 overview.addEventListener('click',e=>{if(globalThis.A21CountyLayers?.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
 const read=async file=>{
- const r=await fetch(new URL('./data/county/'+file+'?v=tyland20',import.meta.url));
+ const r=await fetch(new URL('./data/county/'+file+'?v=tyland21',import.meta.url));
  if(!r.ok)throw new Error(file+' '+r.status);
  return r.json();
 };
