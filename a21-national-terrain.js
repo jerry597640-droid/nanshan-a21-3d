@@ -144,9 +144,10 @@
       const step=xs.length;
       for(let j=0;j<zs.length;j++)for(let i=0;i<step;i++){
         const X=xs[i],Z=zs[j],[u,v]=xy(...worldToGeo(X,Z),n);
+        const sampleY=sample(data,u-x,v-y);
+        const raw=(sampleY??0)-.65;
         const original=isRoad&&klCoverage.value&&klTest(X,Z)?api.legacyKeelungHeight(X,Z):
-          useOriginal&&originalHeightAt?originalHeightAt(X,Z):undefined;
-        const raw=(sample(data,u-x,v-y)??0)-.65;
+          (useOriginal||api.blendOriginalHeight?.(X,Z))&&originalHeightAt?originalHeightAt(X,Z,Number.isFinite(sampleY)?raw:undefined):undefined;
         const surface=Number.isFinite(original)?original:joint?joinElevation(X,Z,raw):raw;
         p.push(X,surface,Z);uv.push(clamp(u-x,0,1),clamp(1-(v-y),0,1));
         if(i&&j){const k=j*step+i;index.push(k-1,k,k-step-1,k,k-step,k-step-1)}
