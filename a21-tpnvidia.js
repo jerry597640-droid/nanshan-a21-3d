@@ -29,7 +29,7 @@ function install(api,{go,grade,state}){
  const badge=document.createElement('button');badge.type='button';badge.id='tpnvidia-toggle';badge.hidden=true;
  badge.style.cssText='position:fixed;z-index:21;left:50%;transform:translateX(-50%);top:max(env(safe-area-inset-top),12px);width:max-content;max-width:90vw;cursor:pointer;background:#0c2029f2;border:1px solid #b4dc73;border-radius:12px;padding:8px 12px;color:#e2ffb5;font:600 12px/1.4 system-ui;box-shadow:0 2px 12px #0003';
  document.body.append(badge);
- function placeBadge(){badge.style.top=innerWidth<780&&innerHeight>480?'max(calc(env(safe-area-inset-top) + 145px), 25vh)':innerWidth<980?'max(env(safe-area-inset-top), 70px)':'max(env(safe-area-inset-top), 12px)'}
+ function placeBadge(){badge.style.top=innerWidth<780&&innerHeight>480?'max(calc(env(safe-area-inset-top) + 145px), 25vh)':innerHeight<490?'max(env(safe-area-inset-top), 67px)':'max(env(safe-area-inset-top), 140px)'}
  placeBadge();addEventListener('resize',placeBadge);
  let last='',mode='site',next=0,waiting=false;
  const probe=[[0,0],...ring,...ring.map((a,i)=>mix(a,ring[(i+1)%ring.length],.5))];
@@ -76,7 +76,7 @@ function install(api,{go,grade,state}){
      seam(at(a1,-.36),b1,.15)
     }
     quad('shadow',point(B[i],h-4),point(B[j],h-4),q,p);
-    const rh=mix(p,q,.5);rh[1]+=2.6;
+    const rh=mix(p,q,.5);rh[1]+=2.6;tri('shadow',p,q,rh);
     tri('wing',p,rh,f);tri('light',rh,q,g);tri('wing',rh,g,f);tri(i%2?'light':'wing',f,g,peak);
     seam(p,rh,.45);seam(rh,q,.45);seam(f,rh,.24);seam(g,rh,.24);seam(f,peak,.28);seam(g,f,.2)
    })
@@ -99,7 +99,7 @@ function install(api,{go,grade,state}){
   waiting=wants&&!last;mode=show&&root.visible?'concept':'site';
   badge.hidden=!wants||d>185||R>990||!!document.getElementById('native-national-panel')?.open;
   const on=mode==='concept';
-  const msg=waiting?'輝達臺灣總部｜等待地形載入':on?'星艦概念示意・非現況非定稿｜返回基地':state.buildings===false?'北士科 T1718｜請先開啟外區建物':'輝達臺灣總部基地｜看星艦概念示意';
+  const msg=waiting?'輝達臺灣總部｜等待地形載入':on?'輝達星艦・非現況非定稿｜返回基地':state.buildings===false?'北士科 T1718｜請先開啟外區建物':'輝達臺灣總部基地｜看星艦概念示意';
   if(badge.textContent!==msg)badge.textContent=msg;
   badge.disabled=waiting||state.buildings===false;badge.setAttribute('aria-pressed',String(on));
   const note=waiting?'等待地形，避免示意圖懸空。':!area.checked?'已隱藏基地與概念量體。':!near?'選擇「定位基地」查看。':model.checked&&!show?'請開啟外區建物。':on?'半透明為概念示意，尺寸與顏色皆為推估。':'綠色虛線為示意範圍，不代表已落成。';
@@ -107,8 +107,9 @@ function install(api,{go,grade,state}){
  }
  function focus(k='site'){
   model.checked=k==='concept';area.checked=true;panel.open=true;
-  go({lon:site[0],lat:site[1],height:Math.max(246,242*innerHeight/innerWidth),targetAbove:6,approach:[.22,.72]});update(true);return true
+  go({lon:site[0],lat:site[1],height:Math.min(730,Math.max(337,242*innerHeight/Math.max(250,innerWidth-(innerWidth>980?693:0)))),targetAbove:6,approach:[.22,.72]});update(true);return true
  }
+ document.getElementById('native-buildings')?.addEventListener('click',()=>queueMicrotask(()=>update(true)));
  badge.onclick=()=>{model.checked=!model.checked;update(true)};
  panel.querySelector('#tpnvidia-locate').onclick=()=>focus(model.checked?'concept':'site');
  panel.querySelector('#tpnvidia-google').onclick=()=>document.getElementById('native-google3d')?.click();
