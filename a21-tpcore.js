@@ -299,6 +299,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   const overlaps=(p,threshold=.34)=>[...preserved(p.b)].some(r=>coverage(p.p,r.p)>threshold||coverage(r.p,p.p)>.74);
   const group=batch(buildings);
   for(const b of rows){
+   if(outRegion&&globalThis.a21Nation?.tcLegacy?.mask(b.id))continue;
    if(isXinyi&&['xy-101','xy-ns','xy-breeze'].includes(b.variant)&&typeof globalThis.A21XinyiTowers!=='function')continue;
    if((isDome||(isXinyi&&b.sharedPrevious))&&((b.heroModule==='dome'&&typeof globalThis.A21DomeHero!=='function')||(b.heroModule==='sys'&&typeof globalThis.A21SysHero!=='function')))continue;
    const xyHero=((isNccu||isDaan||isDome||isNorth||isTaocity||isWanhua||isZsPhoto||isMiramar||isMinsheng||outRegion)&&b.replace===true)||isXinyi&&(b.replace===true||['xy-101','xy-ns','xy-breeze'].includes(b.variant));
@@ -626,10 +627,11 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   if(ss!==lastG||!seen){lastG=ss;seen=true;rebuildF();}
   if(buildOn){
    const old=nearbyMesh().filter(x=>x[0]?.id!==undefined);
-   const key=[ss,...old.map(([o,r])=>o.id+':'+r.length+':'+(o.userData?.survey?.pending?1:0)+':'+(masks.get(o)?.current===o.geometry?'ours':o.geometry.id)),m.studio?.mass?.parts?.length,m.studio?.mass?.ready,m.studio?.live?.revision,[...(m.studio?.live?.cells?.values()||[])].filter(v=>v.obj?.visible).length].join('|');
+   const facadeRevision=outRegion?globalThis.a21Nation?.tcLegacy?.revision()||0:0;
+   const key=[ss,facadeRevision,...old.map(([o,r])=>o.id+':'+r.length+':'+(o.userData?.survey?.pending?1:0)+':'+(masks.get(o)?.current===o.geometry?'ours':o.geometry.id)),m.studio?.mass?.parts?.length,m.studio?.mass?.ready,m.studio?.live?.revision,[...(m.studio?.live?.cells?.values()||[])].filter(v=>v.obj?.visible).length].join('|');
    if(key!==csig){
     rebuildB();
-    csig=[ss,...old.map(([o,r])=>o.id+':'+r.length+':'+(o.userData?.survey?.pending?1:0)+':'+(masks.get(o)?.current===o.geometry?'ours':o.geometry.id)),m.studio?.mass?.parts?.length,m.studio?.mass?.ready,m.studio?.live?.revision,[...(m.studio?.live?.cells?.values()||[])].filter(v=>v.obj?.visible).length].join('|')
+    csig=[ss,facadeRevision,...old.map(([o,r])=>o.id+':'+r.length+':'+(o.userData?.survey?.pending?1:0)+':'+(masks.get(o)?.current===o.geometry?'ours':o.geometry.id)),m.studio?.mass?.parts?.length,m.studio?.mass?.ready,m.studio?.live?.revision,[...(m.studio?.live?.cells?.values()||[])].filter(v=>v.obj?.visible).length].join('|')
    }
   }else if(masks.size||csig){restore();csig=''}
   if(roadsOn){

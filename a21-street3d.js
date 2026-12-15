@@ -156,7 +156,7 @@ function prepare(layers,t,api,hasOld,ground){
        const x=(A[0]+B[0])*.5,z=(A[1]+B[1])*.5;
        if(!allowed(x,z)||!allowed(...A)||!allowed(...B)||air&&airportModel(x,z,api)||track&&[A,B,[x,z]].some(v=>api.insideLegacy(...v))){hidden.outside++;flush();continue}
        if(!cover(...A)||!cover(...B)||!cover(x,z)){hidden.grade++;flush();continue}
-       if(road&&(hasOld(A,B,!!flags,width)||api.omitAuthoredRoad?.(A,B,c,sub))){hidden.duplicate++;flush();continue}
+       if(road&&(hasOld(A,B,!!flags,width)||api.omitAuthoredRoad?.(A,B,c,sub,structure))){hidden.duplicate++;flush();continue}
        if(!cur.length)cur.push(A);
        else if(M.hypot(cur.at(-1)[0]-A[0],cur.at(-1)[1]-A[1])>.18){flush();cur.push(A)}
        cur.push(B);
