@@ -342,7 +342,7 @@ function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad,spec
   if(ll.length)rec.lr=mesh(api.buildRoads(ll,h),rm,'3D 鐵路補線｜輕軌路基（示意）');
   if(f.length)rec.f=mesh(buildFacility(f),fm,'3D 設施｜場地、月台與站點');
   // Share the live street overlay's currently drawn features, not a second copy.
-  if(globalThis.A21CountyLayers?.ids.some(k=>['kl','ntp','ty','hc','hs','ml','tc'].includes(k))){
+  if(globalThis.A21CountyLayers?.ids.some(k=>['kl','ntp','ty','hc','hs','ml','tc','tn'].includes(k))){
    if(rec.r)rec.r.userData.detailRoadPaths=rr;
    if(rec.f)rec.f.userData.klFacilityRows=f;
   }
