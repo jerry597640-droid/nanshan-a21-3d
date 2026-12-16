@@ -415,6 +415,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   if(isXinyi)globalThis.A21XyFoothill?.landscape?.(api,{q,height,project:pr,D});
   if(!isStation)for(const v of D.paths||[]){
    const p=clean(v.pts||v.points).map(pr),half=Math.min(2.4,Math.max(.42,(Number(v.width)||1.7)*.5));
+   if(renai?.paving({q,height,p,v,half,project:pr}))continue;
    for(let i=1;i<p.length;i++){
     const A=p[i-1],B=p[i],dx=B[0]-A[0],dz=B[1]-A[1],d=Math.hypot(dx,dz);
     if(d<.18||d>280)continue;const n=Math.ceil(d/5);
@@ -531,6 +532,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
     facCount++;continue;
    }
    if(!isStation&&f.kind==='tree'){
+    if(renai?.chooseTree(f,D)){renai.islandTree(f,{q,x,z,g});facCount++;continue;}
     const h=Math.min(20,Math.max(2.5,Number(f.height)||5.6)),r=Math.min(3.1,Math.max(.8,h*.25)),n=9;
     for(let j=0;j<n;j++){
      const a=j*2*Math.PI/n,b=(j+1)*2*Math.PI/n;
@@ -607,17 +609,18 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   {id:'towers',name:'截圖近景｜中山北路雙塔與行一停車場',point:[121.52120,25.04849],d:143,approach:[-1.23,-.56],note:'兩棟大樓保留各自輪廓與外牆。行一大客車場車輛與標線是場景示意，不代表即時停車。'},
   {id:'park',name:'逸仙公園｜步道、植栽與市民大道',point:[121.52016,25.04779],d:76,approach:[-.78,-.68],note:'保留梅屋敷、水池和步橋。步道寬、植栽高度、屋頂材質近似，非測繪。',source:'https://pkl.gov.taipei/News_Content.aspx?n=43E05059FCC72525&s=589D48A27524811A'}
  ];
+ const renai=isDaan?globalThis.A21DaRenai:null,renaiViews=renai?.views||[];
  const ckViews=isDaan?(globalThis.A21CkHero?.views||[]):[];
- const places=[...shots,...ckViews,...(apron?.views||[]),...(twins?.views||[]),...(banks?.views||[]),...(a21Hero?.views(api)||[]),...(campus?.views||[]),{id:'site',name:D.site.label||'車站到中山北路｜全景',point:D.site.point,d:D.site.height||440,note:D.site.note,approach:D.site.approach,targetAbove:D.site.targetAbove,source:D.site.source},...(D.places||[]),...rows.filter(b=>b.name).map(b=>({id:b.id,name:b.name,point:b.point||api.worldToGeo(...b.c),d:b.cameraHeight||132,approach:b.approach,targetAbove:b.targetAbove,note:b.note||'近景材質依建築分類估計。'+(b.heightMethod?' 高度來源：'+b.heightMethod+'。':''),source:b.source})),...fs.filter(f=>f.id&&f.point&&f.name&&!['signal','light','bus','tree'].includes(f.kind))];
+ const places=[...shots,...renaiViews,...ckViews,...(apron?.views||[]),...(twins?.views||[]),...(banks?.views||[]),...(a21Hero?.views(api)||[]),...(campus?.views||[]),{id:'site',name:D.site.label||'車站到中山北路｜全景',point:D.site.point,d:D.site.height||440,note:D.site.note,approach:D.site.approach,targetAbove:D.site.targetAbove,source:D.site.source},...(D.places||[]),...rows.filter(b=>b.name).map(b=>({id:b.id,name:b.name,point:b.point||api.worldToGeo(...b.c),d:b.cameraHeight||132,approach:b.approach,targetAbove:b.targetAbove,note:b.note||'近景材質依建築分類估計。'+(b.heightMethod?' 高度來源：'+b.heightMethod+'。':''),source:b.source})),...fs.filter(f=>f.id&&f.point&&f.name&&!['signal','light','bus','tree'].includes(f.kind))];
  const unique=new Map();for(const c of places)if(c.point?.length>=2&&!unique.has(c.id))unique.set(c.id,c);
  const opt={area:document.createElement('optgroup'),building:document.createElement('optgroup'),parking:document.createElement('optgroup')};
  opt.area.label=D.itemLabel||(isPres?'府前大道與古蹟':'車站與街區');opt.building.label='建物與地標';opt.parking.label='停車場與出入口';
  const buildingIDs=new Set(rows.map(r=>r.id));
  for(const p of unique.values())opt[['parking','garage'].includes(p.kind)?'parking':buildingIDs.has(p.id)?'building':'area'].append(new Option(p.name,p.id));
  el('select').append(...Object.values(opt));
- if(ckViews.length||apron||banks||a21Hero||campus){
+ if(renaiViews.length||ckViews.length||apron||banks||a21Hero||campus){
   const buttons=document.createElement('div');buttons.className='nation-buttons';
-  for(const v of [...ckViews,...(apron?.views||[]),...(twins?.views||[]),...(banks?.views||[]),...(a21Hero?.views(api)||[]),...(campus?.views||[])]){
+  for(const v of [...renaiViews,...ckViews,...(apron?.views||[]),...(twins?.views||[]),...(banks?.views||[]),...(a21Hero?.views(api)||[]),...(campus?.views||[])]){
    if(!v.button)continue;
    const b=document.createElement('button');b.type='button';b.dataset.scene=v.id;b.textContent=v.button;buttons.append(b);
   }
@@ -654,7 +657,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
     m.camera.position.set(x+d*v.approach[0],e+d,z+d*v.approach[1]);m.controls.update();
    }
   }
-  if(ckViews.some(p=>p.id===v.id)){
+  if(ckViews.some(p=>p.id===v.id)||renaiViews.some(p=>p.id===v.id)){
    const [x,z]=pr(v.point),e=(height(x,z)??0)+v.targetAbove,d=v.d;
    if([x,z,e,d].every(Number.isFinite)){
     m.cameraRig.cancelTransition();m.controls.target.set(x,e,z);
@@ -671,7 +674,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
  for(const [name,key] of (isPres?[['site','site'],['overview','overview'],['court','court'],['park','park'],['parking','parking']]:[['site','site'],['shot','shot'],['towers','towers'],['park','park'],['main','main'],['bus','terminal'],['junction','junction'],['parking','parking']]))if(el(name))el(name).onclick=()=>focus(key);
  for(const e of el('panel').querySelectorAll('[data-scene]'))e.onclick=()=>focus(e.dataset.scene);
  el('google').onclick=()=>document.getElementById('native-google3d').click();
- for(const x of [...src,...(SHOT?.sources||[]),...(apron?.sources||[]),...(twins?.sources||[]),...(banks?.sources||[]),...(a21Hero?.sources||[]),...(campus?.sources||[])].filter((v,i,a)=>v.url?.startsWith('https://')&&a.findIndex(b=>b.url===v.url)===i)){const a=document.createElement('a');a.textContent=x.name||x.label||'圖資來源';a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';if(el('sources').children.length)el('sources').append(' · ');el('sources').append(a)}
+ for(const x of [...src,...(renai?.sources||[]),...(SHOT?.sources||[]),...(apron?.sources||[]),...(twins?.sources||[]),...(banks?.sources||[]),...(a21Hero?.sources||[]),...(campus?.sources||[])].filter((v,i,a)=>v.url?.startsWith('https://')&&a.findIndex(b=>b.url===v.url)===i)){const a=document.createElement('a');a.textContent=x.name||x.label||'圖資來源';a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';if(el('sources').children.length)el('sources').append(' · ');el('sources').append(a)}
  function update(force=false){
   const now=performance.now();if(!force&&now<last)return;last=now+530;
   const t=m.controls.target,d=m.camera.position.distanceTo(t);

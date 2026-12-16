@@ -189,7 +189,16 @@ function install({manager:m,Vector3,geoToWorld,worldToGeo,insideLegacy},app){
    cx=(Math.min(...xs)+Math.max(...xs))/2;cz=(Math.min(...zs)+Math.max(...zs))/2;
    const rise=Math.max(...pts.map(p=>grade(...p)))-Math.min(...pts.map(p=>grade(...p)));
    zoom=clamp(rise+Math.max((Math.max(...xs)-Math.min(...xs))/cam.aspect,Math.max(...zs)-Math.min(...zs))*.91/Math.tan(cam.fov*rad/2),240,1100000);
-   tools(false);draw();
+   tools(false);
+   // On short screens the lower controls may cover the last pin.
+   // Frame the whole line between the header and the collapsed controls.
+   const top=$('title').getBoundingClientRect().bottom+20,bottom=$('pane').getBoundingClientRect().top-20;
+   if(bottom<.78*H&&bottom>top){
+     const tan=Math.tan(cam.fov*rad/2);
+     zoom=limitZoom(Math.max(zoom,rise+(Math.max(...zs)-Math.min(...zs))*.56*H/((bottom-top)*tan)));
+     cz+=(H-top-bottom)*zoom*tan/H;
+   }
+   draw();
  }
  function demo(dome=false){
    const k=Math.min(350,zoom*.18),points=dome?[[121.5602924,25.03986],[121.55991,25.04119],[121.559575,25.042377]].map(v=>geoToWorld(...v)):
@@ -212,16 +221,22 @@ function install({manager:m,Vector3,geoToWorld,worldToGeo,insideLegacy},app){
     if(r===12){ctx.fillStyle='#301804';ctx.font='700 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,x,y)}
    });
  }
- function inset(x,z){
+ // Distinct aircraft silhouette, shared by the position inset and main HUD.
+ // Its heading is the route heading; the camera can look independently.
+ function airplane(x,y,a,r){
+   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(r/13,r/13);
+   ctx.beginPath();ctx.moveTo(0,-13);
+   for(const [x,y] of [[2.6,-9],[3,-3],[12,3],[12,6],[3,3],[2.6,8],[6,11],[6,13],[0,11],[-6,13],[-6,11],[-2.6,8],[-3,3],[-12,6],[-12,3],[-3,-3],[-2.6,-9]])ctx.lineTo(x,y);
+   ctx.closePath();ctx.fillStyle='#f33f39';ctx.lineJoin='round';ctx.lineWidth=1.6;ctx.strokeStyle='#fff9ef';ctx.fill();ctx.stroke();ctx.restore();
+ }
+ function inset(x,z,heading){
    const size=H<520?88:126,px=H<520?66:14,py=H<520?72:92;
    ctx.save();ctx.translate(px,py);
    ctx.fillStyle='#0d2331de';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,size,size,13);else ctx.rect(0,0,size,size);ctx.fill();
    const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]);
    const l=Math.min(...xs),t=Math.min(...zs),w=Math.max(...xs)-l,h=Math.max(...zs)-t,s=(size-28)/Math.max(w,h);
    const at=([u,v])=>[size/2+(u-l-w/2)*s,size/2+(v-t-h/2)*s];
-   route(pts.map(at),3.4);ctx.translate(...at([x,z]));ctx.rotate(yaw*rad);
-   ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(8,8);ctx.lineTo(0,5);ctx.lineTo(-8,8);ctx.closePath();
-   ctx.fillStyle='#ff5044';ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#fff';ctx.stroke();ctx.restore();
+   route(pts.map(at),3.4);const [ix,iy]=at([x,z]);airplane(ix,iy,heading*rad,9);ctx.restore();
  }
  let paintedAt=-Infinity;
  function draw(force=true){
@@ -240,12 +255,14 @@ function install({manager:m,Vector3,geoToWorld,worldToGeo,insideLegacy},app){
      route(a,12);
      $('orientation').textContent='正北俯視';$('meters').textContent='全長 '+fmt(total);
    }else{
-     const [x,z]=poseAt();
+     const [x,z,heading]=poseAt();
      cam.position.set(x,grade(x,z)+height,z);
      cam.rotation.set(-pitch*rad,-yaw*rad,0,'YXZ');cam.updateMatrixWorld();
      cam.getWorldDirection(ctrl.target).multiplyScalar(Math.min(1750,height/Math.max(.35,Math.sin(pitch*rad)))).add(cam.position);
      if(!paint)return;
-     inset(x,z);
+     inset(x,z,heading);
+     // Screen-only position symbol, not another object in the 3D streets.
+     airplane(width*.50,H*.60,(heading-yaw)*rad,H<520?13:16);
      $('orientation').textContent=String((Math.round(yaw)%360+360)%360).padStart(3,'0')+'° · 俯角 '+Math.round(pitch)+'°';
      $('meters').textContent=fmt(d)+' / '+fmt(total);
      $('progress').value=Math.round(10000*d/total);
@@ -348,7 +365,12 @@ function install({manager:m,Vector3,geoToWorld,worldToGeo,insideLegacy},app){
    draw();
  }
  pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=release;
- window.addEventListener('resize',()=>{if(saved){resize();draw()}});
+ window.addEventListener('resize',()=>{
+   if(!saved)return;
+   const wasWide=width>H,wasShort=H<=520;resize();
+   if(editing()&&pts.length>1&&(wasWide!==(width>H)||wasShort!==(H<=520)))fit();
+   else draw();
+ });
  window.addEventListener('keydown',e=>{
    if(!saved)return;
    e.stopImmediatePropagation();
