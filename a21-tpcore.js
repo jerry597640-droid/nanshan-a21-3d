@@ -607,16 +607,17 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   {id:'towers',name:'截圖近景｜中山北路雙塔與行一停車場',point:[121.52120,25.04849],d:143,approach:[-1.23,-.56],note:'兩棟大樓保留各自輪廓與外牆。行一大客車場車輛與標線是場景示意，不代表即時停車。'},
   {id:'park',name:'逸仙公園｜步道、植栽與市民大道',point:[121.52016,25.04779],d:76,approach:[-.78,-.68],note:'保留梅屋敷、水池和步橋。步道寬、植栽高度、屋頂材質近似，非測繪。',source:'https://pkl.gov.taipei/News_Content.aspx?n=43E05059FCC72525&s=589D48A27524811A'}
  ];
- const places=[...shots,...(apron?.views||[]),...(twins?.views||[]),...(banks?.views||[]),...(a21Hero?.views(api)||[]),...(campus?.views||[]),{id:'site',name:D.site.label||'車站到中山北路｜全景',point:D.site.point,d:D.site.height||440,note:D.site.note,approach:D.site.approach,targetAbove:D.site.targetAbove,source:D.site.source},...(D.places||[]),...rows.filter(b=>b.name).map(b=>({id:b.id,name:b.name,point:b.point||api.worldToGeo(...b.c),d:b.cameraHeight||132,approach:b.approach,targetAbove:b.targetAbove,note:b.note||'近景材質依建築分類估計。'+(b.heightMethod?' 高度來源：'+b.heightMethod+'。':''),source:b.source})),...fs.filter(f=>f.id&&f.point&&f.name&&!['signal','light','bus','tree'].includes(f.kind))];
+ const ckViews=isDaan?(globalThis.A21CkHero?.views||[]):[];
+ const places=[...shots,...ckViews,...(apron?.views||[]),...(twins?.views||[]),...(banks?.views||[]),...(a21Hero?.views(api)||[]),...(campus?.views||[]),{id:'site',name:D.site.label||'車站到中山北路｜全景',point:D.site.point,d:D.site.height||440,note:D.site.note,approach:D.site.approach,targetAbove:D.site.targetAbove,source:D.site.source},...(D.places||[]),...rows.filter(b=>b.name).map(b=>({id:b.id,name:b.name,point:b.point||api.worldToGeo(...b.c),d:b.cameraHeight||132,approach:b.approach,targetAbove:b.targetAbove,note:b.note||'近景材質依建築分類估計。'+(b.heightMethod?' 高度來源：'+b.heightMethod+'。':''),source:b.source})),...fs.filter(f=>f.id&&f.point&&f.name&&!['signal','light','bus','tree'].includes(f.kind))];
  const unique=new Map();for(const c of places)if(c.point?.length>=2&&!unique.has(c.id))unique.set(c.id,c);
  const opt={area:document.createElement('optgroup'),building:document.createElement('optgroup'),parking:document.createElement('optgroup')};
  opt.area.label=D.itemLabel||(isPres?'府前大道與古蹟':'車站與街區');opt.building.label='建物與地標';opt.parking.label='停車場與出入口';
  const buildingIDs=new Set(rows.map(r=>r.id));
  for(const p of unique.values())opt[['parking','garage'].includes(p.kind)?'parking':buildingIDs.has(p.id)?'building':'area'].append(new Option(p.name,p.id));
  el('select').append(...Object.values(opt));
- if(apron||banks||a21Hero||campus){
+ if(ckViews.length||apron||banks||a21Hero||campus){
   const buttons=document.createElement('div');buttons.className='nation-buttons';
-  for(const v of [...(apron?.views||[]),...(twins?.views||[]),...(banks?.views||[]),...(a21Hero?.views(api)||[]),...(campus?.views||[])]){
+  for(const v of [...ckViews,...(apron?.views||[]),...(twins?.views||[]),...(banks?.views||[]),...(a21Hero?.views(api)||[]),...(campus?.views||[])]){
    if(!v.button)continue;
    const b=document.createElement('button');b.type='button';b.dataset.scene=v.id;b.textContent=v.button;buttons.append(b);
   }
@@ -648,6 +649,13 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   // A21 detail URL opens. Place only these four named views atomically.
   if((a21Hero&&['a21-design','a21-ring','a21-hill','a21-roof'].includes(v.id))||campus?.views.some(p=>p.id===v.id)){
    const [x,z]=pr(v.point),g=height(x,z)??0,e=g+v.targetAbove,d=v.d;
+   if([x,z,e,d].every(Number.isFinite)){
+    m.cameraRig.cancelTransition();m.controls.target.set(x,e,z);
+    m.camera.position.set(x+d*v.approach[0],e+d,z+d*v.approach[1]);m.controls.update();
+   }
+  }
+  if(ckViews.some(p=>p.id===v.id)){
+   const [x,z]=pr(v.point),e=(height(x,z)??0)+v.targetAbove,d=v.d;
    if([x,z,e,d].every(Number.isFinite)){
     m.cameraRig.cancelTransition();m.controls.target.set(x,e,z);
     m.camera.position.set(x+d*v.approach[0],e+d,z+d*v.approach[1]);m.controls.update();

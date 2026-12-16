@@ -5,6 +5,24 @@
 const pi=Math.PI, step=pi/4, mix=(a,b,t)=>a+(b-a)*t, a0=28.3416601445*pi/180;
 const pt=(p,h)=>[p[0],h,p[1]],white=0xe3e2db,snow=0xf5f3e8,gray=0xc4c4bf,granite=0xa19f97,slate=0x687476,blue=0x1c3d76,sky=0x365987,navy=0x142b54;
 const gold=0xf2c355,ochre=0xd28a32,amber=0xb66523,red=0xa33928,rust=0x732920,teal=0x22736d,green=0x2f5154,bronze=0x42494a;
+// Map views share the same west Taipei terrain and models. Distances are camera offsets (m).
+const memorialSource='https://nchdb.boch.gov.tw/assets/overview/monument/20071109000001';
+const hallsSource='https://npac-ntch.org/about/introduction/design';
+const views=[
+ {id:'ck-campus',button:'園區全景',name:'中正紀念堂園區｜自由廣場與兩廳院',point:[121.5200319,25.0355161],d:285,approach:[-1.44,-.93],targetAbove:12,source:memorialSource,note:'沿民主大道查看主堂、自由廣場門、兩廳院與周邊園景。外觀近似，地形高程非測量成果。'},
+ {id:'ck-memorial-roof',button:'紀念堂近景',name:'中正紀念堂｜白石基座、89 階與八角藍瓦',point:[121.5218208,25.0346376],d:73,approach:[-1.92,-.77],targetAbove:24,source:memorialSource,note:'白石基座、雙側石階、八角重簷、藍色琉璃瓦、寶頂；屋瓦細部為視覺建模。'},
+ {id:'ck-opera-detail',button:'國家戲劇院',name:'國家戲劇院｜重簷廡殿頂',point:[121.5181953,25.0352724],d:53,approach:[.49,-1.6],targetAbove:15,source:hallsSource,note:'四面斜坡的重簷廡殿頂，與音樂廳的歇山山牆不同。金色琉璃瓦和朱柱為視覺近似。'},
+ {id:'ck-concert-detail',button:'國家音樂廳',name:'國家音樂廳｜重簷歇山頂',point:[121.5192463,25.0370461],d:55,approach:[-1.19,1.05],targetAbove:16,source:hallsSource,note:'重簷歇山頂保留兩側山牆、金色琉璃瓦與朱柱。精細屋脊線條非測繪。'},
+ {id:'ck-liberty-gate',button:'自由廣場門',name:'自由廣場門｜六柱五間十一樓',point:[121.5177177,25.0366527],d:40,approach:[-2.17,-1.05],targetAbove:10,source:memorialSource,note:'五個門洞保持開放，沿廣場軸線可看向紀念堂。'}
+];
+// Work on the exact existing split of each roof quad, not the analytic curve.
+// This keeps the decorative ribs above its triangles rather than intermittently buried.
+function roofTile(q,c,A,B,C,D,u,width,peak){
+ const ridge=(t,s,h)=>{const p=t===0?A.map((x,i)=>mix(x,B[i],s)):D.map((x,i)=>mix(x,C[i],s));p[1]+=h;return p};
+ const [a,b,e,f]=[ridge(0,u-width,.018),ridge(0,u+width,.018),ridge(1,u+width,.018),ridge(1,u-width,.018)];
+ const g=ridge(0,u,peak),h=ridge(1,u,peak);
+ q.quad(c,a,g,h,f);q.quad(c,g,b,e,h);
+}
 function draw(api,{b,q,ground,top,height,project,rect}){
  if(!b.variant?.startsWith('ck-'))return false;
  const kind=b.variant.slice(3),A=project(b.point),a=a0+(kind==='west'?pi/2:0),C=Math.cos(a),S=Math.sin(a);
@@ -49,7 +67,11 @@ function draw(api,{b,q,ground,top,height,project,rect}){
     for(let k=0;k<4;k++){
      const c=i===0||i===n-1?rib:tile;
      if(k===3&&!apron&&!gable&&j%2)q.tri(c,val(s,.75),val(t,.75),val(t,1));
-     else q.quad(c,val(s,k/4),val(t,k/4),val(t,(k+1)/4),val(s,(k+1)/4))
+     else {
+      const A=val(s,k/4),B=val(t,k/4),C=val(t,(k+1)/4),D=val(s,(k+1)/4);
+      q.quad(c,A,B,C,D);
+      if(w>38 && i>0 && i<n-1)for(const u of [.21,.69,.86])roofTile(q,u===.69?0xe9b64a:0xe1a743,A,B,C,D,u,.045,.145);
+     }
     }
     if(w>33)for(let k=0;k<4;k++){
      const c=(i+.43)/n,ds=.019/n,hi=(k+1)/4;
@@ -148,7 +170,9 @@ function draw(api,{b,q,ground,top,height,project,rect}){
      q.quad(navy,f(s,0,-.51),f(t,0,-.51),f(t,0),f(s,0));
      for(let z=0;z<6;z++){
       const a=z/6,u=(z+1)/6;
-      q.quad(blue,f(s,a),f(t,a),f(t,u),f(s,u));
+      const A=f(s,a),B=f(t,a),C=f(t,u),D=f(s,u);
+      q.quad(i%3===1?0x203f77:blue,A,B,C,D);
+      for(const k of [.24,.55,.82])roofTile(q,k===.55?0x3e5f91:0x2b4c81,A,B,C,D,k,.04,.12);
       q.quad(sky,f(s,a,.066),f(s+(i?.0038:.036),a,.066),f(s+(i?.0038:.036),u,.066),f(s,u,.066))
      }
     }
@@ -347,6 +371,6 @@ function landscape(api,{q,height,project,D}){
   }
  }
 }
-globalThis.A21CkHero={draw,landscape};
+globalThis.A21CkHero={draw,landscape,views};
 })();
 
