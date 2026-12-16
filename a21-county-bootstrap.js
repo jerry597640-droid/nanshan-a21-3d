@@ -31,7 +31,7 @@ const regionGroups={
  tpe:'tplalaport tplalaprec tpnangang tpsongshan ssnorth tprecent tpshipai ntuh tpexit tpmetro zooanimals za tpzoo tpntu100 tpcompal tpskh tpnvidia tpnscience tpnorthland tpwestland tpeastland taipei tpcore pres xinyi dome daan north nccu miramar minsheng wanhua zsphoto maishuai',
  ntp:'ntpzxhosp ntptphosp ntpculture ntpriver ntpcity shenao danjiang',kl:'klnmmst kleast klwest klcity klhub yokohama zhongshan xinfeng barcelona zhongchuan fuxing keelung keelung-community community ships',
  ty:'tymodern tycivic tyheritage tycity taoyuan taocity chpt longtan apple sakura alila yuemu oxford',hc:'hcland hccity hsinchu',hs:'hsculture hscounty hsr zhubei',ml:'mlland mlheritage mlcity miaoli sanyi',
- tc:'smarttower tcarch tcres oldtown tcplaces taiwantower tccity taichung sci tc7 tcmetro',ch:'changhua bagua',cy:'chiayi',cc:'chiayi-hsr alishan',tn:'tnoldcity tnlandmarks tncity tainan tainan-temple',
+ tc:'tcstation smarttower tcarch tcres oldtown tcplaces taiwantower tccity taichung sci tc7 tcmetro',ch:'changhua bagua',cy:'chiayi',cc:'chiayi-hsr alishan',tn:'tnoldcity tnlandmarks tncity tainan tainan-temple',
  kh:'khheritage khcivic weiwuying khwaterfront khcity kaohsiung kpmc kaohsiung-harbor khmetro dagang',pt:'pingtung donggang',tt:'taitung fugang',hl:'hualien hualien-town',yl:'yilan'
 };
 const byScene=Object.fromEntries(Object.entries(regionGroups).flatMap(([k,v])=>v.split(' ').map(s=>[s,k])));
@@ -47,7 +47,7 @@ const overview=document.getElementById('native-overview');
 choices.addEventListener('change',()=>{if(home.has(choices.value))navigate(choices.value)});
 overview.addEventListener('click',e=>{if(globalThis.A21CountyLayers?.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
 const read=async file=>{
- const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=xydeck1':'?v=nmmst2'),import.meta.url));
+ const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=tcstation1':'?v=nmmst2'),import.meta.url));
  if(!r.ok)throw new Error(file+' '+r.status);
  return r.json();
 };

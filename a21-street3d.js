@@ -156,6 +156,7 @@ function prepare(layers,t,api,hasOld,ground){
        const x=(A[0]+B[0])*.5,z=(A[1]+B[1])*.5;
        if(!allowed(x,z)||!allowed(...A)||!allowed(...B)||air&&airportModel(x,z,api)||track&&[A,B,[x,z]].some(v=>api.insideLegacy(...v))){hidden.outside++;flush();continue}
        if(!cover(...A)||!cover(...B)||!cover(x,z)){hidden.grade++;flush();continue}
+       if((track||facility||road?.[0]===4||structure==='bridge'&&road?.[0]===8)&&api.omitStationLine?.(A,B,track?'rail':facility||(road?.[0]===4?'tertiary':'path'),structure)){hidden.duplicate++;flush();continue}
        if(road&&(hasOld(A,B,!!flags,width)||api.omitAuthoredRoad?.(A,B,c,sub,structure))){hidden.duplicate++;flush();continue}
        if(!cur.length)cur.push(A);
        else if(M.hypot(cur.at(-1)[0]-A[0],cur.at(-1)[1]-A[1])>.18){flush();cur.push(A)}
@@ -182,6 +183,7 @@ function prepare(layers,t,api,hasOld,ground){
         const [X,Z]=api.geoToWorld(...ll);return Math.hypot(X-x,Z-z)<44;
       }))continue;
      }
+     if(api.omitStationArea?.(clip,type))continue;
      if(type==='apron'&&clip.some(v=>airportModel(...v,api)))continue;
      f={ring:clip,holes:[],tileEdges:[boundary],type,tint:facilityClasses.get(type)};facilities.push(f);
     }
@@ -227,10 +229,10 @@ function dedupCourts(rows,eligible){
  }
  return rows.filter(x=>!drop.has(x))
 }
-function install(api,{grade,scope,openTiles,officialRailOn,omitAuthoredRoad,specialRoads,omitAuthoredFacility,facilityRevision}){
+function install(api,{grade,scope,openTiles,officialRailOn,omitStationLine,omitStationArea,omitAuthoredRoad,specialRoads,omitAuthoredFacility,facilityRevision}){
  const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
  if(!api.buildRoads||!api.insideLegacy||!api.triangulate)return null;
- const detailAPI={...api,inDetailScope:scope?.contains||api.insideLegacy,omitAuthoredRoad,omitAuthoredFacility};
+ const detailAPI={...api,inDetailScope:scope?.contains||api.insideLegacy,omitStationLine,omitStationArea,omitAuthoredRoad,omitAuthoredFacility};
  const root=new Group;root.name='全區近景｜3D 道路及設施補充';m.scene.add(root);
  const rm=new MeshStandardMaterial({vertexColors:true,roughness:.92,side:2,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
  const fm=new MeshStandardMaterial({vertexColors:true,roughness:.88,side:2});
