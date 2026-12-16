@@ -643,7 +643,17 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
    if(typeof url!=='string'||!url.startsWith('https://'))continue;
    const a=document.createElement('a');a.textContent=label;a.href=url;a.target='_blank';a.rel='noopener noreferrer';if(links.children.length)links.append(' · ');links.append(a)
   }
-  go({lon:v.point[0],lat:v.point[1],height:v.d||v.cameraHeight||118,terrainHint:outRegion?100:undefined,approach:v.approach||[.47,.78],targetAbove:v.targetAbove||0,cameraPoint:v.cameraPoint,eyeAboveGround:v.eyeAboveGround});writes();return true
+  go({lon:v.point[0],lat:v.point[1],height:v.d||v.cameraHeight||118,terrainHint:outRegion?100:undefined,approach:v.approach||[.47,.78],targetAbove:v.targetAbove||0,cameraPoint:v.cameraPoint,eyeAboveGround:v.eyeAboveGround});
+  // The native startup preset can still be fitting the A21 tile when an
+  // A21 detail URL opens. Place only these four named views atomically.
+  if(a21Hero&&['a21-design','a21-ring','a21-hill','a21-roof'].includes(v.id)){
+   const [x,z]=pr(v.point),g=height(x,z)??0,e=g+v.targetAbove,d=v.d;
+   if([x,z,e,d].every(Number.isFinite)){
+    m.cameraRig.cancelTransition();m.controls.target.set(x,e,z);
+    m.camera.position.set(x+d*v.approach[0],e+d,z+d*v.approach[1]);m.controls.update();
+   }
+  }
+  writes();return true
  }
  el('select').onchange=()=>focus(el('select').value);
  el('buildings').onclick=()=>{buildOn=!buildOn;update(true)};
