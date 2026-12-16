@@ -47,7 +47,7 @@ const overview=document.getElementById('native-overview');
 choices.addEventListener('change',()=>{if(home.has(choices.value))navigate(choices.value)});
 overview.addEventListener('click',e=>{if(globalThis.A21CountyLayers?.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
 const read=async file=>{
- const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=zchdetail2':'?v=nmmst2'),import.meta.url));
+ const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=ruifang2':'?v=nmmst2'),import.meta.url));
  if(!r.ok)throw new Error(file+' '+r.status);
  return r.json();
 };
@@ -185,7 +185,7 @@ try{
  outer.addEventListener('toggle',syncPickerRender);
  document.addEventListener('visibilitychange',syncPickerRender);
  new MutationObserver(syncPickerRender).observe(body,{attributes:true,attributeFilter:['hidden']});
- const cityPanels={tpe:'dome xinyi wanhua zsphoto minsheng miramar north nccu daan pres tpc',ty:'taocity chp ltn apl skr ala ymc',ntp:'sha',kl:'zch klhub yk zs xf bcn klc kl-ship fx',tc:'sci tc7 tcm',kh:'kpmc khm dag'};
+ const cityPanels={tpe:'dome xinyi wanhua zsphoto minsheng miramar north nccu daan pres tpc',ty:'taocity chp ltn apl skr ala ymc',ntp:'sha rui jiu',kl:'zch klhub yk zs xf bcn klc kl-ship fx',tc:'sci tc7 tcm',kh:'kpmc khm dag'};
  const panelZone={tpc:'west',...scopeGroup};
  for(const [k,p] of Object.entries(cityPanels))if(id!=='shared')for(const panel of p.split(' ')){
   if(!has(k)||k==='tpe'&&panelZone[panel]&&!inZone(panelZone[panel])&&!(jingmei&&inZone('east')&&panel==='daan'))document.getElementById(panel+'-panel')?.setAttribute('data-county-hidden','');
