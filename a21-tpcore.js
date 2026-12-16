@@ -16,7 +16,7 @@ if(has(p,x,z)){t++;if(has(q,x,z))a++}
 const fixed={station:[0xc7b9ad,0x925044,0x29393d,0x6d6059,0xe1d4c6],bus:[0xabb0b0,0x79878e,0x32464e,0x757e82,0xced1ce],office:[0xc4bab0,0xa49e95,0x405861,0x777b78,0xd3c9bc],historic:[0xc4b19a,0x975b47,0x464f4c,0x665b55,0xe2cead],shop:[0xc8bfad,0xb39f85,0x4f5552,0x77736b,0xdcd0bc],canopy:[0xc8c9c4,0x949f9f,0x54717d,0x747d80,0xd8dad4]};
 function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()=>true}){
  const isNccu=regionID==='nccu',isPres=regionID==='pres',isStation=regionID==='tpc',isXinyi=regionID==='xinyi',isDaan=regionID==='daan',isNorth=regionID==='north',isTaocity=regionID==='taocity',isWanhua=regionID==='wanhua',isMiramar=regionID==='miramar',isMinsheng=regionID==='minsheng',isSci=regionID==='sci',isTcSeven=regionID==='tc7',outRegion=isSci||isTcSeven,isZsPhoto=regionID==='zsphoto',isDome=regionID==='dome',el=k=>document.getElementById(regionID+'-'+k);
- const D=({pres:globalThis.A21Ximen?.adapt(globalThis.A21PresData)||globalThis.A21PresData,tpc:globalThis.A21Yixian?.adapt(globalThis.A21TpCoreData)||globalThis.A21TpCoreData,nccu:globalThis.A21NccuData,xinyi:globalThis.A21XinyiData,daan:globalThis.A21Huashan?.adapt(globalThis.A21DaanData)||globalThis.A21DaanData,dome:globalThis.A21DomeData,north:globalThis.A21NorthPhotoData,taocity:globalThis.A21TaocityPhotoData,wanhua:globalThis.A21MengjiaClassic?.adapt(globalThis.A21WanhuaPhotoData)||globalThis.A21WanhuaPhotoData,zsphoto:globalThis.A21ZsPhotoData,sci:globalThis.A21SciPhotoData,tc7:globalThis.A21TcSevenPhotoData,miramar:globalThis.A21MiramarPhotoData,minsheng:globalThis.A21Minsheng51Data})[regionID];if(!D||!el('panel'))return null;
+ const D=({pres:globalThis.A21Ximen?.adapt(globalThis.A21PresData)||globalThis.A21PresData,tpc:globalThis.A21Yixian?.adapt(globalThis.A21TpCoreData)||globalThis.A21TpCoreData,nccu:globalThis.A21NccuData,xinyi:isXinyi?(globalThis.A21XyPrecinct?.adapt(globalThis.A21XinyiData)||globalThis.A21XinyiData):null,daan:globalThis.A21Huashan?.adapt(globalThis.A21DaanData)||globalThis.A21DaanData,dome:globalThis.A21DomeData,north:globalThis.A21NorthPhotoData,taocity:globalThis.A21TaocityPhotoData,wanhua:globalThis.A21MengjiaClassic?.adapt(globalThis.A21WanhuaPhotoData)||globalThis.A21WanhuaPhotoData,zsphoto:globalThis.A21ZsPhotoData,sci:globalThis.A21SciPhotoData,tc7:globalThis.A21TcSevenPhotoData,miramar:globalThis.A21MiramarPhotoData,minsheng:globalThis.A21Minsheng51Data})[regionID];if(!D||!el('panel'))return null;
  const yixian=isStation?globalThis.A21Yixian:null;
  const SHOT=isStation?globalThis.A21TpShot:null, apron=isStation?globalThis.A21TpStationApron:null;
  const twins=isStation?globalThis.A21TaipeiTwins:null,banks=isZsPhoto?globalThis.A21MinquanBanks:null,a21Hero=isXinyi?globalThis.A21GreenRing:null, campus=isDome?globalThis.A21DomeCampus:null;
@@ -55,7 +55,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
  }
  let courtPoll=0;
  const hero=rows.find(r=>r.variant==='pres-main');let last=0,lastG='',csig='',focusID='site',buildOn=true,facOn=true,roadsOn=true,lookOn=true,lookStats={paths:0,areas:0,points:0},profilesDrawn=0,roofPartsDrawn=0,inside=false,siteOK=false,total=0,extra=0,retained=0,pending=0,basePending=0,facCount=0,roadCount=0,fit=0,seen=false,shownIDs=[];
- const C=(color,i=0)=>{const key=color+'-'+i;if(!mat.has(key))mat.set(key,new MeshStandardMaterial({color,side:2,roughness:i===91?.19:i===2?.48:.87,metalness:i===2?.19:i===91?.04:.02,transparent:i===91,opacity:i===91?.42:1,depthWrite:i!==91,polygonOffset:true,polygonOffsetFactor:i===2?-1:0}));return mat.get(key)};
+ const C=(color,i=0)=>{const key=color+'-'+i;if(!mat.has(key))mat.set(key,new MeshStandardMaterial({color,side:2,emissive:i===93?color:0,emissiveIntensity:.68,roughness:i===91?.19:i===2?.48:.87,metalness:i===2?.19:i===91?.04:.02,transparent:i===91,opacity:i===91?.42:1,depthWrite:i!==91,polygonOffset:true,polygonOffsetFactor:i===2?-1:0}));return mat.get(key)};
  function clear(g){for(const v of [...g.children]){v.removeFromParent();v.traverse(o=>o.geometry?.dispose())}}
  function batch(g){
   const bag=new Map();
@@ -311,6 +311,9 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
    if(row.pts?.length>=3&&Math.hypot((row.x??row.pts[0][0])-local[0],(row.z??row.pts[0][1])-local[1])<(isNccu?4200:isNorth?4900:isTaocity?2100:isWanhua?2130:isZsPhoto?2600:isDaan?3860:isXinyi?2020:1450))old.push({p:row.pts,b:box(row.pts),row,mesh})
   }
   const lookup=queryIndex(old),hide=new Map(), chosen=[];
+  if(isXinyi)for(const v of old)if(globalThis.A21XyPrecinct?.shelter(v.b)){
+   if(!hide.has(v.mesh))hide.set(v.mesh,new Set());hide.get(v.mesh).add(v.row)
+  }
   const zoo=isNccu?globalThis.a21Nation?.tpzoo:null;
   if(zoo?.root.visible)for(const v of old){if(zoo.maskRow(v.row)){if(!hide.has(v.mesh))hide.set(v.mesh,new Set());hide.get(v.mesh).add(v.row)}}
   const mass=m.studio?.mass;const activeMass=(mass?.parts||[]).filter(a=>a.show&&a.mesh.visible&&Math.hypot(a.x-local[0],a.z-local[1])<5200);
@@ -435,6 +438,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   if(isWanhua){const t={q,height,project:pr,D};globalThis.A21WanhuaSite?.landscape?.(api,t);globalThis.A21WanhuaHeroes?.landscape?.(api,t);}
   if(isZsPhoto){const t={q,height,project:pr,D};globalThis.A21ZhongshanSchools?.landscape?.(api,t);globalThis.A21ZhongshanNorth?.landscape?.(api,t);}
   if(isDaan){const y={q,height,project:pr,D};globalThis.A21Park69?.landscape?.(api,y);globalThis.A21Park77?.landscape?.(api,y);globalThis.A21Park70?.landscape?.(api,y);globalThis.A21Park71?.landscape?.(api,y);globalThis.A21Guanghua72?.landscape?.(api,y);globalThis.A21Jut74?.landscape?.(api,y);globalThis.A21Heping56?.landscape?.(api,y);globalThis.A21Wolong61?.landscape?.(api,y);globalThis.A21Jingmei52?.landscape?.(api,y);globalThis.A21Rongjin?.landscape?.(api,y);globalThis.A21NtnuSouth?.landscape?.(api,y);globalThis.A21FuheBridge?.landscape?.(api,y);globalThis.A21TaipeiArena?.landscape?.(api,y);globalThis.A21CkHero?.landscape?.(api,y);globalThis.A21CkNtnu?.landscape?.(api,y);globalThis.A21CkEast?.landscape?.(api,y);globalThis.A21DaCulture?.landscape?.(api,y);globalThis.A21DaRenai?.landscape?.(api,y);globalThis.A21DaSuccess?.landscape?.(api,y);}
+  if(isXinyi)globalThis.A21XyPrecinct?.landscape(api,{q,height,project:pr,D,root,batch,rect});
   if(isXinyi)globalThis.A21XyFoothill?.landscape?.(api,{q,height,project:pr,D});
   if(!isStation)for(const v of D.paths||[]){
    const p=clean(v.pts||v.points).map(pr),half=Math.min(2.4,Math.max(.42,(Number(v.width)||1.7)*.5));
@@ -589,6 +593,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   clear(roads);roadCount=0;
   const old=legacySources(), tested=globalThis.A21Street3D?.roadIndex?.(old);
   const q=batch(roads);
+  if(isXinyi)roadCount+=globalThis.A21XyPrecinct?.streets({q,height,project:pr,D,tested,home:!!m.scene.getObjectByName("Roads_RealWidth_Roadbeds")})||0;
   minquanStreets=banks?.street(q,pr,height)||null;
   if(isNccu){const y={q,height,project:pr,D,old};roadCount+=(globalThis.A21Nccu?.roads?.(api,y)||0)+(globalThis.A21Zoo67?.roads?.(api,y)||0)+(globalThis.A21Muzha68?.roads?.(api,y)||0);}
   if(isDaan){const y={q,height,project:pr,D,old};roadCount+=globalThis.A21Park69?.roads?.(api,y)||0;roadCount+=globalThis.A21Park70?.roads?.(api,y)||0;roadCount+=globalThis.A21Park71?.roads?.(api,y)||0;}
@@ -687,7 +692,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
     m.camera.position.set(x+d*v.approach[0],e+d,z+d*v.approach[1]);m.controls.update();
    }
   }
-  if(ckViews.some(p=>p.id===v.id)||renaiViews.some(p=>p.id===v.id)||mrViews.some(p=>p.id===v.id)||hsViews.some(p=>p.id===v.id)||ximenViews.some(p=>p.id===v.id)||ysViews.some(p=>p.id===v.id)||mjViews.some(p=>p.id===v.id)){
+  if((isXinyi&&v.precinct)||ckViews.some(p=>p.id===v.id)||renaiViews.some(p=>p.id===v.id)||mrViews.some(p=>p.id===v.id)||hsViews.some(p=>p.id===v.id)||ximenViews.some(p=>p.id===v.id)||ysViews.some(p=>p.id===v.id)||mjViews.some(p=>p.id===v.id)){
    const [x,z]=pr(v.point),e=(height(x,z)??0)+v.targetAbove,d=v.d;
    if([x,z,e,d].every(Number.isFinite)){
     m.cameraRig.cancelTransition();m.controls.target.set(x,e,z);
@@ -739,9 +744,11 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
     }
    }
   }
-  if(!siteOK){if(outRegion)(isSci?globalThis.A21ScienceMuseum:globalThis.A21TcSeven)?.sync?.(api,false,rows,shownIDs);if(domeLegacyMass.size)releaseDomeMass();if(authoredMasks.size)releaseAuthored();if(masks.size)restore();if(courtMasks.size)releaseCourt();seen=false;lastG='';csig='';writes();return;}
+  if(!siteOK){if(isXinyi)globalThis.A21XyPrecinct?.hide(root);if(outRegion)(isSci?globalThis.A21ScienceMuseum:globalThis.A21TcSeven)?.sync?.(api,false,rows,shownIDs);if(domeLegacyMass.size)releaseDomeMass();if(authoredMasks.size)releaseAuthored();if(masks.size)restore();if(courtMasks.size)releaseCourt();seen=false;lastG='';csig='';writes();return;}
   const ss=[...new Set([D.site.point,...(D.terrainProbes||[])])].map(pr).map(p=>sign(...p)).join('|')+(isNorth&&yuan?'|yuan:'+(m.nationalTerrain?.stats?.().surfaceRevision??0):'')+(outRegion||isNccu?'|'+terrainEpoch():'');
   if(ss!==lastG||!seen){lastG=ss;seen=true;rebuildF();}
+  if(isXinyi)globalThis.A21XyPrecinct?.sync(root,focusID,siteOK&&facOn,d,t);
+
   if(buildOn){
    const old=nearbyMesh().filter(x=>x[0]?.id!==undefined);
    const facadeRevision=[outRegion?globalThis.a21Nation?.tcLegacy?.revision()||0:0,globalThis.A21TpWestLandmarks?.key(m,api,regionID)||'',isNccu?globalThis.a21Nation?.tpzoo?.revision?.()||0:0].join('|');
@@ -763,6 +770,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
  }
  function deactivate(){
   if(!inside&&!siteOK&&!masks.size){if(focusID!=='site')writes();return}
+  if(isXinyi)globalThis.A21XyPrecinct?.hide(root);
   inside=siteOK=false;root.visible=false;restore();releaseCourt();releaseAuthored();releaseDomeMass();seen=false;lastG='';csig='';last=0;
   if(isDaan)globalThis.A21Heping56?.sync?.(false);
   if(isStation)globalThis.A21TpStationExtras?.(api,false);

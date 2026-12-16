@@ -47,7 +47,7 @@ const overview=document.getElementById('native-overview');
 choices.addEventListener('change',()=>{if(home.has(choices.value))navigate(choices.value)});
 overview.addEventListener('click',e=>{if(globalThis.A21CountyLayers?.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
 const read=async file=>{
- const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=tpaccess2':'?v=nmmst2'),import.meta.url));
+ const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=xydeck1':'?v=nmmst2'),import.meta.url));
  if(!r.ok)throw new Error(file+' '+r.status);
  return r.json();
 };
@@ -220,7 +220,7 @@ try{
  })));
  await Promise.all(splitReady);
  if(failures.length){status.textContent+=' 部分細部檔案暫無法載入，可重新整理再試。';console.warn('A21 county assets:',failures)}
- await import('./a21-national-launch.js?v=tpdesign1');
+ await import('./a21-national-launch.js?v=xydeck1');
 }catch(e){
  status.textContent='縣市圖層暫時無法啟動，請重新整理再試。';
  console.error('A21 county layers',e);

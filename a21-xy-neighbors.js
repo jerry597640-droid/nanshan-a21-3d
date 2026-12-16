@@ -15,6 +15,25 @@ function detail(b,q,pt,L,H,G,floors,first,last,outer){
  const strip=(div,y,t,color,w=.069,e=.105)=>{for(let l=0;l<div;l++){const a=(l+.5)/div;band(color,a-w/L,a+w/L,y,t,e)}};
  const panes=(y,t,div,m=.09,shade=glass)=>{const a=Math.min(.19,.31/L);band(shade,a,1-a,y,t,.06,2);if(L>3.2)strip(div,y,t,trim,m)};
  const clear=L>=2.2;
+ // Street-facing ground-storey studies. All glass, metal and stonework
+ // stays within 32 cm of the existing wall instead of expanding footprints.
+ if(first&&outer&&L>=8&&H-G>=3.8&&['hall','hyatt','trade','movie','att'].includes(k)){
+  const hall=k==='hall',arcade=k==='trade'||k==='hyatt',cinema=k==='movie';
+  const sill=G+.3,soffit=G+(hall?3.85:arcade?3.4:3.73);
+  const tint=hall?0x465465:arcade?0x435866:0x3b515e;
+  const line=hall?0xbd8769:arcade?0xbaa383:cinema?0x963a30:0xb5b7ba;
+  const nn=Math.max(2,Math.round(L/(hall?3.72:2.58))),s=.24/L;
+  for(let j=0;j<nn;j++){
+   const left=(j+.08)/nn,right=(j+.92)/nn;
+   band(j%3?glass:tint,left,right,sill,soffit,.194,2);
+   band(line,left,right,sill-.12,sill,.247);
+   band(trim,left,right,soffit-.54,soffit-.46,.243);
+   band(trim,left-.043/L,left+.043/L,sill,soffit,.257);
+   if(arcade||j%2===0)band(base,(left+right)/2-.035/L,(left+right)/2+.035/L,sill,soffit-.47,.229)
+  }
+  band(line,s,1-s,soffit,soffit+.24,.31);
+  q.quad(base,pt(s,soffit,.12),pt(1-s,soffit,.12),pt(1-s,soffit,.31),pt(s,soffit,.31))
+ }
  if(k==='apple'){
   band(glass,0,1,G+.12,H,.093,2);band(trim,0,1,G+.04,G+.17);
   strip(Math.round(L/2.9),G+.12,H-.09,0xb8c9cd,.027,.13);return true

@@ -85,9 +85,21 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
    const fn=bands(n,h,t,teal,edge,.91,2.24,.115);
    skin(A,B,h,t,i=>i%5?teal:jade,(put,L,i,P)=>{
     if(i%5){if(L>1.7)put(edge,0,.24/L,h,t,.12);return}
-    fn(put,L,i,P);
+    // Keep the curtain wall and its projecting fins in the same depth
+    // class. A polygon-offset backing plate can swallow them at distance.
+    const curtain=(col,a,b,h,u,offset)=>put(col,a,b,h,u,offset,2);
+    fn(curtain,L,i,P);
+    const dh=(t-h)/n;
+    for(let k=0;k<n;k++){
+     const bottom=h+k*dh;
+     for(let panel=0;panel<6;panel++){
+      const tint=[0x418990,0x2f737c,0x408087,0x347882][(panel*5+k+Math.floor(t/33)+i)%4];
+      put(tint,panel/6+.001,(panel+1)/6-.001,bottom+.035,bottom+dh-.94,.043,2)
+     }
+     put(sea,0,1,bottom+dh-.95,bottom+dh-.52,.14,2);
+    }
     for(const u of [.09,.32,.68,.91]){
-     put(sea,u-.017,u+.017,h,t,.21);put(edge,u-.012,u+.012,h,t,.23);
+     put(sea,u-.017,u+.017,h,t,.21,2);put(edge,u-.012,u+.012,h,t,.23,2);
     }
     for(let k=1;k<=n;k++){const hh=h+(t-h)*k/n;
      put(sea,0,1,hh-.98,hh-.8,.15);if(k%4===0)put(edge,0,1,hh-.38,hh-.16,.16)}
@@ -140,6 +152,20 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
      q.quad(edge,P(a,t-1.9,.22),P(u*2.5,t-.8,.22),P(u*2.8,t+.86,.22),P(a,t+.17,.22));
      q.quad(sea,...curve(z,t-.04,.42,.25));
     }
+    // Split relief curls on all 32 ruyi ornaments. Profile and champagne
+    // edge are visual studies; glass, plinth and the 508 m spire stay put.
+    for(const sign of [-1,1]){
+     const curl=(i,b,d)=>{
+      const r=.94-.037*i+b,a=(i/18*1.66-.52)*PI;
+      return P(sign*(1.69+cos(a)*r),t-.02+sin(a)*r,d)
+     };
+     for(let i=0;i<18;i++){
+      q.quad(pale,curl(i,.097,.39),curl(i+1,.097,.39),curl(i+1,-.095,.39),curl(i,-.095,.39),2);
+      q.quad(slate,curl(i,.097,.39),curl(i+1,.097,.39),curl(i+1,.097,.19),curl(i,.097,.19))
+     }
+     const p=(i,h)=>P(sign*(.3+i*.087),t-.61-.73*Math.sin(i*PI/10)+h,.33);
+     for(let i=0;i<10;i++)q.quad(grey,p(i,0),p(i+1,0),p(i+1,.18),p(i,.18));
+    }
     q.quad(grey,P(-.54,t-.04,.31),P(0,t-.74,.31),P(.54,t-.04,.31),P(0,t+.56,.31))
    })
   }
@@ -149,6 +175,10 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
    for(let i=0;i<40;i++){
     for(const [r,R,c,d] of [[1.86,6.74,grey,.72],[6.74,7.44,pale,.84],[7.44,7.68,slate,.75]])
      q.quad(c,coin(i,r,d,r===1.86),coin(i+1,r,d,r===1.86),coin(i+1,R,d),coin(i,R,d));
+    for(const r of [3.1,5.94,6.36]){
+     q.quad(edge,coin(i,r,.805),coin(i+1,r,.805),coin(i+1,r+.105,.805),coin(i,r+.105,.805),2);
+    }
+    q.quad(dark,coin(i,1.86,.72,true),coin(i+1,1.86,.72,true),coin(i+1,1.86,-1.7,true),coin(i,1.86,-1.7,true));
     q.quad(slate,coin(i,7.68,.75),coin(i+1,7.68,.75),coin(i+1,7.68,-3.1),coin(i,7.68,-3.1))
    }
   });
@@ -435,6 +465,32 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
     beam(f(x,223.2),right(228.2),.137,obs)
    }
   }
+  // Pair of recessed glazed screens. Trim is anchored to the folded
+  // envelope rather than a second rectangular footprint over the plaza.
+  for(const side of [-1,1]){
+   const at=(x,h,d=0)=>v(x,side*(section(h)[4]+d),h);
+   for(let i=0;i<8;i++){
+    const x=(i-4)*1.59,t=x+1.58;
+    board(at(x,.28,.215),at(t,.28,.215),at(t,3.53,.215),at(x,3.53,.215),i%3?cool:mirror,2);
+    beam(at(x,.25,.248),at(x,3.62,.248),.047,chrome);
+    if(i>=2&&i<6)beam(at(x+(i%2?.18:1.38),.93,.36),at(x+(i%2?.18:1.38),1.78,.36),.035,warm)
+   }
+   // Visible soffit and interior luminaires under the deep reveal.
+   board(at(-6.38,3.72,1.77),at(6.38,3.72,1.77),at(6.38,3.79,1.77),at(-6.38,3.79,1.77),0xefce93,93);
+   for(let j=0;j<8;j++){
+    const x=(j-4)*1.59;
+    board(at(x+.09,3.05,.259),at(x+1.49,3.05,.259),at(x+1.49,3.44,.259),at(x+.09,3.44,.259),j%3?0x76634b:0x866e52,93);
+    board(at(x+.09,.33,.259),at(x+1.49,.33,.259),at(x+1.49,3.02,.259),at(x+.09,3.02,.259),j%2?0x394e56:0x405665,93)
+   }
+   beam(at(-6.45,3.58,.26),at(6.45,3.58,.26),.1,alu);
+   for(const [y,col] of [[3.98,frost],[3.74,trim]])beam(at(-6.64,y,1.78),at(6.64,y,1.78),.074,col);
+   for(let j=0;j<8;j++){
+    const x=(j-4)*1.65;
+    board(at(x,3.94,.18),at(x+1.65,3.94,.18),at(x+1.65,3.85,1.76),at(x,3.85,1.76),0x96c3d4,91);
+    beam(at(x,3.94,.18),at(x,3.85,1.76),.047,rim);
+    if(j%2===0)beam(at(x,4.9,.2),at(x,3.85,1.76),.037,chrome)
+   }
+  }
   // East cultural entrance. The upper shell is opaque folded aluminum on
   // the two sides and a glazed lantern facing Songren Road.
   const art=get(446150951),joiner=get(1339257671),center=mid(art),under=sc(art,.78,.68,center);
@@ -491,6 +547,16 @@ globalThis.A21XinyiTowers=function(api,{b,q,ground,groundAt,project,rect}){
  },0);cap(B,48.48,grey);
  for(const [i,h] of [[1339257454,55.25],[1339257450,51.5],[1339257453,56.75]]){
   const r=get(i);slab(r,48.48,h,ash);cap(r,h-.022,stone)
+ }
+ // Articulated balcony faces and bronze fascia at the upper retail reveal.
+ for(const side of [-1,1]){
+  const p=(x,y)=>V(pt(x,-2.95+side*18.28),y);
+  for(let j=0;j<32;j++){
+   const x=-135.35+j*2;
+   q.quad(0x79a6b7,p(x,21.15),p(x+1.98,21.15),p(x+1.98,22.35),p(x,22.35),91);
+   q.quad(stone,p(x,21.05),p(x+.072,21.05),p(x+.072,22.4),p(x,22.4))
+  }
+  for(const [h,c] of [[21,bronze],[22.35,pale]])q.quad(c,p(-135.35,h),p(-71.35,h),p(-71.35,h+.11),p(-135.35,h+.11))
  }
  const garden=get(1339257455);
  podium(garden,20.95,31,2,blue,slate,stone);
