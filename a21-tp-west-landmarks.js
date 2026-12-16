@@ -115,28 +115,28 @@ function heritageWalls(q,p,Y,h,col=C.brick){
  }
 }
 function red(api,{b,q,ground,height}){
- const p=b.p,R=p.slice(7,13);
+ const p=b.p,R=p.slice(5,13);
  // The mapped ring includes the shared hall. Octagonal roof in the eastern bay,
  // while the remainder uses two crossing gable ridges, not a separate structure.
  const pp=centroid(R);let ridge=ground+9.13;
  formGround(q,C.stone,p,ground,ground+.49,height);
  heritageWalls(q,p,ground+.40,8.37,C.brick);
  const [x,z]=pp,n=8;
- const ring=Array.from({length:n},(_,k)=>{const a=(k+.2)*2*PI/n;return [x+10.88*Math.cos(a),z+10.44*Math.sin(a)]});
+ const ring=R.map(v=>mix(pp,v,1.009)); // inferred eaves follow the actual eight source corners
  const roofRing=ring.map(u=>mix(pp,u,.93));
  for(let j=0;j<n;j++){
   const a=ring[j],b=ring[(j+1)%n],c=roofRing[(j+1)%n],d=roofRing[j];
   q.quad(C.roof,pos(a,ridge),pos(b,ridge),pos(c,ridge+.73),pos(d,ridge+.73));
   q.tri(j%3?C.roof:C.copper,pos(d,ridge+.73),pos(c,ridge+.73),[x,ridge+5.01,z]);
-  for(let k=1;k<7;k++){
-   const e=mix(d,c,k/7),f=mix(e,pp,.97),g=mix(d,c,(k+.19)/7),h=mix(g,pp,.97);
+  for(let k=1;k<13;k++){
+   const e=mix(d,c,k/13),f=mix(e,pp,.97),g=mix(d,c,(k+.17)/13),h=mix(g,pp,.97);
    q.quad(C.copper,pos(e,ridge+.75),pos(g,ridge+.75),pos(h,ridge+4.91),pos(f,ridge+4.91));
   }
  }
  spin(q,x,z,C.ochre,[[ridge+4.94,.22],[ridge+5.21,.16],[ridge+5.38,0]],8);
  // Two gable axes aligned with the cross-plan OSM outline; use roof height field
  // and triangulate only the public hall polygon, leaving the pavilion separate.
- const sk=p.filter((_,i)=>i<6||i>12),base=ground+8.75,a=p[0],c=p[5],rot=Math.atan2(c[1]-a[1],c[0]-a[0]);
+ const sk=p.filter((_,i)=>i<6||i>=12),base=ground+8.75,a=p[0],c=p[5],rot=Math.atan2(c[1]-a[1],c[0]-a[0]);
  const to=([x,z])=>[(x-a[0])*Math.cos(rot)+(z-a[1])*Math.sin(rot),(z-a[1])*Math.cos(rot)-(x-a[0])*Math.sin(rot)];
  const f=v=>{const [u,k]=to(v);return base+2.5*Math.max(0,1-Math.min(Math.abs(k+4),Math.abs(u-23))*.25)};
  for(const [a,b,c]of api.triangulate(sk,[])){
@@ -144,6 +144,19 @@ function red(api,{b,q,ground,height}){
   for(const P of [[va,A,C0],[vb,B,A],[vc,C0,B],[A,B,C0]])q.tri(C.roofGray,...P.map(v=>pos(v,f(v))))
  }
  for(const w of wall(q,sk))w.p(C.snow,.10,w.L-.1,base-.28,base-.03,.091);
+ for(const w of wall(q,p)){
+  if(w.L<3.6)continue;
+  for(let m=0;m<23;m++){
+   const h=ground+.94+m*.30;
+   w.p(m%4===0?0x9c6054:0x8e5147,.08,w.L-.08,h,h+.014,.026);
+  }
+  for(const u of [.31,Math.max(.31,w.L-.56)]){
+   w.p(C.brickDark,u,u+.245,ground+.69,ground+8.43,.084);
+   w.p(C.stone,u-.015,u+.272,ground+.70,ground+.86,.108);
+   w.p(C.snow,u-.021,u+.285,ground+8.0,ground+8.15,.113);
+  }
+ }
+
 }
 function treasure(api,{b,q,ground,top,height}){
  const p=b.p,[l,t,r,u]=BB(p),h=b.height;
