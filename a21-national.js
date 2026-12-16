@@ -465,7 +465,7 @@ window.installA21Nation=(api)=>{
        if(q.has('audit')&&audit){audit.select(q.get('audit'));nation.open=true}
        else if(q.has('tpnvidia')&&tpnvidia){tpnvidia.focus(q.get('tpnvidia'));nation.open=false}
        else if(q.has('tpnpalace')&&tpnpalace){tpnpalace.focus(q.get('tpnpalace'));nation.open=true}
-       else if(q.has('tpnscience')&&tpnscience){tpnscience.focus(q.get('tpnscience'));nation.open=false}
+       else if(q.has('tpnscience')&&tpnscience){tpnscience.focus(q.get('tpnscience'));nation.open=true}
        else if(q.has('tpnorthland')&&tpnorthland){tpnorthland.focus(q.get('tpnorthland'));nation.open=false}
        else if(q.has('tpwestland')&&tpwestland){tpwestland.focus(q.get('tpwestland'),true);nation.open=false}
        else if(q.has('tpeastland')&&tpeastland){tpeastland.focus(q.get('tpeastland'));nation.open=false}
