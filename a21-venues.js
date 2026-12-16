@@ -172,9 +172,10 @@ function install(api,{go,goNation,grade}){
   const next=[far,Math.floor(t.x/420),Math.floor(t.z/420),state.city,state.query,state.museum,state.art,state.park,far?0:m.nationalTerrain?.stats?.().surfaceRevision].join('|');
   if(key!==next){key=next;drawMap(far?over:near,far)}
   const palaceReplaced=selected?.name==='國立故宮博物院'&&globalThis.a21Nation?.tpnpalace?.root.visible;
-  const e=[selected?.id,n<1600,far,m.nationalTerrain?.stats?.().surfaceRevision,palaceReplaced].join('|');
+  const zooReplaced=selected?.name==='臺北市立動物園'&&globalThis.a21Nation?.tpzoo?.replaceVenue?.();
+  const e=[selected?.id,n<1600,far,m.nationalTerrain?.stats?.().surfaceRevision,palaceReplaced,zooReplaced].join('|');
   if(e!==regional){
-   regional=e;boundary(n<1600&&!far&&!palaceReplaced);clear(feature);
+   regional=e;boundary(n<1600&&!far&&!palaceReplaced&&!zooReplaced);clear(feature);
    if(!far&&selected?.category==='park'&&n<1600){for(const i of (D.rides||[]).filter(x=>x.site===selected.name))wheel(i);for(const item of (D.amenities||[]).filter(x=>x.park===selected.name))facilityMarker(item);}
   }
  }

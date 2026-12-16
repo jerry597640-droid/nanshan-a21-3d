@@ -309,6 +309,8 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
    if(row.pts?.length>=3&&Math.hypot((row.x??row.pts[0][0])-local[0],(row.z??row.pts[0][1])-local[1])<(isNccu?4200:isNorth?4900:isTaocity?2100:isWanhua?2130:isZsPhoto?2600:isDaan?3860:isXinyi?2020:1450))old.push({p:row.pts,b:box(row.pts),row,mesh})
   }
   const lookup=queryIndex(old),hide=new Map(), chosen=[];
+  const zoo=isNccu?globalThis.a21Nation?.tpzoo:null;
+  if(zoo?.root.visible)for(const v of old){if(zoo.maskRow(v.row)){if(!hide.has(v.mesh))hide.set(v.mesh,new Set());hide.get(v.mesh).add(v.row)}}
   const mass=m.studio?.mass;const activeMass=(mass?.parts||[]).filter(a=>a.show&&a.mesh.visible&&Math.hypot(a.x-local[0],a.z-local[1])<5200);
   function staticOccupancy(b){
    const box0=b.b,p=b.p;
@@ -322,6 +324,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   const overlaps=(p,threshold=.34)=>[...preserved(p.b)].some(r=>coverage(p.p,r.p)>threshold||coverage(r.p,p.p)>.74);
   const group=batch(buildings);
   for(const b of rows){
+   if(zoo?.omitId(b.id))continue;
    if(b.tpWestKey&&!globalThis.A21TpWestLandmarks?.localEligible(b,m))continue;
    if(outRegion&&globalThis.a21Nation?.tcLegacy?.mask(b.id))continue;
    if(isXinyi&&['xy-101','xy-ns','xy-breeze'].includes(b.variant)&&typeof globalThis.A21XinyiTowers!=='function')continue;
@@ -384,6 +387,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
    }
   }
   for(const b of ctx){
+   if(zoo?.omitId(b.id))continue;
    const candidates=[...lookup(b.b)];
    if(overlaps(b)||[...added(b.b)].some(v=>coverage(b.p,v.p)>.14||coverage(v.p,b.p)>.37)||[...candidates,...liveIndex(b.b)].some(v=>coverage(b.p,v.p)>.23||coverage(v.p,b.p)>.59)||staticOccupancy(b)){retained++;repaintLegacy(b,candidates);continue;}
    if(!make(b,paint,'context')){pending++;continue}extra++;
@@ -734,7 +738,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   if(ss!==lastG||!seen){lastG=ss;seen=true;rebuildF();}
   if(buildOn){
    const old=nearbyMesh().filter(x=>x[0]?.id!==undefined);
-   const facadeRevision=[outRegion?globalThis.a21Nation?.tcLegacy?.revision()||0:0,globalThis.A21TpWestLandmarks?.key(m,api,regionID)||''].join('|');
+   const facadeRevision=[outRegion?globalThis.a21Nation?.tcLegacy?.revision()||0:0,globalThis.A21TpWestLandmarks?.key(m,api,regionID)||'',isNccu?globalThis.a21Nation?.tpzoo?.revision?.()||0:0].join('|');
    const key=[ss,facadeRevision,...old.map(([o,r])=>o.id+':'+r.length+':'+(o.userData?.survey?.pending?1:0)+':'+(masks.get(o)?.current===o.geometry?'ours':o.geometry.id)),m.studio?.mass?.parts?.length,m.studio?.mass?.ready,m.studio?.live?.revision,[...(m.studio?.live?.cells?.values()||[])].filter(v=>v.obj?.visible).length].join('|');
    if(key!==csig){
     rebuildB();
