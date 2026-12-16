@@ -28,8 +28,8 @@ document.getElementById('county-a21-home').addEventListener('click',()=>{
  location.assign(urlFor('tpe',ids,{detail3d:'1',xinyi:'site',tpzone:encodeZones(sortZones(['east',...(globalThis.A21CountyLayers?.taipeiZones||[])]))}));
 });
 const regionGroups={
- tpe:'tpshipai ntuh tpexit tpmetro zooanimals za tpzoo tpntu100 tpcompal tpnvidia tpnscience tpnorthland tpwestland tpeastland taipei tpcore pres xinyi dome daan north nccu miramar minsheng wanhua zsphoto maishuai',
- ntp:'ntptphosp ntpculture ntpriver ntpcity shenao danjiang',kl:'klnmmst kleast klwest klcity klhub yokohama zhongshan xinfeng barcelona zhongchuan fuxing keelung keelung-community community ships',
+ tpe:'tpshipai ntuh tpexit tpmetro zooanimals za tpzoo tpntu100 tpcompal tpskh tpnvidia tpnscience tpnorthland tpwestland tpeastland taipei tpcore pres xinyi dome daan north nccu miramar minsheng wanhua zsphoto maishuai',
+ ntp:'ntpzxhosp ntptphosp ntpculture ntpriver ntpcity shenao danjiang',kl:'klnmmst kleast klwest klcity klhub yokohama zhongshan xinfeng barcelona zhongchuan fuxing keelung keelung-community community ships',
  ty:'tymodern tycivic tyheritage tycity taoyuan taocity chpt longtan apple sakura alila yuemu oxford',hc:'hcland hccity hsinchu',hs:'hsculture hscounty hsr zhubei',ml:'mlland mlheritage mlcity miaoli sanyi',
  tc:'smarttower tcarch tcres oldtown tcplaces taiwantower tccity taichung sci tc7 tcmetro',ch:'changhua bagua',cy:'chiayi',cc:'chiayi-hsr alishan',tn:'tnoldcity tnlandmarks tncity tainan tainan-temple',
  kh:'khheritage khcivic weiwuying khwaterfront khcity kaohsiung kpmc kaohsiung-harbor khmetro dagang',pt:'pingtung donggang',tt:'taitung fugang',hl:'hualien hualien-town',yl:'yilan'
@@ -47,7 +47,7 @@ const overview=document.getElementById('native-overview');
 choices.addEventListener('change',()=>{if(home.has(choices.value))navigate(choices.value)});
 overview.addEventListener('click',e=>{if(globalThis.A21CountyLayers?.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
 const read=async file=>{
- const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=shipai1':'?v=nmmst2'),import.meta.url));
+ const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=zxhosp1':'?v=nmmst2'),import.meta.url));
  if(!r.ok)throw new Error(file+' '+r.status);
  return r.json();
 };
@@ -101,7 +101,7 @@ try{
  const requested=sortCodes((q.get('layers')||'').split(','));
  const ids=Object.freeze(home.has(id)?sortCodes([...requested,id]):[]);
  const has=k=>ids.includes(k);
- const scopeGroup={ntuh:'west',tpexit:'west',tpmetro:'west',tpntu100:'west',tpshipai:'north',tpcompal:'north',tpnvidia:'north',tpnscience:'north',tpnorthland:'north',tpwestland:'west',tpeastland:'east',daan:'west',tpcore:'west',pres:'west',wanhua:'west',taipei:'west',zsphoto:'north',north:'north',miramar:'north',xinyi:'east',nccu:'east',dome:'east',minsheng:'east',maishuai:'east',tpzoo:'east',zooanimals:'east',za:'east'};
+ const scopeGroup={ntuh:'west',tpexit:'west',tpmetro:'west',tpntu100:'west',tpshipai:'north',tpcompal:'north',tpskh:'north',tpnvidia:'north',tpnscience:'north',tpnorthland:'north',tpwestland:'west',tpeastland:'east',daan:'west',tpcore:'west',pres:'west',wanhua:'west',taipei:'west',zsphoto:'north',north:'north',miramar:'north',xinyi:'east',nccu:'east',dome:'east',minsheng:'east',maishuai:'east',tpzoo:'east',zooanimals:'east',za:'east'};
  const linkedScope=Object.keys(scopeGroup).find(k=>q.has(k));
  const jingmei=q.get('daan')==='photo-52';
  const gx=Number(q.get('x')),gy=Number(q.get('y'));
@@ -120,7 +120,7 @@ try{
  // Allow the active camera to straddle edges; the packed solid building scope is stricter.
  const activeViewport=(x,y)=>allowed(x,y)||id!=='all'&&[[-.012,0],[.012,0],[0,-.012]].some(([a,b])=>allowed(x+a,y+b));
  const name=ids.length>1?'已開啟 '+ids.length+' 個縣市':id==='tpe'?'臺北市・'+(taipeiZones.map(k=>labels[k]).join('＋')||'底圖'):counties[codes.indexOf(id)]||(id==='all'?'全臺輕量總覽':'跨縣市專題');
- const enabled=(g,src,zone)=>id==='shared'?(!src.includes('-county-')&&!/a21-wanhua-data-tpe-(west|north)/.test(src)&&!/a21-(city-layer|ntpcity|tycity|hccity|hscounty|mlcity|tccity|tncity|khcity|taiwan-tower|weiwuying|tc-places|tc-oldtown|tc-residential|tc-architecture|tc-smart-tower|kh-civic|kh-heritage|tn-landmarks|tn-oldcity|ntptphosp|ntp-river-landmarks|ntp-culture-landmarks|kl-west-landmarks|kl-east-landmarks|kl-nmmst|tpzoo|zooanimals|ntuh|tpexits|tpmetro|tpntu100|tpcompal|tpnvidia|tpnscience|tpshipai|tp-north-landmarks|tp-west-landmarks|tp-east-landmarks|ty-modern-landmarks|ty-civic-landmarks|ty-heritage-landmarks|hc-landmarks|hs-culture-landmarks|ml-landmarks|ml-heritage-landmarks|kh-waterfront)\.js/.test(src)):g==='*'||g==='!all'&&id!=='all'||g.split(' ').some(has)&&(!zone||zone.split(' ').some(k=>inZone(k)||k==='jingmei'&&jingmei&&inZone('east')));
+ const enabled=(g,src,zone)=>id==='shared'?(!src.includes('-county-')&&!/a21-wanhua-data-tpe-(west|north)/.test(src)&&!/a21-(city-layer|ntpcity|tycity|hccity|hscounty|mlcity|tccity|tncity|khcity|taiwan-tower|weiwuying|tc-places|tc-oldtown|tc-residential|tc-architecture|tc-smart-tower|kh-civic|kh-heritage|tn-landmarks|tn-oldcity|ntptphosp|ntpzxhosp|ntp-river-landmarks|ntp-culture-landmarks|kl-west-landmarks|kl-east-landmarks|kl-nmmst|tpzoo|zooanimals|ntuh|tpexits|tpmetro|tpntu100|tpcompal|tpskh|tpnvidia|tpnscience|tpshipai|tp-north-landmarks|tp-west-landmarks|tp-east-landmarks|ty-modern-landmarks|ty-civic-landmarks|ty-heritage-landmarks|hc-landmarks|hs-culture-landmarks|ml-landmarks|ml-heritage-landmarks|kh-waterfront)\.js/.test(src)):g==='*'||g==='!all'&&id!=='all'||g.split(' ').some(has)&&(!zone||zone.split(' ').some(k=>inZone(k)||k==='jingmei'&&jingmei&&inZone('east')));
  const terrainNearby=(x,y)=>!ids.length||ids.some(k=>(k==='tpe'&&currentTaipei.length?currentTaipei.map(d=>d.bounds):[bounds[k]?.bounds]).some(b=>!b||x>b[0]-.065&&x<b[2]+.065&&y>b[1]-.065&&y<b[3]+.065));
  const districtFiles=has('tpe')&&!has('ntp')?currentTaipei.flatMap(d=>d.district):null;
  const gates=Object.freeze({id,ids,name,taipeiZone,taipeiZones,center:id==='tpe'?zoneCenters[taipeiZone]:home.get(id),legacy,isHome,allowed,activeViewport,terrainNearby,match,navigate,shared:id==='shared',mass:ids.flatMap(k=>k==='tpe'?currentTaipei.flatMap(d=>d.mass):mass[k]||[]),districtFiles,hasDetail:id!=='all'});
