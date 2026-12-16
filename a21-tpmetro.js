@@ -7,6 +7,7 @@ const cfg={
  r:{id:'R10',n:'淡水信義線',level:'B4',y:-48,angle:Math.PI/2,col:0xe64b66,stop:[{n:'1 號月台｜往淡水／北投',dir:1,side:-1},{n:'2 號月台｜往廣慈／奉天宮',dir:-1,side:1}]}
 };
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const busInfo={links:['https://www.qsquare.com.tw/traffic-public.php','https://www.qsquare.com.tw/floor.php','https://dot.gov.taipei/News_Content.aspx?n=230A79C0F27D6B8F&s=AF614B98A1224F03&sms=95DAB778B6CB4C7F'],modes:['bus','bus-b1','bus-b2'],view:[121.51830,25.04899]};
 const period=24;
 function motion(t,dir=1){
  const p=((t%period)+period)%period;
@@ -21,6 +22,7 @@ function motion(t,dir=1){
 function attach(api,{go,core}){
  const county=globalThis.A21CountyLayers;
  if(!county?.ids.includes('tpe')||!county.taipeiZones.includes('west'))return null;
+ let baseMrt, bus={groups:[],routes:[]};
  const {manager:m,Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshBasicMaterial}=api;
  let scene,renderer,camera,parts,track,stations,mat,box,raf=0,observer,sleep=0,dirty=true,W=0,H=0,current='both',direction=0,clock=8.5,running=false,opened=false,last=0,lastDraw=0,opener;
  const Y='#b8d7e3',tag=document.createElement('style');tag.textContent=`
@@ -39,19 +41,21 @@ function attach(api,{go,core}){
  #tpmetro-levels{display:flex;gap:5px;flex-wrap:wrap;font-size:11px;line-height:1.3;margin-top:2px} #tpmetro-levels span{background:#204557;border-radius:4px;padding:3px 5px}
  #tpmetro-levels .blue{border-left:3px solid #48a9ff} #tpmetro-levels .red{border-left:3px solid #ff6d81}
  #tpmetro-step{font-weight:750;color:#f8dc80} #tpmetro-note{color:#b8d4df}
- #tpmetro-launch{padding:6px 9px;border-radius:8px;border:1px solid #7cb7cf;background:#173d50;color:#dff7ff;cursor:pointer;margin:4px 0}
+ #tpmetro-launch,#tpmetro-bus-launch{padding:6px 9px;border-radius:8px;border:1px solid #7cb7cf;background:#173d50;color:#dff7ff;cursor:pointer;margin:4px 0}
  @media(max-width:580px){#tpmetro-panel{left:8px;width:calc(100vw - 16px);padding:.48rem;max-height:72vh;bottom:max(57px,env(safe-area-inset-bottom))}#tpmetro-panel header strong{font-size:14px}#tpmetro-stage{height:clamp(166px,29vh,255px)}#tpmetro-panel button,#tpmetro-panel select{min-height:36px}}
  `;document.head.append(tag);
  const launch=document.createElement('button');launch.type='button';launch.id='tpmetro-launch';launch.textContent='台北車站｜地下捷運 3D 剖視';launch.setAttribute('aria-controls','tpmetro-panel');launch.setAttribute('aria-expanded','false');
- document.getElementById('county-layer-status')?.after(launch);
+ const busLaunch=document.createElement('button');busLaunch.id='tpmetro-bus-launch';busLaunch.type='button';busLaunch.textContent='台北轉運站｜地下步行轉乘';busLaunch.setAttribute('aria-controls','tpmetro-panel');busLaunch.setAttribute('aria-expanded','false');
+ document.getElementById('county-layer-status')?.after(launch,busLaunch);
  const panel=document.createElement('section');panel.id='tpmetro-panel';panel.hidden=true;panel.setAttribute('aria-label','台北車站地下捷運 3D 剖視');
- panel.innerHTML=`<header><strong>台北車站｜地下捷運 3D 剖視</strong><button type="button" id="tpmetro-close">關閉</button></header>
+ panel.innerHTML=`<header><strong id="tpmetro-title">台北車站｜地下捷運 3D 剖視</strong><button type="button" id="tpmetro-close">關閉</button></header>
  <div id="tpmetro-stage"><canvas id="tpmetro-canvas" tabindex="0" aria-label="地下捷運剖視；方向鍵旋轉，拖曳可變更角度"></canvas><div id="tpmetro-orient">板南線東西向 · 淡水信義線南北向<br>示意・非同比例</div></div>
  <div id="tpmetro-levels"><span>B1 轉乘層</span><span class="blue">B2 板南線大廳</span><span class="blue">B3 板南線月台／淡水信義線大廳</span><span class="red">B4 淡水信義線月台</span></div>
- <div class="row"><select id="tpmetro-line" aria-label="選擇捷運線"><option value="both">兩線剖視</option><option value="bl">BL12 板南線・B3</option><option value="r">R10 淡水信義線・B4</option></select><select id="tpmetro-dir" aria-label="選擇月台方向"></select></div>
- <div class="row"><button id="tpmetro-play" type="button" aria-pressed="false">播放</button><button id="tpmetro-reset" type="button">重播</button><button id="tpmetro-view" type="button">重設角度</button><button id="tpmetro-ground" type="button">回地面街景</button></div>
+ <div class="row"><select id="tpmetro-line" aria-label="選擇捷運線"><option value="both">兩線剖視</option><option value="bus">台北轉運站｜步行轉乘</option><option value="bl">BL12 板南線・B3</option><option value="r">R10 淡水信義線・B4</option></select><select id="tpmetro-dir" aria-label="選擇月台方向"></select></div>
+ <div class="row"><button id="tpmetro-play" type="button" aria-pressed="false">播放</button><button id="tpmetro-reset" type="button">重播</button><button id="tpmetro-view" type="button">重設角度</button><button id="tpmetro-ground" type="button">回地面街景</button><button id="tpmetro-backmrt" type="button" hidden>看捷運月台與列車</button></div>
  <p id="tpmetro-step"></p><p id="tpmetro-note">六節車廂示意，非即時到站。不含臺鐵、高鐵或機場捷運。樓層依北捷，深度、設備位置及車速為示意。</p>
- <p><a href="${official}" target="_blank" rel="noopener noreferrer">北捷車站</a> · <a href="${floor}" target="_blank" rel="noopener noreferrer">北捷各樓資訊圖</a> · <a href="${section}" target="_blank" rel="noopener noreferrer">北捷剖面圖</a></p>`;
+ <p id="tpmetro-mrt-refs"><a href="${official}" target="_blank" rel="noopener noreferrer">北捷車站</a> · <a href="${floor}" target="_blank" rel="noopener noreferrer">北捷各樓資訊圖</a> · <a href="${section}" target="_blank" rel="noopener noreferrer">北捷剖面圖</a></p>
+ <p id="tpmetro-bus-refs" hidden><a href="${busInfo.links[0]}" target="_blank" rel="noopener noreferrer">京站步行轉乘</a> · <a href="${busInfo.links[1]}" target="_blank" rel="noopener noreferrer">京站樓層</a> · <a href="${busInfo.links[2]}" target="_blank" rel="noopener noreferrer">臺北市交通局</a> · <a href="./data/tpmetro/BUS.md" target="_blank" rel="noopener noreferrer">模型說明</a></p>`;
  document.body.append(panel);
  const _=s=>document.getElementById('tpmetro-'+s),cn=_('canvas'),st=_('stage'),status=_('step'),line=_('line'),dir=_('dir'),play=_('play');
  const alt={az:.82,el:.68,zoom:1};
@@ -67,7 +71,7 @@ function attach(api,{go,core}){
    -.5,-.5,-.5,.5,-.5,-.5,.5,.5,-.5,-.5,.5,-.5,-.5,-.5,.5,.5,-.5,.5,.5,.5,.5,-.5,.5,.5
   ],3));cuboid.setIndex([0,1,2,0,2,3,4,6,5,4,7,6,0,4,5,0,5,1,3,2,6,3,6,7,1,5,6,1,6,2,0,3,7,0,7,4]);
   box=(g,color,x,y,z,w,h,d,a=1)=>{const o=new Mesh(cuboid,mat(color,a));o.position.set(x,y,z);o.scale.set(w,h,d);g.add(o);return o};
-  const common=new Group();scene.add(common);
+  const common=baseMrt=new Group();scene.add(common);
   const grey=0x5a7180,trim=0x82a3ae,slab=0x8ca4a8,white=0xc6dddf,glass=0x699eb8,steel=0x728995,dark=0x273742,inside=0x324d5e,tactile=0xffd062;
   // B1 transfer strip, B2 BL concourse and distinct B3 R concourse outside the track crossing.
   box(common,grey,0,-6,-55,135,1.0,12,.44);
@@ -138,6 +142,50 @@ function attach(api,{go,core}){
   }
   // Ghost reference blocks: station and public street, not duplicates in the base map.
   box(common,0x607e8d,0,4,-48,92,10,38,.21);box(common,0x507484,0,.4,-23,161,.4,13,.35);
+  // Conceptual floor relationship in a separate inset, not a routing cross-section.
+  // No track under the bus terminal and no apartment/tower duplicated in the map.
+  const terminal=bus.parts=new Group(),outline=bus.outline=new Group(),transfer=bus.transfer=new Group();
+  const routes=bus.routes=[new Group(),new Group()];scene.add(terminal,outline,transfer,...routes);
+  const shades=[0x5ba0b2,0xa0a552,0x987bc4,0xc58a58];
+  const neutral=0x456477,whiteBlue=0x9ac2cf,lightGray=0xa7bbbc,green=0x70dbbe,yellow=0xffd47c;
+  // Tower silhouette omitted; existing street model owns the real facade.
+  for(let i=0;i<4;i++){
+   const Y=5+12*i;
+   box(terminal,neutral,-14,Y,-43,121,.8,52);
+   box(terminal,shades[i],-14,Y+.4,-17.5,121,1.2,1.2);
+   for(const x of [-70,-37,23,43])for(const z of [-64,-22])box(terminal,lightGray,x,Y+3.4,z,1.2,6.3,1.42,.76);
+   if(i===0){
+    for(const v of [-51,-38,-25,-12,1,14,27]){box(terminal,whiteBlue,v,Y+1.1,-57,8.4,2.0,3.5);box(terminal,neutral,v,Y+2.3,-57,6.9,.3,2.5)}
+   }else{
+    for(const v of [-52,-29,-6,17,40]){
+     box(terminal,shades[i],v,Y+.41,-48,17,.14,12,.61);
+     box(terminal,lightGray,v,Y+2,-38,4.5,3.0,.22,.87);
+    }
+   }
+  }
+  box(outline,0x618ba3,-14,54,-43,121,.38,52,.21);
+  box(transfer,whiteBlue,18,-3,59,104,.60,29,.85);
+  box(transfer,0x83afbf,18,.15,58,74,6.0,19,.29);
+  box(transfer,0x467ca9,41,-6,59,7,12,10,.28);
+  for(const z of [53,65])for(let x=-26;x<=66;x+=9)box(transfer,0xacc9cf,x,-1.36,z,.74,2.7,1.01);
+  const levels=[-10,-23];
+  function statusStrip(g,point,Y,color){
+   for(let i=0;i<point.length-1;i++){
+    const [x,z]=point[i],[u,v]=point[i+1];
+    box(g,color,(x+u)/2,Y,(z+v)/2,Math.max(2,Math.abs(x-u)+2),.59,Math.max(2,Math.abs(z-v)+2),.93);
+    box(g,0x526d78,(x+u)/2,Y-.68,(z+v)/2,Math.max(8,Math.abs(x-u)+7),.8,Math.max(8,Math.abs(z-v)+7),.77);
+   }
+   for(const [x,z] of [point[0],point.at(-1)])box(g,color,x,Y+2.8,z,4.9,4.5,4.9);
+  }
+  // Walk connections are broken out diagrammatically: no engineering or navigation geometry.
+  statusStrip(routes[0],[[22,-34],[22,-12],[39,-12],[39,44]],levels[0],green);
+  statusStrip(routes[1],[[-49,-34],[-49,7],[-18,7],[-18,44]],levels[1],yellow);
+  for(const [i,g] of routes.entries()){
+   const y=levels[i];
+   box(g,neutral,-14,y-1.5,-43,115,.61,49,.66);
+   box(g,i?yellow:green,-14,y-1.05,-18.8,115,.35,.7,.94);
+  }
+  bus.groups=[terminal,outline,transfer,...routes];
   // Submit static body and station details in batches rather than one WebGL
   // draw per sleeper, mullion or window. Keep only the moving door meshes separate.
   function compact(parent,groups){
@@ -152,7 +200,7 @@ function attach(api,{go,core}){
     const geom=new BufferGeometry();geom.setAttribute('position',new Float32BufferAttribute(a,3));geom.computeBoundingSphere();mergedGeometry.add(geom);parent.add(new Mesh(geom,style));
    }
   }
-  for(const n of [common,...Object.values(stations).flatMap(v=>[v.g,v.l])]) compact(n,[{node:n,x:0}]);
+  for(const n of [common,...bus.groups,...Object.values(stations).flatMap(v=>[v.g,v.l])]) compact(n,[{node:n,x:0}]);
   for(const {train} of Object.values(parts)){
    compact(train,train.children.map(g=>({node:g,x:g.position.x})));
   }
@@ -171,9 +219,9 @@ function attach(api,{go,core}){
   return true;
  }
  function updateAngles(){
-  const x=alt.zoom, r=280/x, h=alt.el, a=alt.az;
-  camera.position.set(Math.sin(a)*Math.cos(h)*r,-19+Math.sin(h)*r,Math.cos(a)*Math.cos(h)*r);
-  camera.lookAt(0,-19,0);
+  const x=alt.zoom, r=(current==='bus'?208:280)/x, h=alt.el, a=alt.az,y=current==='bus'?11:-19;
+  camera.position.set(Math.sin(a)*Math.cos(h)*r,y+Math.sin(h)*r,Math.cos(a)*Math.cos(h)*r);
+  camera.lookAt(0,y,0);
   const b=st.getBoundingClientRect(),w=Math.max(1,Math.floor(b.width)),h2=Math.max(1,Math.floor(b.height));
   if(w!==W||h2!==H){W=w;H=h2;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix()}
  }
@@ -182,6 +230,9 @@ function attach(api,{go,core}){
   if(running&&last)clock=(clock+Math.min(.18,Math.max(0,(ts-last)/1000)))%period;
   last=ts;
   if(dirty||running&&ts-lastDraw>33){
+   const B=current==='bus';baseMrt.visible=!B;
+   for(const g of bus.groups)g.visible=B;
+   for(const [i,g] of bus.routes.entries())g.visible=B&&(direction===0||direction===i+1);
    let phase='';
    for(const [k,v] of Object.entries(cfg)){
     const on=current==='both'||current===k;
@@ -193,7 +244,7 @@ function attach(api,{go,core}){
     for(const o of doors)o.position.x=o.userData.base+(o.userData.side===-d.side?M.door*.43*o.userData.d:0);
     if(!phase||current===k)phase=M.phase;
    }
-   status.textContent=(running?'模擬中':'已暫停')+'｜'+phase;
+   status.textContent=B?['圖示｜兩條地下步行連通','B1｜中山地下街（R 區）→ 台北車站捷運','B2｜台北地下街（Y3）→ 台北車站轉乘'][direction]:(running?'模擬中':'已暫停')+'｜'+phase;
    if(dirty)updateAngles();
    renderer.render(scene,camera);lastDraw=ts;dirty=false;
   }
@@ -201,31 +252,47 @@ function attach(api,{go,core}){
  }
  function request(){if(!raf&&opened&&renderer&&!document.hidden)raf=requestAnimationFrame(frame)}
  function redraw(){dirty=true;last=0;request()}
- function setRunning(b){running=!!b&&opened&&!!renderer;play.textContent=running?'暫停':'播放';play.setAttribute('aria-pressed',String(running));redraw()}
+ function setRunning(b){running=!!b&&opened&&!!renderer&&current!=='bus';play.textContent=running?'暫停':'播放';play.setAttribute('aria-pressed',String(running));redraw()}
  function options(){
-  dir.replaceChildren();const a=current==='both'?[{n:'兩線各示範一個方向'}]:cfg[current].stop;
+  const B=current==='bus';
+  _('title').textContent=B?'台北轉運站／京站｜3D 轉乘剖視':'台北車站｜地下捷運 3D 剖視';
+  panel.setAttribute('aria-label',_('title').textContent);
+  _('orient').innerHTML=B?'北側轉運站 → 南側台北車站<br>步行關係示意・非同比例':'板南線東西向 · 淡水信義線南北向<br>示意・非同比例';
+  _('levels').innerHTML=B?'<span>1F 售票大廳</span><span>2–4F 國道客運月台</span><span class="red">B1 中山地下街／Q小路</span><span class="blue">B2 台北地下街／Y3</span>':'<span>B1 轉乘層</span><span class="blue">B2 板南線大廳</span><span class="blue">B3 板南線月台／淡水信義線大廳</span><span class="red">B4 淡水信義線月台</span>';
+  _('note').textContent=B?'轉運站內沒有獨立捷運月台；由地下街連至台北車站 BL12／R10。通道位置、深度和站內設備為示意，非導航。':'六節車廂示意，非即時到站。不含臺鐵、高鐵或機場捷運。樓層依北捷，深度、設備位置及車速為示意。';
+  _('mrt-refs').hidden=B;_('bus-refs').hidden=!B;play.hidden=B;_('reset').hidden=B;
+  _('ground').textContent=B?'看京站地上外觀':'回地面街景';
+  _('backmrt').hidden=!B;
+  dir.replaceChildren();dir.setAttribute('aria-label',B?'選擇步行連通樓層':'選擇捷運月台方向');
+  const a=B?[{n:'B1、B2 都顯示'},{n:'B1 中山地下街／Q小路'},{n:'B2 台北地下街／Y3'}]:current==='both'?[{n:'兩線各示範一個方向'}]:cfg[current].stop;
   a.forEach((p,i)=>dir.append(new Option(p.n,String(i))));dir.disabled=current==='both';dir.value=String(direction);
  }
  function stop(){
-  opened=false;setRunning(false);cancelAnimationFrame(raf);raf=0;panel.hidden=true;launch.setAttribute('aria-expanded','false');
+  opened=false;setRunning(false);cancelAnimationFrame(raf);raf=0;panel.hidden=true;launch.setAttribute('aria-expanded','false');busLaunch.setAttribute('aria-expanded','false');
   if(renderer){
    observer.disconnect();sharedGeometry.dispose();for(const v of mergedGeometry)v.dispose();mergedGeometry.clear();for(const v of rootMat.values())v.dispose();rootMat.clear();
-   renderer.dispose();renderer=null;scene=camera=stations=track=parts=null;W=H=0;
+   renderer.dispose();renderer=null;scene=camera=stations=track=parts=baseMrt=null;bus={groups:[],routes:[]};W=H=0;
   }
   opener?.focus({preventScroll:true});
  }
  function focus(k='both'){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  current=Object.hasOwn(cfg,k)?k:'both';direction=0;line.value=current;options();clock=reduced?8.5:1.1;
+  const toBus=busInfo.modes.includes(k);current=toBus?'bus':Object.hasOwn(cfg,k)?k:'both';direction=toBus?busInfo.modes.indexOf(k):0;line.value=current;options();clock=reduced?8.5:1.1;
   const q=document.getElementById('native-national-panel');if(q)q.open=false;
   if(!opened){opener=document.activeElement===document.body?launch:document.activeElement;panel.hidden=false;opened=true;launch.setAttribute('aria-expanded','true');setup();}
-  go({lon:121.51716,lat:25.04668,height:370,approach:[.48,.91],targetAbove:6});
+  if(toBus){
+   if(core?.focus)core.focus('terminal');else go({lon:busInfo.view[0],lat:busInfo.view[1],height:260,approach:[.45,.95],targetAbove:8});
+   if(q)q.open=false;
+  }else go({lon:121.51716,lat:25.04668,height:370,approach:[.48,.91],targetAbove:6});
+  launch.setAttribute('aria-expanded',String(!toBus));busLaunch.setAttribute('aria-expanded',String(toBus));
   setRunning(!reduced);redraw();return true;
  }
- launch.onclick=()=>opened?stop():focus();
+ launch.onclick=()=>opened&&current!=='bus'?stop():focus();
+ busLaunch.onclick=()=>opened&&current==='bus'?stop():focus('bus');
  _('close').onclick=stop;
- _('ground').onclick=()=>{stop();if(core?.focus)core.focus('main');else go({lon:121.5171,lat:25.0477,height:238,approach:[.45,.89]});};
- line.onchange=()=>{current=line.value;direction=0;options();redraw()};
+ _('ground').onclick=()=>{const B=current==='bus';stop();if(core?.focus)core.focus(B?'terminal':'main');else go({lon:B?busInfo.view[0]:121.5171,lat:B?busInfo.view[1]:25.0477,height:238,approach:[.45,.89]});};
+ _('backmrt').onclick=()=>focus('both');
+ line.onchange=()=>focus(line.value);
  dir.onchange=()=>{direction=Number(dir.value)||0;redraw()};
  play.onclick=()=>setRunning(!running);_('reset').onclick=()=>{clock=0;setRunning(true)};
  _('view').onclick=()=>{Object.assign(alt,{az:.82,el:.68,zoom:1});redraw()};
@@ -237,7 +304,7 @@ function attach(api,{go,core}){
  cn.addEventListener('wheel',e=>{e.preventDefault();alt.zoom=clamp(alt.zoom*Math.exp(-e.deltaY*.0018),.65,1.7);redraw()},{passive:false});
  cn.addEventListener('keydown',e=>{const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(k))return;e.preventDefault();
   if(k==='ArrowLeft'||k==='ArrowRight')alt.az+=k==='ArrowLeft'?.12:-.12;else if(k==='ArrowUp'||k==='ArrowDown')alt.el=clamp(alt.el+(k==='ArrowUp'?.1:-.1),.19,1.39);else alt.zoom=clamp(alt.zoom*(k==='+'?1.11:.9),.65,1.7);redraw()});
- return {focus,close:stop,stats:()=>({opened,running,current,direction,clock,phase:motion(clock).phase,context:!!renderer,cars:parts?.bl?.train.children.filter(o=>o.isGroup).length||0,levels:['B1','B2','B3','B4'],note:navMarker})};
+ return {focus,close:stop,stats:()=>({opened,running,current,direction,clock,phase:current==='bus'?'步行轉乘':motion(clock).phase,bus:current==='bus',busMeshes:bus.groups.flatMap(g=>g.children).length,context:!!renderer,cars:parts?.bl?.train.children.filter(o=>o.isGroup).length||0,levels:['B1','B2','B3','B4'],note:navMarker})};
 }
 globalThis.A21TpMetro={attach,motion,cfg};
 })();
