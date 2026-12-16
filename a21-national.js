@@ -435,7 +435,8 @@ window.installA21Nation=(api)=>{
  const tnOverride={maskRow:r=>tnOverrides.some(o=>o.maskRow(r)),revision:()=>tnOverrides.map(o=>o.revision()).join("/")};
  const ntpriver=globalThis.A21NtpRiverLandmarks?.install(api,{go,grade,state})||null;
  const ntpculture=globalThis.A21NtpCultureLandmarks?.install(api,{go,grade,state})||null;
- const ntpOverrides=[ntpculture,ntpriver].filter(Boolean);
+ const ntptphosp=globalThis.A21NtpTaipeiHospital?.install(api,{go,grade,state})||null;
+ const ntpOverrides=[ntpculture,ntpriver,ntptphosp].filter(Boolean);
  const ntpOverride={maskRow:r=>ntpOverrides.some(o=>o.maskRow(r))||[ruifang,jiufen].some(o=>o?.maskRow(r)),revision:()=>ntpOverrides.map(o=>o.revision()).join('/')+':'+Number(ruifang?.maskActive())+':'+Number(jiufen?.maskActive())};
  const tpnorthland=globalThis.A21TpNorthLandmarks?.install(api,{go,grade,state})||null;
  const tpwestland=globalThis.A21TpWestLandmarks?.install(api,{go,grade,state,pres,daan})||null;
@@ -463,7 +464,7 @@ window.installA21Nation=(api)=>{
  const mlLandOverrides=[mlland,mlheritage].filter(Boolean);
  const mlLandOverride={maskRow:r=>mlLandOverrides.some(o=>o.maskRow?.(r)),revision:()=>mlLandOverrides.map(o=>o.revision?.()||0).join('/')};
  const regionCities={ntpcity:globalThis.A21NtpCity?.install(api,{go,grade,state,street3d,bRoot,terrain,override:ntpOverride})||null,tycity:globalThis.A21TyCity?.install(api,{go,grade,state,street3d,bRoot,terrain,override:tyOverride})||null,hccity:globalThis.A21HcCity?.install(api,{go,grade,state,street3d,bRoot,terrain,override:hsLandOverride})||null,hscounty:globalThis.A21HsCounty?.install(api,{go,grade,state,street3d,bRoot,terrain,override:hsLandOverride})||null,mlcity:globalThis.A21MlCity?.install(api,{go,grade,state,street3d,bRoot,terrain,override:mlLandOverride})||null,tccity:globalThis.A21TcCity?.install(api,{go,grade,state,street3d,bRoot,terrain,override:tcOverride})||null,tncity:globalThis.A21TnCity?.install(api,{go,grade,state,street3d,bRoot,terrain,override:tnOverride})||null,khcity:globalThis.A21KhCity?.install(api,{go,grade,state,street3d,bRoot,terrain,override:khOverride})||null};
- globalThis.a21Nation={klLegacy:{mask:id=>klOverrides.some(o=>o.maskLegacy?.(id)),maskRow:r=>klOverride.maskRow(r),revision:()=>klOverride.revision()},tcLegacy:{mask:id=>tcOverrides.some(o=>o.maskLegacy?.(id)),revision:()=>tcOverrides.filter(o=>o.maskLegacy).map(o=>o.revision()).join('/')},manager:m,grade,tpmetro,tpexits,klcity,klnmmst,mlland,mlheritage,hcland,hsculture,tymodern,tycivic,tyheritage,tpcompal,tpnvidia,tpnscience,tpnpalace,tpnorthland,tpwestland,tpeastland,tpzoo,zooanimals,tpntu100,kleast,klwest,ntpculture,ntpriver,tnoldcity,tnlandmarks,taiwantower,smarttower,tcarch,tcres,oldtown,tcplaces,weiwuying,khwaterfront,khheritage,khcivic,...regionCities,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,dagang,kmr,tcm,hsr,fwy,venues,kpmc,tsmc,community,yuemu,alila,sakura,oxford,apple,longtan,zhongchuan,barcelona,shenao,ruifang,jiufen,chpt,xinfeng,zhongshan,yokohama,klhub,tpcore,pres,xinyi,daan,dome,north,taocity,wanhua,zsphoto,sci,tc7,miramar,minsheng,nccu,jianRiver,taoSolo,legacyComponents,river,fuhe,openExistingCruise,street3d,scope,nearDetails,bRoot,state,goNation,go,comparisonCamera,tick(){
+ globalThis.a21Nation={klLegacy:{mask:id=>klOverrides.some(o=>o.maskLegacy?.(id)),maskRow:r=>klOverride.maskRow(r),revision:()=>klOverride.revision()},tcLegacy:{mask:id=>tcOverrides.some(o=>o.maskLegacy?.(id)),revision:()=>tcOverrides.filter(o=>o.maskLegacy).map(o=>o.revision()).join('/')},manager:m,grade,tpmetro,tpexits,klcity,klnmmst,mlland,mlheritage,hcland,hsculture,tymodern,tycivic,tyheritage,tpcompal,tpnvidia,tpnscience,tpnpalace,tpnorthland,tpwestland,tpeastland,tpzoo,zooanimals,tpntu100,kleast,klwest,ntpculture,ntpriver,ntptphosp,tnoldcity,tnlandmarks,taiwantower,smarttower,tcarch,tcres,oldtown,tcplaces,weiwuying,khwaterfront,khheritage,khcivic,...regionCities,keelungBounds:KL,usesKeelungGround:legacyKL,terrain,transit,audit,taipei,keelung,ships,fuxing,dagang,kmr,tcm,hsr,fwy,venues,kpmc,tsmc,community,yuemu,alila,sakura,oxford,apple,longtan,zhongchuan,barcelona,shenao,ruifang,jiufen,chpt,xinfeng,zhongshan,yokohama,klhub,tpcore,pres,xinyi,daan,dome,north,taocity,wanhua,zsphoto,sci,tc7,miramar,minsheng,nccu,jianRiver,taoSolo,legacyComponents,river,fuhe,openExistingCruise,street3d,scope,nearDetails,bRoot,state,goNation,go,comparisonCamera,tick(){
     try{
      const now=performance.now();if(!first&&m.running&&(!new URLSearchParams(location.search).has('xinyi')&&!new URLSearchParams(location.search).has('daan')&&!new URLSearchParams(location.search).has('nccu')&&!new URLSearchParams(location.search).has('north')&&!new URLSearchParams(location.search).has('taocity')&&!new URLSearchParams(location.search).has('wanhua')&&!new URLSearchParams(location.search).has('zsphoto')||m.region?.dem&&m.region?.ready||county&&!county.legacy)){first=true;countyBooting=true;
        const q=new URLSearchParams(location.search);
@@ -500,6 +501,7 @@ window.installA21Nation=(api)=>{
        else if(q.has('tnlandmarks')&&tnlandmarks){tnlandmarks.focus(q.get('tnlandmarks'));nation.open=false}
        else if(q.has('tnoldcity')&&tnoldcity){tnoldcity.focus(q.get('tnoldcity'));nation.open=false}
        else if(q.has('ntpriver')&&ntpriver){ntpriver.focus(q.get('ntpriver'));nation.open=false}
+       else if(q.has('ntptphosp')&&ntptphosp){ntptphosp.focus(q.get('ntptphosp'));nation.open=false}
        else if(q.has('ntpculture')&&ntpculture){ntpculture.focus(q.get('ntpculture'));nation.open=false}
        else if(q.has('taiwantower')&&taiwantower){taiwantower.focusRoute(q.get('taiwantower'));nation.open=true}
        else if(Object.entries(regionCities).some(([key,city])=>{if(!city||!q.has(key))return false;city.focus(q.get(key));nation.open=true;return true})){}
@@ -582,7 +584,7 @@ window.installA21Nation=(api)=>{
      mlheritage?.update?.();
      klcity?.update();
      taiwantower?.update();
-     ntpculture?.update();
+     ntpculture?.update();ntptphosp?.update();
      ntpriver?.update();
      tnoldcity?.update();
      tnlandmarks?.update();
