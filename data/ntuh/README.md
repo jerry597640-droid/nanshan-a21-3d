@@ -1,0 +1,5 @@
+# A21｜國立臺灣大學醫學院附設醫院（臺北總院）
+原圖的地上外觀：西址常德街 1 號一至四東西四道紅磚連棟，東址中山南路 7 號，另可定位兒醫及健康大樓。西址紅磚拱窗、柱飾與「丰」字型，以及東址淺色窗帶與量體根據公開資料示意。東址外牆更新仍應以院方工程資訊為準；此模型不是竣工實況。未繪製院內空間、臨床設備、非公開入口或地下通道。臨近二二八和平公園、景福門、原道路及捷運沿用底圖；以北捷公開座標定位 R09 四個出入口，不新增臆測的樓梯或地下模型。
+
+[臺大醫院院區官方圖](https://www.ntuh.gov.tw/ntuh/Fpage.action?fid=5970&muid=77) · [西址建築](https://www.ntuh.gov.tw/ntuh/Fpage.action?fid=7822&muid=3291) · [市定古蹟](https://www.chr.gov.taipei/News_Content.aspx?n=E0A330A4F72C3F6E&s=B6C32AE956B96F6E&sms=55DE0F8A9A06FCE5) · [東址建築](https://www.ntuh.gov.tw/ntuh/Fpage.action?fid=3027&muid=3295) · [東址外牆計畫](https://www.ntuh.gov.tw/ntuh/Fpage.action?fid=2936) · [兒醫大樓](https://www.ntuh.gov.tw/ntuh/Fpage.action?fid=3028&muid=3296) · [健康大樓](https://www.ntuh.gov.tw/health_building/Fpage.action?fid=9316&muid=5) · [R09 台大醫院站](https://web.metro.taipei/pages2026/WebStation/050) · [北捷出入口資料](https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b)。
+建物輪廓 © [OpenStreetMap](https://www.openstreetmap.org/copyright) 貢獻者（ODbL），參考地形 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)，以周邊道路樣本降低地形跳動。照片未植入網站，幾何、高度、材質及外牆色彩為視覺近似，不可用於導航、設計或現況測量。
