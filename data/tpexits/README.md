@@ -18,7 +18,7 @@
 
 **地面以外的資訊**：Y28 是往機捷的連通參考點，不繪獨立地面樓梯。Y2、Y14、Y20、Y24 收入目錄但不釘地面標記。Y2U 往北捷 M1；Y12U、Y16U、Y20U、Y22U、Y24U 往桃園機場捷運，均不新增地面入口。連同上述 71 處、Y28 與天橋，地圖最多有 73 個定位點，目錄共 83 項。為避免擋住近景，標籤依視野和螢幕大小限量顯示。
 
-**天橋、步道與站區**：承德路一段與市民大道的人行天橋依臺北市新工處名冊、京站交通指南及 OSM 路徑對照，主跨與三向樓梯以外觀示意呈現。這是可往京站方向行走的獨立人行天橋，不是車站與京站室內直通空橋；也不同於市府規劃跨市民大道銜接線形公園的東側空廊，後者不當現況繪製。沿用站前廣場、京站、轉運站、站區主要道路與既有行人穿越道；補上承德路周邊 3 段步道、鋪面及緣石，並以西側公開樹點補 42 株樹木。
+**天橋、步道與站區**：承德路一段與市民大道的人行天橋依臺北市新工處名冊、京站交通指南及 OSM 路徑對照，主跨與三向樓梯以外觀示意呈現。為配合原地圖市民大道高架橋下側，天橋高度採視覺壓縮，並非實測淨高。這是可往京站方向行走的獨立人行天橋，不是車站與京站室內直通空橋；也不同於市府規劃跨市民大道銜接線形公園的東側空廊，後者不當現況繪製。沿用站前廣場、京站、轉運站、站區主要道路與既有行人穿越道；補上承德路周邊 3 段步道、鋪面及緣石，並以西側公開樹點補 42 株樹木。
 
 **限制**：公開圖資為點位及路徑參考，非測量成果。入口朝向依既有模型、相鄰樓梯線或道路軸向估計；部分入口外觀離開道路中心線作 0.65 至 3 公尺側向微調，定位標記仍保留原點。地形、入口與天橋高程、寬度、踏步、欄杆、支承、樹冠、牆面色彩及材料屬視覺推估，不能作施工、無障礙或動線導航依據。未表示即時開放狀態；施工、出入口使用狀況以營運單位及現場為準。
 
@@ -28,3 +28,5 @@
 - [臺北市市場處編碼](https://www.gov.taipei/News_Content.aspx?n=EEC70A4186D4C828&s=5B692574C86ACDF3&sms=87415A8B9CE81B16)、[K 區地下街](https://www.tcma.gov.taipei/News_Content.aspx?n=0D4E37187A7154F0&s=7673B74A725B3625&sms=42464882E656FEC0)、[站前地下街 Z 平面圖](https://www-ws.gov.taipei/001/Upload/407/relfile/20232/9043781/822c8ec1-ad05-4acb-a5ed-b30ca11cc2f4.pdf#page=4)。
 - [新工處人行天橋名冊，第 38 座](https://www-ws.gov.taipei/Download.ashx?icon=.pdf&n=5Lq66KGM5aSp5qmL5LiA6Ka96KGoLnBkZg%3D%3D&u=LzAwMS9VcGxvYWQvMzQ2L3JlbGZpbGUvNTI0MDgvODE5NTEwNS9jNzIwZDkyMy05YWNmLTRjNWItODI3YS0xYTMwZGM5NzdmYmYucGRm#page=4)、[京站導引](https://www.qsquare.com.tw/traffic-public.php)、[東側規劃空廊說明](https://www.gov.taipei/News_Content.aspx?n=F0DDAF49B89E9413&s=97EE43D28C5E2586&sms=72544237BBE4C5F6)。
 - © [OpenStreetMap 貢獻者](https://www.openstreetmap.org/copyright)（ODbL）。入口點位來源可在選單開啟。天橋與階梯：[204711168](https://www.openstreetmap.org/way/204711168)、[204711170](https://www.openstreetmap.org/way/204711170)、[204711171](https://www.openstreetmap.org/way/204711171)、[492117320](https://www.openstreetmap.org/way/492117320)；步道 837377222、1565404824、1565404825，樹點取自 13801109085–13801109128。原圖台地形沿用 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 及既有地形。
+
+模型相容性：依原圖市民大道高架橋底調整 3D 天橋標高，避免重疊；不是實際橋面高程、道路淨高或測量依據。
