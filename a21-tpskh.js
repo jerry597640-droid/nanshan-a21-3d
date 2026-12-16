@@ -18,8 +18,8 @@
  ];
  const shots={
   overview:['院區全景',12,-8,104,20,1.48,.54,'文昌路側望向院區。北側是火獅大樓，南側是桂蘭大樓與友誼大樓。'],
-  bridge:['玻璃跨接量體',14.7,-.7,21.5,8.4,1.42,.26,'依現場外觀重建跨接玻璃量體：銀灰豎框、銀灰底裙、深色肋條底板及棕磚方柱。依院方空拍對齊文昌路側與桂蘭東端；跨度、標高與背面仍為估模。'],
-  streeteye:['街面仰視',14.7,-2.4,22,8.1,1.35,.62,'從院前街面仰看玻璃立面、銀灰底裙與橋底分格；仍可拖曳旋轉。各尺寸與標高非實測。'],
+  bridge:['玻璃跨接量體',-23.9,-1.8,25,8.1,1.48,.35,'依現場外觀重建跨接玻璃量體：銀灰豎框、銀灰底裙、深色肋條底板及棕磚方柱。按標註重定位至火獅凹角翼棟與對側桂蘭，未保留前版另一側橋體。跨度、標高與背面為估模。'],
+  streeteye:['街面仰視',-23.9,-1.8,23,8.1,1.35,.62,'從院前街面仰看玻璃立面、銀灰底裙與橋底分格；仍可拖曳旋轉。各尺寸與標高非實測。'],
   soffit:['雨遮底面',20.6,-14.5,22,3.9,1.15,.68,'從街面查看圓弧雨遮的板底接縫、嵌燈與白柱，並保留正門直線雨遮。'],
   canopy:['院前雨遮',25.2,-15.8,22,4.7,.65,1.21,'同一視角對照兩組雨遮：西側銀灰弧形白柱雨遮，以及火獅入口的長直雨遮與兩組三角吊架。板底分格與尺寸均屬目視近似。'],
   main:['火獅大樓',18,-39,55,16,1.63,1.48,'原醫療大樓：暖棕色外牆、淺色腰帶與退縮露台。'],
@@ -208,45 +208,37 @@
   /* Public street-side appearance only. Footprints and drive aisle sit in the existing
      OSM local frame. Vertical dimensions, pier placement and roof profile are
      estimated from exterior views; this is NOT a structural or circulation model. */
-  const piers=[[18.3,14.5]],
+  const piers=[[-24.1,14.5]],
     porticoPosts=[[13.6,-14.1],[17.8,-13.5],[22.1,-14.3]];
   function makeLink(){
    const main=blocks[0].base,other=blocks[1].base,base=Math.max(main,other);
    const {v,quad,wrap,cap,block,box,bar,done}=maker('bridge','玻璃跨接量體・兩式院前雨遮');
-   const x=14.7,w=8.0,z0=-12.25,z1=15.2,L=z1-z0,low=base+5.05,edgeY=low+1.12;
-   // The published street-facing aerial shows one level roof across the lane.
-   // Eastern edge aligns with 桂蘭's mapped east end; the western edge is an estimate.
-   // Fire Lion's stepped exterior requires a narrow return, instead of driving
-   // a rectangular bridge through the original hospital mass.
-   const east=x+w*.5,west=x-w*.5,knee=15.67,returnZ=-22.48,top=base+13.67;
-   const full=[[west,z0],[knee,z0],[knee,returnZ],[east,returnZ],[east,z1],[west,z1]];
-   block('linkSilver',full,low,edgeY,'linkRib');
-   cap('soffitDark',full,low-.028);
-   for(let u=west+1.48;u<east-.3;u+=1.5){
-    const start=u>knee?returnZ:z0;
-    box('panelLine',u,(start+z1)*.5,.025,z1-start-.03,low-.034,low-.029)
-   }
-   for(let z=returnZ+1.29;z<z1-.2;z+=2.05){
-    const left=z<z0?knee:west;
-    box('panelLine',(left+east)*.5,z,east-left-.04,.027,low-.035,low-.03)
-   }
+   // Placement follows the marked map view and its two opposing facade edges.
+   // Cross-axis skew follows the mark. Keep only one bridge; unsurveyed exterior.
+   const xN=-21.3,xS=-26.2,z0=-19.15,z1=15.28,w=8.6,low=base+5.05,edgeY=low+1.12,top=base+13.55;
+   const at=(z,u)=>[(xN+(xS-xN)*(z-z0)/(z1-z0))+u,z];
+   const full=[at(z0,-w/2),at(z0,w/2),at(z1,w/2),at(z1,-w/2)];
+   block('linkSilver',full,low,edgeY,'linkRib');cap('soffitDark',full,low-.028);
+   for(let u=-w/2+1.48;u<w/2-.3;u+=1.5)bar('panelLine',v(at(z0+.05,u),low-.033),v(at(z1-.05,u),low-.033),.024);
+   for(let z=z0+1.29;z<z1-.2;z+=2.05)bar('panelLine',v(at(z,-w/2+.03),low-.033),v(at(z,w/2-.03),low-.033),.025);
    block('linkGlass',full,edgeY-.016,top,'linkRib');
-   const rows=4;
-   for(const [u,a,b,sign] of [[west,z0,z1,-1],[east,returnZ,z1,1]]){
-    const n=Math.ceil((b-a)/1.28);
+   const rows=4,n=Math.ceil((z1-z0)/1.28);
+   for(const sign of [-1,1]){
+    const u=sign*w/2;
     for(let i=0;i<=n;i++){
-     const z=a+i*(b-a)/n;
-     box('linkSilver',u,z,.094,.078,edgeY-.045,top+.045);
+     const z=z0+i*(z1-z0)/n,[xx,zz]=at(z,u);
+     box('linkSilver',xx,zz,.094,.078,edgeY-.045,top+.045);
      if(i===n)continue;
      for(let j=0;j<rows;j++){
       const y=edgeY+(top-edgeY)*j/rows,yy=edgeY+(top-edgeY)*(j+1)/rows;
       const col=i/n>.68?'linkWarm':i/n<.42?'linkPale':'linkGlass';
-      quad(col,v([u+sign*.014,z+.049],y+.034),v([u+sign*.014,z+(b-a)/n-.049],y+.034),v([u+sign*.014,z+(b-a)/n-.049],yy-.028),v([u+sign*.014,z+.049],yy-.028));
+      const a=at(z+.049,u+sign*.014),b=at(z+(z1-z0)/n-.049,u+sign*.014);
+      quad(col,v(a,y+.034),v(b,y+.034),v(b,yy-.028),v(a,yy-.028));
      }
     }
-    for(let j=1;j<rows;j++){const y=edgeY+(top-edgeY)*j/rows;box('linkSilver',u,(a+b)*.5,.063,b-a,y-.019,y+.018)}
-    box('linkSilver',u,(a+b)*.5,.1,b-a,top-.04,top+.076);
-    for(let z=a+2.22;z<b-.25;z+=2.22)box('panelLine',u+sign*.011,z,.021,.023,low+.019,edgeY-.018)
+    for(let j=1;j<rows;j++){const y=edgeY+(top-edgeY)*j/rows;bar('linkSilver',v(at(z0,u),y),v(at(z1,u),y),.056)}
+    bar('linkSilver',v(at(z0,u),top),v(at(z1,u),top),.091);
+    for(let z=z0+2.22;z<z1-.25;z+=2.22){const [xx,zz]=at(z,u+sign*.011);box('panelLine',xx,zz,.021,.023,low+.019,edgeY-.018)}
    }
    for(const [u,z] of piers){
     const y=g([u,z]),wp=u<-22?.73:1.15;
@@ -364,7 +356,7 @@
     }
   }
   const panel=document.createElement('details');panel.className='county-audit';panel.id='tpskh-panel';
-  panel.innerHTML='<summary>新光醫院｜火獅・桂蘭・友誼</summary><div class="nation-buttons"></div><label><input type="checkbox" id="tpskh-on" checked> 建築外觀</label>　<label><input type="checkbox" id="tpskh-outdoor" checked> 街角設施</label><br><label><input type="checkbox" id="tpskh-link" checked> 玻璃跨接量體與雨遮</label><small style="display:block;color:#f4deba">玻璃量體外觀與雨遮依現場照片近似，非實測；已按院方空拍移到文昌路側。院方另證實火獅與桂蘭在 B1 地下相通；未判定玻璃量體的院內動線。</small><small style="display:block" id="tpskh-note"></small><small id="tpskh-status" style="display:block"></small><small>高度、門窗、色彩和植栽為示意，非測量或院內動線。</small><br>';
+  panel.innerHTML='<summary>新光醫院｜火獅・桂蘭・友誼</summary><div class="nation-buttons"></div><label><input type="checkbox" id="tpskh-on" checked> 建築外觀</label>　<label><input type="checkbox" id="tpskh-outdoor" checked> 街角設施</label><br><label><input type="checkbox" id="tpskh-link" checked> 玻璃跨接量體與雨遮</label><small style="display:block;color:#f4deba">玻璃量體外觀與雨遮依現場照片近似，非實測；已按畫面標註調整跨接位置。院方另證實火獅與桂蘭在 B1 地下相通；未判定玻璃量體的院內動線。</small><small style="display:block" id="tpskh-note"></small><small id="tpskh-status" style="display:block"></small><small>高度、門窗、色彩和植栽為示意，非測量或院內動線。</small><br>';
   const linkCB=panel.querySelector('#tpskh-link');
   const badge=document.createElement('div');badge.id='tpskh-link-badge';badge.hidden=true;
   badge.style.cssText='pointer-events:none;position:fixed;z-index:1180;top:max(5.4rem,calc(env(safe-area-inset-top) + 4.9rem));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 1.5rem);box-sizing:border-box;padding:.32rem .52rem;border:1px solid #aec8d2;border-radius:.65rem;background:#142333eb;color:#e1f3fb;font:650 13px/1.3 system-ui,sans-serif;text-align:center;box-shadow:0 2px 10px #0007';
@@ -385,7 +377,7 @@
    if(['bridge','canopy','streeteye','soffit'].includes(selected))linkCB.checked=true;
    const [lon,lat]=api.worldToGeo(...world([x,z]));
    const ratio=Math.max(1,Math.min(2.12,.94*m.camera.aspect**-1));
-   const eye=selected==='streeteye'?[49,4.4,3.4]:selected==='soffit'?[33.5,-7.7,2.85]:null;
+   const eye=selected==='streeteye'?[8,4.4,3.4]:selected==='soffit'?[33.5,-7.7,2.85]:null;
    const cameraPoint=eye?api.worldToGeo(...world(eye.slice(0,2))):undefined;
    go({lon,lat,height:d*ratio,targetAbove:h,approach:[a,b],terrainHint:7,cameraPoint,eyeAboveGround:eye?.[2]});
    if(eye){
