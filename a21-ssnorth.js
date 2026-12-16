@@ -171,12 +171,14 @@ function install(api,{go,grade,state}){
  const masked=new Map(),miss=new WeakMap(),imasked=new Map();
  function sync(){
   if(!active){
-   for(const [o,v]of masked)if(o.geometry.index===v.next)o.geometry.setIndex(v.orig);
+   for(const [o,v]of masked)if(v.geo.index===v.next)v.geo.setIndex(v.orig);
    for(const [o,M]of imasked){for(const [i,matrix]of M)o.setMatrixAt(i,matrix);o.instanceMatrix.needsUpdate=true}
    masked.clear();imasked.clear();return
   }
   const scan=(o,rows)=>{
-   const g=o?.geometry;if(!o?.visible||!g?.index||!rows?.some(maskRow)||masked.has(o)||miss.get(o)===g.index)return;
+   const g=o?.geometry,was=masked.get(o);
+   if(was&&was.geo!==g){if(was.geo.index===was.next)was.geo.setIndex(was.orig);masked.delete(o)}
+   if(!o?.visible||!g?.index||!rows?.some(maskRow)||masked.has(o)||miss.get(o)===g.index)return;
    const p=g.attributes.position.array,old=g.index,indices=old.array,arr=[];
    for(let i=0;i<indices.length;i+=3){
     const a=indices[i],b=indices[i+1],c=indices[i+2],x=(p[3*a]+p[3*b]+p[3*c])/3,z=(p[3*a+2]+p[3*b+2]+p[3*c+2])/3;
@@ -184,7 +186,7 @@ function install(api,{go,grade,state}){
     arr.push(a,b,c)
    }
    if(arr.length===indices.length){miss.set(o,old);return}
-   const next=new old.constructor(new indices.constructor(arr),1);g.setIndex(next);masked.set(o,{orig:old,next})
+   const next=new old.constructor(new indices.constructor(arr),1);g.setIndex(next);masked.set(o,{geo:g,orig:old,next})
   };
   for(const o of m.region?.urban?.children||[])scan(o,o.userData?.survey?.rows);
   if(m.district?.root?.visible&&m.district?.blocks?.visible)for(const r of m.district.rows||[])scan(r.buildings,r.domeSourceRows||r.buildingRows);

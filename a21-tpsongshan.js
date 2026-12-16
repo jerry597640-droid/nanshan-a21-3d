@@ -225,9 +225,10 @@ function install(api,{go,grade,state}){
   }
   const active=wanted&&any;
   if(active!==root.visible||a.length!==shown.length||a.some((f,i)=>shown[i]!==f)){root.visible=active;shown=a;rev++}
-  if(mRev!==rev){for(const [o,{original,replacement}] of old){if(o.geometry===replacement)o.geometry=original;replacement.dispose()}old.clear();mRev=rev}
+  const nearbyModule=globalThis.a21Nation?.ssnorth, sharedRevision=rev+'/'+(nearbyModule?.revision()||0);
+  if(mRev!==sharedRevision){for(const [o,{original,replacement}] of old){if(o.geometry===replacement)o.geometry=original;replacement.dispose()}old.clear();mRev=sharedRevision}
   if(active){
-   const visit=(o,r)=>{if(!o?.visible||!o.geometry||!r?.length||old.has(o)||seen.get(o)===rev)return;seen.set(o,rev);const rows=r.filter(x=>!maskRow(x));if(rows.length===r.length)return;
+   const visit=(o,r)=>{if(!o?.visible||!o.geometry||!r?.length||old.has(o)||seen.get(o)===sharedRevision)return;seen.set(o,sharedRevision);if(!r.some(maskRow))return;const rows=r.filter(x=>!maskRow(x)&&!nearbyModule?.maskRow?.(x));
     const original=o.geometry,replacement=api.buildGeometry(rows,(x,z)=>g(x,z)||m.region?.ground(x,z)||0);if(replacement&&replacement!==original){o.geometry=replacement;old.set(o,{original,replacement})}};
    for(const o of m.region?.urban?.children||[])if(o.parent.visible)visit(o,o.userData?.survey?.rows);
    for(const r of m.district?.rows||[])if(m.district?.root.visible&&m.district?.blocks?.visible)visit(r.buildings,r.domeSourceRows||r.buildingRows);
