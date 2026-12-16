@@ -41,6 +41,7 @@ function attach(api,{go,core}){
  #tpmetro-levels{display:flex;gap:5px;flex-wrap:wrap;font-size:11px;line-height:1.3;margin-top:2px} #tpmetro-levels span{background:#204557;border-radius:4px;padding:3px 5px}
  #tpmetro-levels .blue{border-left:3px solid #48a9ff} #tpmetro-levels .red{border-left:3px solid #ff6d81}
  #tpmetro-step{font-weight:750;color:#f8dc80} #tpmetro-note{color:#b8d4df}
+ #tpmetro-levels .walk1{border-left:3px solid #70dbbe} #tpmetro-levels .walk2{border-left:3px solid #ffd47c} 
  #tpmetro-launch,#tpmetro-bus-launch{padding:6px 9px;border-radius:8px;border:1px solid #7cb7cf;background:#173d50;color:#dff7ff;cursor:pointer;margin:4px 0}
  @media(max-width:580px){#tpmetro-panel{left:8px;width:calc(100vw - 16px);padding:.48rem;max-height:72vh;bottom:max(57px,env(safe-area-inset-bottom))}#tpmetro-panel header strong{font-size:14px}#tpmetro-stage{height:clamp(166px,29vh,255px)}#tpmetro-panel button,#tpmetro-panel select{min-height:36px}}
  `;document.head.append(tag);
@@ -219,7 +220,7 @@ function attach(api,{go,core}){
   return true;
  }
  function updateAngles(){
-  const x=alt.zoom, r=(current==='bus'?208:280)/x, h=alt.el, a=alt.az,y=current==='bus'?11:-19;
+  const x=alt.zoom, r=(current==='bus'?255:280)/x, h=alt.el, a=alt.az,y=current==='bus'?11:-19;
   camera.position.set(Math.sin(a)*Math.cos(h)*r,y+Math.sin(h)*r,Math.cos(a)*Math.cos(h)*r);
   camera.lookAt(0,y,0);
   const b=st.getBoundingClientRect(),w=Math.max(1,Math.floor(b.width)),h2=Math.max(1,Math.floor(b.height));
@@ -258,7 +259,7 @@ function attach(api,{go,core}){
   _('title').textContent=B?'台北轉運站／京站｜3D 轉乘剖視':'台北車站｜地下捷運 3D 剖視';
   panel.setAttribute('aria-label',_('title').textContent);
   _('orient').innerHTML=B?'北側轉運站 → 南側台北車站<br>步行關係示意・非同比例':'板南線東西向 · 淡水信義線南北向<br>示意・非同比例';
-  _('levels').innerHTML=B?'<span>1F 售票大廳</span><span>2–4F 國道客運月台</span><span class="red">B1 中山地下街／Q小路</span><span class="blue">B2 台北地下街／Y3</span>':'<span>B1 轉乘層</span><span class="blue">B2 板南線大廳</span><span class="blue">B3 板南線月台／淡水信義線大廳</span><span class="red">B4 淡水信義線月台</span>';
+  _('levels').innerHTML=B?'<span>1F 售票大廳</span><span>2–4F 國道客運月台</span><span class="walk1">B1 中山地下街／Q小路</span><span class="walk2">B2 台北地下街／Y3</span>':'<span>B1 轉乘層</span><span class="blue">B2 板南線大廳</span><span class="blue">B3 板南線月台／淡水信義線大廳</span><span class="red">B4 淡水信義線月台</span>';
   _('note').textContent=B?'轉運站內沒有獨立捷運月台；由地下街連至台北車站 BL12／R10。通道位置、深度和站內設備為示意，非導航。':'六節車廂示意，非即時到站。不含臺鐵、高鐵或機場捷運。樓層依北捷，深度、設備位置及車速為示意。';
   _('mrt-refs').hidden=B;_('bus-refs').hidden=!B;play.hidden=B;_('reset').hidden=B;
   _('ground').textContent=B?'看京站地上外觀':'回地面街景';
@@ -304,7 +305,7 @@ function attach(api,{go,core}){
  cn.addEventListener('wheel',e=>{e.preventDefault();alt.zoom=clamp(alt.zoom*Math.exp(-e.deltaY*.0018),.65,1.7);redraw()},{passive:false});
  cn.addEventListener('keydown',e=>{const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(k))return;e.preventDefault();
   if(k==='ArrowLeft'||k==='ArrowRight')alt.az+=k==='ArrowLeft'?.12:-.12;else if(k==='ArrowUp'||k==='ArrowDown')alt.el=clamp(alt.el+(k==='ArrowUp'?.1:-.1),.19,1.39);else alt.zoom=clamp(alt.zoom*(k==='+'?1.11:.9),.65,1.7);redraw()});
- return {focus,close:stop,stats:()=>({opened,running,current,direction,clock,phase:current==='bus'?'步行轉乘':motion(clock).phase,bus:current==='bus',busMeshes:bus.groups.flatMap(g=>g.children).length,context:!!renderer,cars:parts?.bl?.train.children.filter(o=>o.isGroup).length||0,levels:['B1','B2','B3','B4'],note:navMarker})};
+ return {focus,close:stop,stats:()=>({opened,running,current,direction,clock,phase:current==='bus'?'步行轉乘':motion(clock).phase,bus:current==='bus',busMeshes:bus.groups.flatMap(g=>g.children).length,context:!!renderer,cars:parts?.bl?.train.children.filter(o=>o.isGroup).length||0,levels:current==='bus'?['B2','B1','1F','2F','3F','4F']:['B1','B2','B3','B4'],note:navMarker})};
 }
 globalThis.A21TpMetro={attach,motion,cfg};
 })();
