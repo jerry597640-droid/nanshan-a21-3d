@@ -7,6 +7,9 @@
  const links=[
  ['院方｜兩棟名稱','https://www.skh.org.tw/skh/e118258516.html'],
  ['桂蘭大樓落成','https://www.president.gov.tw/NEWS/40436'],
+ ['院方｜火獅與桂蘭 B1 連通','https://www.skh.org.tw/skh_resource/leap_do/gallery/C100/1672299679184/%E6%96%B0%E5%85%89%E9%86%AB%E9%99%A230%E9%80%B1%E5%B9%B4%E5%8F%B2-20221117_%E5%AE%8C%E6%95%B4%E7%89%88.pdf#page=83'],
+ ['院方｜連通道就醫公告','https://www.skh.org.tw/skh/newsDetail.html?newsId=1670'],
+ ['入口及院區公開影像','https://www.cna.com.tw/news/ahel/202610180069.aspx'],
  ['院方外觀影像','https://www.youtube.com/watch?v=ARXNG0xZ1Hg'],
  ['桂蘭樓規模','https://www.futsu.com.tw/futsu_index.html'],
  ['友誼大樓','https://www.skh.org.tw/skh/dd0a09d515.html'],
@@ -15,6 +18,8 @@
  ];
  const shots={
   overview:['院區全景',12,-8,104,20,1.48,.54,'文昌路側望向院區。北側是火獅大樓，南側是桂蘭大樓與友誼大樓。'],
+  bridge:['玻璃跨接量體',-21.0,-.7,19.5,9.1,1.81,.27,'依現場外觀重建跨接玻璃量體：銀灰豎框、銀灰底裙、深色肋條底板及棕磚方柱。跨度、標高、材質與內部使用未測繪。'],
+  canopy:['院前雨遮',2.6,-13.8,22,5.2,.65,1.21,'同一視角對照兩組雨遮：西側銀灰弧形白柱雨遮，以及火獅入口的長直雨遮與兩組三角吊架。板底分格與尺寸均屬目視近似。'],
   main:['火獅大樓',18,-39,55,16,1.63,1.48,'原醫療大樓：暖棕色外牆、淺色腰帶與退縮露台。'],
   new:['桂蘭大樓',-15,28,61,24,-1.63,-1.27,'第二醫療大樓，2026 年 10 月 18 日落成啟用。依地上 12 層規模、院方影像與公開外框呈現。'],
   friend:['友誼大樓',61,21,34,15,1.99,-.77,'文昌路 89 號。九層量體、深色窗帶、垂直遮陽與屋面綠化為外觀示意。'],
@@ -28,7 +33,7 @@
  const loop=(r,f)=>r.forEach((p,i)=>f(p,r[(i+1)%r.length],i));
  const circle=(p,r,n=8)=>Array.from({length:n},(_,i)=>[p[0]+r*Math.cos(2*Math.PI*i/n),p[1]+r*Math.sin(2*Math.PI*i/n)]);
  const sample=r=>r.flatMap((p,i)=>{const q=r[(i+1)%r.length],n=Math.ceil(dist(p,q)/5);return Array.from({length:n},(_,j)=>mix(p,q,j/n))});
- const palette={terracotta:0xc18f77,warm:0xbe9a83,shadow:0x886f63,glaze:0x476473,blue:0x79949d,slate:0x425157,ink:0x283944,ivory:0xf2e1c9,limestone:0xd7c3ab,roof:0xc4b7a1,brass:0xb28d57,metal:0x848783,stone:0xaba89b,leaf:0x6c9553,verdant:0x54805a,lawn:0x89a661,wood:0x665a43,paint:0xe4dfcb,teal:0x13767b,ochre:0xe4ac38};
+ const palette={terracotta:0xc18f77,warm:0xbe9a83,shadow:0x886f63,glaze:0x476473,blue:0x79949d,slate:0x425157,ink:0x283944,ivory:0xf2e1c9,limestone:0xd7c3ab,roof:0xc4b7a1,brass:0xb28d57,metal:0x848783,stone:0xaba89b,leaf:0x6c9553,verdant:0x54805a,lawn:0x89a661,wood:0x665a43,paint:0xe4dfcb,teal:0x13767b,ochre:0xe4ac38,linkGlass:0x334f60,linkPale:0x587788,linkWarm:0x605f56,linkSilver:0xabb4ba,linkWhite:0xe2e0d8,linkRib:0x333c42,linkGrout:0x886b56,linkBrick:0xb08366,soffit:0xb9bab3};
  function install(api,{go,grade,state}){
   if(!globalThis.A21CountyLayers?.taipeiZones.includes('north'))return null;
   const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
@@ -41,7 +46,7 @@
   const lines=data.lines.map(l=>({...l,points:l.points.map(coord)})),stops=data.stops.map(a=>({...a,p:coord(a.ll)})),trees=data.park.trees.map(coord);
   const materials=new Map();
   function mat(k){
-   if(!materials.has(k))materials.set(k,new MeshStandardMaterial({color:palette[k],roughness:['glaze','blue','ink'].includes(k)?.36:.84,metalness:k==='metal'||k==='brass'?.37:.08,side:2}));
+   if(!materials.has(k))materials.set(k,new MeshStandardMaterial({color:palette[k],roughness:k.startsWith('link')&&['linkGlass','linkPale','linkWarm'].includes(k)?.23:['glaze','blue','ink'].includes(k)?.36:k==='linkSilver'?.4:.84,metalness:['metal','brass','linkSilver'].includes(k)?.42:.08,side:2}));
    return materials.get(k)
   }
   function maker(key,name){
@@ -58,15 +63,24 @@
     const ring=circle(p,r,7),top=circle(p,r*.58,7);
     loop(ring,(a,b,i)=>{tri(l,v(p,base+h-r*.96),v(a,base+h),v(b,base+h));quad(l,v(a,base+h),v(b,base+h),v(top[(i+1)%7],base+h+r*.81),v(top[i],base+h+r*.81));tri(l,v(top[i],base+h+r*.81),v(top[(i+1)%7],base+h+r*.81),v(p,base+h+r*1.05))})
    };
+   const bar=(k,a,b,w)=>{
+    const x=new api.Vector3(...a),y=new api.Vector3(...b),dir=y.clone().sub(x).normalize();
+    const u=dir.clone().cross(Math.abs(dir.y)>.92?new api.Vector3(1,0,0):new api.Vector3(0,1,0)).normalize().multiplyScalar(w*.5);
+    const q=dir.clone().cross(u).normalize().multiplyScalar(w*.5);
+    const corners=p=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([s,t])=>p.clone().addScaledVector(u,s).addScaledVector(q,t).toArray());
+    const l=corners(x),r=corners(y);
+    for(let i=0;i<4;i++)quad(k,l[i],l[(i+1)%4],r[(i+1)%4],r[i]);
+    quad(k,...l);quad(k,...r)
+   };
    const done=()=>{for(const [k,a] of batches){
     if(!a.every(Number.isFinite)||!Object.hasOwn(palette,k))throw Error('SKH exterior: invalid '+k);
     const geom=new BufferGeometry();geom.setAttribute('position',new Float32BufferAttribute(a,3));geom.computeVertexNormals();geom.computeBoundingSphere();
     const o=new Mesh(geom,mat(k));o.name=name+'｜'+k;o.receiveShadow=true;group.add(o)
    }return group};
-   return {v,wrap,quad,cap,block,box,tree,done}
+   return {v,wrap,quad,cap,block,box,tree,bar,done}
   }
   function makeBuilding(b,base){
-   const {key,name,ring,h}=b,{v,wrap,quad,block,box,tree,done}=maker(key,name);
+   const {key,name,ring,h}=b,{v,wrap,quad,cap,block,box,tree,done}=maker(key,name);
    // All local facade heights are relative to a common visual datum above a sampled plinth.
    const face=(r,fn)=>{
     const sign=Math.sign(area(r));
@@ -117,8 +131,7 @@
     for(let j=0;j<7;j++)tree([.3+j*7.5,-34+Math.sin(j)*3],1.3+(j%3)*.39,1.28,10.77,j%2?'leaf':'verdant');
     box('glaze',34,-22.42,24,.46,-.05,4.45);
     for(let j=0;j<=10;j++)box('metal',22+j*2.4,-22.16,.095,.11,.06,4.52);
-    box('limestone',34,-19.7,31,5.85,4.9,5.33,'ivory');
-    for(const x of [19.6,48.4])box('warm',x,-18,.40,.42,g([x,-18])-base-.28,5.12);
+
    }else if(key==='new'){
     lower(ring,15.7,'glaze');
     face(ring,(p,f,L,i,dx,dz)=>{
@@ -132,7 +145,13 @@
     box('warm',-16,32,42,15,h-.05,h+3.21,'stone');
     box('warm',-8,32,24,12,h+3.16,h+5.53,'roof');
     for(let j=0;j<3;j++)box('shadow',4.04,32,.1,9,h+3.3+j*.76,h+3.49+j*.76);
-    box('limestone',-10,13.85,35,2.9,4.9,5.14);
+    // Retain the earlier entrance outline; the published entrance image shows gray
+    // square ceiling panels, but does not determine the outer canopy extent or scale.
+    const entryRoof=rect(-10,13.85,35,2.9);
+    block('limestone',entryRoof,4.9,5.14);
+    cap('soffit',entryRoof,4.89);
+    for(let x=-25.5;x<7;x+=2.6)box('linkGrout',x,13.85,.025,2.89,4.878,4.883);
+    for(const z of [13.15,14.55])box('linkGrout',-10,z,34.99,.025,4.877,4.883);
    }else{
     lower(ring,h,'warm');
     face(ring,(p,f,L,i,u,d)=>{
@@ -184,7 +203,69 @@
    trees.forEach((p,i)=>tree(p,3.5+(i%5)*.44,1.75+(i%4)*.18,g(p),i%2?'verdant':'leaf'));
    return done()
   }
-  let next=0,rev=0,selected='overview',stamp='',publicGroup=null,waiting=false;
+  /* Public street-side appearance only. Footprints and drive aisle sit in the existing
+     OSM local frame. Vertical dimensions, pier placement and roof profile are
+     estimated from exterior views; this is NOT a structural or circulation model. */
+  const piers=[[-20.9,-7.0],[-23.9,9.5],[-17.7,10.0]],
+    porticoPosts=[[-23.8,-12.2],[-16.7,-11.6],[-9.7,-12.2]];
+  function makeLink(){
+   const main=blocks[0].base,other=blocks[1].base,base=Math.max(main,other);
+   const {v,quad,wrap,cap,block,box,bar,done}=maker('bridge','玻璃跨接量體・兩式院前雨遮');
+   const x=-21.05,w=9.55,z0=-19.48,z1=15.18,L=z1-z0,low=base+5.05,edgeY=low+1.12;
+   const tiers=[[z0,-5.1,base+13.8],[-5.1,5.55,base+15.7],[5.55,z1,base+18.55]];
+   const full=rect(x,(z0+z1)/2,w,L);
+   block('linkSilver',full,low,edgeY,'linkRib');cap('linkRib',full,low-.02);
+   for(let u=x-w*.5+.15;u<x+w*.5-.12;u+=.31)box('linkRib',u,(z0+z1)/2,.092,L-.14,low-.095,low-.023);
+   for(const [a,b,h] of tiers){
+    const rs=rect(x,(a+b)*.5,w-.08,b-a);
+    block('linkGlass',rs,edgeY-.016,h,'linkRib');
+    for(const sign of [-1,1]){
+     const u=x+sign*w*.5,n=Math.ceil((b-a)/1.35),rows=Math.ceil((h-edgeY)/2.3);
+     for(let i=0;i<=n;i++){
+      const z=a+i*(b-a)/n;
+      box('linkSilver',u,z,.094,.077,edgeY-.042,h+.075);
+      if(i===n)continue;
+      for(let j=0;j<rows;j++){
+       const y=edgeY+(h-edgeY)*j/rows,yy=edgeY+(h-edgeY)*(j+1)/rows;
+       const k=(i+2*j+Math.round(a))%7,col=k===1?'linkWarm':k%3===0?'linkPale':'linkGlass';
+       quad(col,v([u+sign*.014,z+.054],y+.034),v([u+sign*.014,z+(b-a)/n-.054],y+.034),v([u+sign*.014,z+(b-a)/n-.054],yy-.028),v([u+sign*.014,z+.054],yy-.028));
+      }
+     }
+     for(let j=1;j<rows;j++){const y=edgeY+(h-edgeY)*j/rows;box('linkSilver',u,(a+b)*.5,.068,b-a,y-.026,y+.022)}
+     box('linkSilver',u,(a+b)*.5,.114,b-a,h-.044,h+.11);
+    }
+   }
+   for(const [u,z] of piers){
+    const y=g([u,z]),wp=u<-22?.73:1.15;
+    box('linkBrick',u,z,wp,1.22,y-.12,low+.01);
+    for(let h=y+.11,i=0;h<low-.08;h+=.235,i++){
+     wrap('linkGrout',rect(u,z,wp+.013,1.231),h,h+.018);
+     if(i%3===1)box('linkBrick',u+wp*.5+.008,z-.27,.025,.028,h+.015,h+.214)
+    }
+   }
+   // Silver semicircular forecourt portico and square white pillars.
+   const lx=-28.75,rx=-5.2,wall=-19.19,side=-12.37,y=main+4.53;
+   const portico=[[lx,wall],[rx,wall],...Array.from({length:19},(_,i)=>{
+    const theta=i*Math.PI/18;return [(lx+rx)*.5+((rx-lx)*.5)*Math.cos(theta),side+3.62*Math.sin(theta)]
+   })];
+   block('linkSilver',portico,y,y+.42,'linkSilver');cap('linkRib',portico,y-.026);
+   for(const [u,z] of porticoPosts)box('linkWhite',u,z,.35,.42,g([u,z])-.15,y+.012);
+   // A short link between the curved and straight canopies is not a third cross-road route.
+   box('linkSilver',-1.6,-17.0,7.2,2.45,main+4.41,main+4.70,'linkSilver');
+   const b1=main+4.73,front=-16.69,Ay=main+7.1;
+   box('linkSilver',34.5,-19.74,31.2,6.1,b1,b1+.33,'linkSilver');
+   cap('linkRib',rect(34.5,-19.74,31.2,6.1),b1-.026);
+   for(const u of [28.2,46.2]){
+    const apex=[u,Ay,-22.67],l=[u-3.32,b1+.32,front+.24],r=[u+3.32,b1+.32,front+.24];
+    bar('linkSilver',l,apex,.124);bar('linkSilver',r,apex,.124);
+    box('linkSilver',u,-22.61,.40,.26,Ay-.18,Ay+.19);
+   }
+   const group=done();group.userData.visualApproximation=true;
+   group.userData.piers=piers.map(p=>p.slice());
+   group.userData.estimatedOutsideOnly=true;
+   return group
+  }
+  let next=0,rev=0,selected='overview',stamp='',publicGroup=null,linkGroup=null,waiting=false;
   // Replace only complete matching OSM exteriors. Disjoint wings, utility sheds and park lots remain.
   const edge=(p,r)=>{
    let d=Infinity;
@@ -255,7 +336,12 @@
     }
   }
   const panel=document.createElement('details');panel.className='county-audit';panel.id='tpskh-panel';
-  panel.innerHTML='<summary>新光醫院｜火獅・桂蘭・友誼</summary><div class="nation-buttons"></div><label><input type="checkbox" id="tpskh-on" checked> 建築外觀</label>　<label><input type="checkbox" id="tpskh-outdoor" checked> 街角設施</label><small style="display:block" id="tpskh-note"></small><small id="tpskh-status" style="display:block"></small><small>高度、門窗、色彩和植栽為示意，非測量或院內動線。</small><br>';
+  panel.innerHTML='<summary>新光醫院｜火獅・桂蘭・友誼</summary><div class="nation-buttons"></div><label><input type="checkbox" id="tpskh-on" checked> 建築外觀</label>　<label><input type="checkbox" id="tpskh-outdoor" checked> 街角設施</label><br><label><input type="checkbox" id="tpskh-link" checked> 玻璃跨接量體與雨遮</label><small style="display:block;color:#f4deba">玻璃量體外觀與雨遮依現場照片近似，非實測。院方另證實火獅與桂蘭在 B1 地下相通；未判定玻璃量體的院內動線。</small><small style="display:block" id="tpskh-note"></small><small id="tpskh-status" style="display:block"></small><small>高度、門窗、色彩和植栽為示意，非測量或院內動線。</small><br>';
+  const linkCB=panel.querySelector('#tpskh-link');
+  const badge=document.createElement('div');badge.id='tpskh-link-badge';badge.hidden=true;
+  badge.style.cssText='pointer-events:none;position:fixed;z-index:1180;top:max(5.4rem,calc(env(safe-area-inset-top) + 4.9rem));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 1.5rem);box-sizing:border-box;padding:.32rem .52rem;border:1px solid #aec8d2;border-radius:.65rem;background:#142333eb;color:#e1f3fb;font:650 13px/1.3 system-ui,sans-serif;text-align:center;box-shadow:0 2px 10px #0007';
+  badge.innerHTML='<b>外觀按照片近似</b> · 位置與高度非實測';
+  document.body.append(badge);
   const cb=panel.querySelector('#tpskh-on'),publicCB=panel.querySelector('#tpskh-outdoor'),msg=panel.querySelector('#tpskh-note'),status=panel.querySelector('#tpskh-status');
   for(const [k,a] of Object.entries(shots)){
    const b=document.createElement('button');b.type='button';b.dataset.skh=k;b.textContent=a[0];b.onclick=()=>{focus(k);document.getElementById('native-national-panel').open=false};panel.querySelector('.nation-buttons').append(b)
@@ -268,6 +354,7 @@
    selected=Object.hasOwn(shots,key)?key:'overview';const [label,x,z,d,h,a,b,note]=shots[selected];
    panel.open=true;cb.checked=true;msg.textContent=note;
    if(['street','park'].includes(selected))publicCB.checked=true;
+   if(['bridge','canopy'].includes(selected))linkCB.checked=true;
    const [lon,lat]=api.worldToGeo(...world([x,z]));
    const ratio=Math.max(1,Math.min(2.12,.94*m.camera.aspect**-1));
    go({lon,lat,height:d*ratio,targetAbove:h,approach:[a,b],terrainHint:7});
@@ -283,7 +370,7 @@
    const sig=show?H.map(r=>r.map(y=>Math.round(10*y)).join(',')).join('|'):'';
    if(sig!==stamp){
     for(const child of [...root.children]){child.removeFromParent();child.traverse(o=>o.geometry?.dispose())}
-    publicGroup=null;stamp=sig;
+    publicGroup=null;linkGroup=null;stamp=sig;
     if(show)blocks.forEach((b,i)=>{
      const y=Math.max(...H[i]);b.base=y;const obj=makeBuilding(b,y);obj.userData.groundRange=[Math.min(...H[i]),y];root.add(obj)
     })
@@ -292,12 +379,16 @@
    if(surroundings&&!publicGroup){publicGroup=makePublic();root.add(publicGroup)}
    if(show!==root.visible){if(!show){for(const o of muted.keys())seenMass.delete(o);restore()}rev++;root.visible=show}
    if(surroundings!==!!publicGroup?.userData.enabled){if(publicGroup){publicGroup.visible=surroundings;publicGroup.userData.enabled=surroundings}rev++}
+   const detail=show&&linkCB.checked&&[...piers,...porticoPosts].every(p=>Number.isFinite(g(p)));
+   if(detail&&!linkGroup){linkGroup=makeLink();root.add(linkGroup)}
+   if(linkGroup)linkGroup.visible=detail;
+   badge.hidden=!(detail&&['bridge','canopy'].includes(selected)&&!document.body.classList.contains('sky-on'));
    if(show)handoff();
    const text=waiting?'等待原地形載入。':show?'院區三棟 · '+(surroundings?'公車站、自行車站與步道':'街角設施未顯示'):'請選擇視角或拉近文昌路。';
    if(status.textContent!==text)status.textContent=text
   }
-  cb.onchange=publicCB.onchange=()=>update(true);msg.textContent=shots.overview[7];
-  return {root,focus,maskRow,omitFacility,update,revision:()=>rev,stats:()=>({selected,visible:root.visible,waiting,ids:root.visible?blocks.map(b=>b.id):[],bases:root.visible?blocks.map(b=>b.base):[],masks:[cleaned.size,muted.size,roofs.size],surroundings:root.visible&&!!publicGroup?.visible,trees:root.visible&&publicGroup?.visible?trees.length:0})}
+  cb.onchange=publicCB.onchange=linkCB.onchange=()=>update(true);msg.textContent=shots.overview[7];
+  return {root,focus,maskRow,omitFacility,update,revision:()=>rev,stats:()=>({selected,visible:root.visible,waiting,ids:root.visible?blocks.map(b=>b.id):[],bases:root.visible?blocks.map(b=>b.base):[],masks:[cleaned.size,muted.size,roofs.size],surroundings:root.visible&&!!publicGroup?.visible,linkExterior:root.visible&&!!linkGroup?.visible,trees:root.visible&&publicGroup?.visible?trees.length:0})}
  }
  globalThis.A21Tpskh={install,data,shots};
 })();
