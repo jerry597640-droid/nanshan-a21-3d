@@ -870,6 +870,85 @@ function install(api,{go,grade,streets},kind='yuemu'){
    q.quad('white',[x-a,y+1.37,z+.02],[x+a,y+1.37,z+.02],[x+a,y+1.45,z+.02],[x-a,y+1.45,z+.02]);q.flush()
   }
  }
+ const klPilotRoot=isHub?new Group():null;
+ let klPilotOn=false, klPilotData=null, klPilotPending=null, klPilotFailed=false, klPilotView=null, klPilotMsg=null, klPilotPos=[];
+ const klPilotIDs=['south','north','terminal','kl-gateway-house','osm-367863185'];
+ if(klPilotRoot){klPilotRoot.name='基隆車站到基隆港｜Blender 試作屋面細節';klPilotRoot.visible=false;root.add(klPilotRoot);}
+ function klPilotSet(v){
+  klPilotOn=!!v;
+  if(klPilotView)klPilotView.checked=klPilotOn;
+  if(!klPilotOn){update(true);return;}
+  if(!klPilotData&&!klPilotPending){
+   klPilotFailed=false;
+   klPilotPending=fetch(new URL('data/keelung-port-pilot-v1.json',location.href))
+    .then(r=>{if(!r.ok)throw Error('pilot data unavailable');return r.json()})
+    .then(installPilotGeometry).catch(()=>{klPilotFailed=true;klPilotData=null})
+    .finally(()=>{klPilotPending=null;update(true)});
+  }
+  update(true);
+ }
+ function installPilotGeometry(data){
+  if(!data||data.v!==1||!klPilotIDs.every(id=>data.units?.[id])||
+     !Array.isArray(data.scale)||!data.scale.every(x=>Number.isFinite(x)&&x>0))throw Error('pilot data invalid');
+  const group=new Group(),placements=[],materials=new Map();
+  for(const id of klPilotIDs){
+   const {center:c,parts}=data.units[id],u=units.find(x=>x.id===id);
+   if(!u||!Array.isArray(c)||c.length!==2||!c.every(Number.isFinite)||
+      Math.hypot(project(c)[0]-u.x,project(c)[1]-u.z)>.15)throw Error('pilot anchor changed');
+   const shell=new Group();shell.name='港頭試作｜'+u.label;group.add(shell);placements.push({id,shell});shell.visible=false;
+   for(const [k,[coords,indices]] of Object.entries(parts)){
+    if(!Object.hasOwn(data.mats,k)||coords.length%3||indices.length%3||
+       !coords.every(Number.isFinite)||!indices.every(i=>Number.isInteger(i)&&i>=0&&i<coords.length/3))throw Error('pilot mesh invalid');
+    const points=[];
+    for(let i=0;i<coords.length;i+=3){
+     const [x,z]=project([c[0]+coords[i]/data.scale[0],c[1]+coords[i+2]/data.scale[1]]);
+     points.push(x-u.x,coords[i+1],z-u.z);
+    }
+    const g=new BufferGeometry(), idx=indices.map((n,i)=>i%3===0?n:i%3===1?indices[i+1]:indices[i-1]);
+    g.setAttribute('position',new Float32BufferAttribute(points,3));
+    g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+    if(!materials.has(k)){const [color,roughness,metalness]=data.mats[k];materials.set(k,new MeshStandardMaterial({color,roughness,metalness,side:2}));}
+    const m=new Mesh(g,materials.get(k));m.userData.klPilot=true;shell.add(m);
+   }
+  }
+  klPilotData=data;klPilotPos=placements;klPilotRoot.add(group);
+ }
+ function syncKlPilot(close){
+  if(!klPilotRoot)return;
+  klPilotRoot.visible=!!(klPilotOn&&klPilotData&&close&&root.visible&&onEstate);
+  let count=0;
+  if(klPilotRoot.visible)for(const {id,shell} of klPilotPos){
+   const row=items.find(it=>it.u.id===id);
+   const y=row?.mesh.position.y;
+   shell.visible=!!(row&&Number.isFinite(y)&&row.u.pts.every(p=>Number.isFinite(gradeAt(...p)))&&!globalThis.a21Nation?.klLegacy?.mask(id));
+   if(shell.visible){shell.position.copy(row.mesh.position);count++}
+  }
+  if(klPilotMsg){
+   const s=!klPilotOn?'未載入試作圖層。':klPilotFailed?'試作載入失敗；可取消再勾選重試。':klPilotPending?'載入近景模型中…':count?'已顯示 '+count+'／5 組近景細節。':!close?'拉近至港頭近景顯示。':'等待可用地形或建物圖層。';
+   if(klPilotMsg.textContent!==s)klPilotMsg.textContent=s;
+  }
+ }
+ function setupKlPilot(){
+  const panel=el('panel');if(!isHub||!panel)return;
+  const box=document.createElement('div');box.className='nation-buttons';
+  const lab=document.createElement('label');klPilotView=document.createElement('input');
+  klPilotView.id='kl-port-pilot';klPilotView.type='checkbox';
+  klPilotView.addEventListener('change',()=>klPilotSet(klPilotView.checked));
+  lab.append(klPilotView,document.createTextNode(' 基隆車站到基隆港｜3D 試作'));box.append(lab);
+  const viewpoints=[
+   ['北站與轉運站',[121.73965,25.13327],222,[.47,.88]],
+   ['西岸碼頭',[121.74168,25.13576],215,[.75,1.02]],
+   ['海洋廣場',[121.74108258,25.13109292],180,[.91,.63]]
+  ];
+  for(const [name,[lon,lat],height,approach] of viewpoints){
+   const b=document.createElement('button');b.type='button';b.textContent=name+'｜試作視角';
+   b.addEventListener('click',()=>{focus('site',false);klPilotSet(true);go({lon,lat,height,approach})});box.append(b);
+  }
+  klPilotMsg=document.createElement('small');klPilotMsg.id='kl-port-pilot-status';klPilotMsg.setAttribute('role','status');
+  const note=document.createElement('small');note.textContent='開放圖資／Blender 細節示意，非測量；原港岸、道路、船舶保留。© OpenStreetMap contributors';
+  panel.append(box,klPilotMsg,note);
+  if(new URLSearchParams(location.search).get('klpilot')==='1')queueMicrotask(()=>klPilotSet(true));
+ }
  function toggled(k,v){
   const e=document.getElementById(k);
   if(e&&(e.getAttribute('aria-pressed')==='true')!==v)e.click();
@@ -924,6 +1003,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
    if(boundaryRoot)boundaryRoot.visible=onFacilities;
    if(scoped&&sig!==next){sig=next;rebuildContext(old);rebuildFacilities();refreshBoundary()}
   }else{if(estate)estate.visible=false;appleBatch.visible=false;applyLegacyMask(false);}
+  if(isHub)syncKlPilot(d<1100);
   extraRoof?.update(m.camera,m.controls.target,m.quality,!!(root.visible&&scoped&&onContext),m.theme==='digital-twin');
   const label=el('status');if(label){
    let s=!root.visible?'選擇近景以查看'+site.name+'。':!Number.isFinite(g)?'等待原地圖地形，暫不放置模型。':shown+(isYoko?' 組補強建物；原有星野／夢悅城另保留 15 組':isZhongshan?' 組細部量體（門牌／街廓推估 '+items.filter(v=>v.mesh.visible&&v.u.estimated).length+' 組）':(isIndustrial||isKeelung)?' 組公開建物外框':' 個社區量體')+(phase.length?'｜'+phaseName+' '+phase.length+' 個示意':'')+'｜公開周邊外框 '+expected+' 筆（補入 '+ready+' 筆'+(isHub&&pending?'、等待地形 '+pending+' 筆':'')+'）｜'+facilities.length+' 筆設施'+(!scoped?'｜周邊圖層由另一處近景顯示':'');
@@ -952,6 +1032,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   const f=facilities.find(f=>f.id===selected),[x,y]=selected===phaseID&&phase.length?(phaseInfo&&[phaseInfo.lon,phaseInfo.lat].every(Number.isFinite)?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))):(f?.point||(selected==='facade'?(site.facadePoint||site.facade||(isIndustrial?facilities.find(f=>f.kind==='service')?.point:null)):null)||[site.lon,site.lat]);
   const q=new URLSearchParams({detail3d:'1',[kind]:selected,x:String(x),y:String(y),google3d:'1',v:isAlila?'alila1':isSakura?'fu2':isApple?'apple1':isLongtan?'longtan2':isChpt?'chpt1':isZhong?'zhongchuan1':isBarcelona?'barcelona1':isShenao?'shenao1':isXinfeng?'xinfeng1':isZhongshan?'zhongshan1':isYoko?'yokohama1':isHub?'klhub1':'yuemu2'});window.open(location.pathname+'?'+q,'_blank','noopener,noreferrer')
  }};
+ if(isHub)setupKlPilot();
  for(const [k,fn] of Object.entries(action))if(el(k))el(k).onclick=fn;
  sync();
  const maskActive=()=>!!((isIndustrial||isKeelung)&&root.visible&&onEstate&&appleBatch.visible&&appleBatch.children.length);
