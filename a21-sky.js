@@ -221,13 +221,59 @@ function install({manager:m,Vector3,geoToWorld,worldToGeo,insideLegacy},app){
     if(r===12){ctx.fillStyle='#301804';ctx.font='700 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,x,y)}
    });
  }
- // Distinct aircraft silhouette, shared by the position inset and main HUD.
- // Its heading is the route heading; the camera can look independently.
+ // Compact heading symbol for the position inset.
  function airplane(x,y,a,r){
    ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(r/13,r/13);
    ctx.beginPath();ctx.moveTo(0,-13);
    for(const [x,y] of [[2.6,-9],[3,-3],[12,3],[12,6],[3,3],[2.6,8],[6,11],[6,13],[0,11],[-6,13],[-6,11],[-2.6,8],[-3,3],[-12,6],[-12,3],[-3,-3],[-2.6,-9]])ctx.lineTo(x,y);
    ctx.closePath();ctx.fillStyle='#f33f39';ctx.lineJoin='round';ctx.lineWidth=1.6;ctx.strokeStyle='#fff9ef';ctx.fill();ctx.stroke();ctx.restore();
+ }
+ // Screen-space chase-view craft. Independent of world geometry and of the inset symbol.
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ function flightCraft(x,y,a,r,now,moving){
+   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(r,r);
+   const dra=(fill,edge,trace)=>{
+     ctx.beginPath();trace();ctx.fillStyle=fill;ctx.fill();
+     if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.72;ctx.lineJoin='round';ctx.stroke()}
+   };
+   const ellipse=(x,y,w,h)=>ctx.ellipse(x,y,w,h,0,0,Math.PI*2);
+   const linear=(x,y,u,v,s)=>{const g=ctx.createLinearGradient(x,y,u,v);for(const [t,c] of s)g.addColorStop(t,c);return g};
+   const anim=moving&&!reducedMotion.matches;
+   if(anim){
+     const rate=.38+speed/120;
+     ctx.lineCap='round';
+     for(const sign of [-1,1]){
+       // Wing-tip vortices sweep aft; short strokes are staggered in space and time.
+       for(let i=0;i<9;i++){
+         const p=(now*.00058*rate+i*.173+(sign>0?.071:0))%1;
+         const start=sign*(30+(i%3)*7),tail=8+82*p;
+         const end=start+sign*(4+9*p),length=11+18*p;
+         const alpha=Math.sin(Math.PI*p)*(.45+(i%3)*.10);
+         const wind=linear(start,tail,end,tail+length,[[0,'rgba(233,250,255,0)'],[.43,'rgba(233,250,255,'+alpha+')'],[1,'rgba(233,250,255,0)']]);
+         ctx.beginPath();ctx.moveTo(start,tail);ctx.quadraticCurveTo(start,tail+length*.52,end,tail+length);
+         ctx.strokeStyle=wind;ctx.lineWidth=i%3===0?2.1:1.3;ctx.stroke();
+       }
+     }
+   }
+   ctx.shadowColor='rgba(30,45,55,.36)';ctx.shadowBlur=7*r;ctx.shadowOffsetY=3*r;
+   const tail=linear(0,13,0,26,[[0,'#fa5536'],[.6,'#db2f20'],[1,'#9f251d']]);
+   dra(tail,'#792524',()=>{ctx.moveTo(-3,13);ctx.lineTo(-13,19);ctx.quadraticCurveTo(-17,24,-11,25);ctx.lineTo(0,22);ctx.lineTo(11,25);ctx.quadraticCurveTo(17,24,13,19);ctx.lineTo(3,13);ctx.closePath()});
+   const wing=linear(0,-13,0,10,[[0,'#ff5938'],[.37,'#ef3f2a'],[.80,'#e53423'],[1,'#ac291c']]);
+   dra(wing,'#91271b',()=>{ctx.moveTo(-7,-7);ctx.quadraticCurveTo(-32,-10,-47,-9);ctx.quadraticCurveTo(-56,-8,-56,-1);ctx.quadraticCurveTo(-55,4,-48,5);ctx.lineTo(-7,10);ctx.lineTo(7,10);ctx.lineTo(48,5);ctx.quadraticCurveTo(55,4,56,-1);ctx.quadraticCurveTo(56,-8,47,-9);ctx.quadraticCurveTo(32,-10,7,-7);ctx.closePath()});
+   ctx.shadowColor='transparent';
+   const band=linear(0,-9,0,5,[[0,'#fff7d8'],[.65,'#f6e5be'],[1,'#c6b5a0']]);
+   for(const s of [-1,1])dra(band,null,()=>{ctx.moveTo(43*s,-9);ctx.lineTo(49*s,-8.7);ctx.lineTo(49*s,4.8);ctx.lineTo(43*s,5.5);ctx.closePath()});
+   const red=linear(-9,0,9,1,[[0,'#ac271d'],[.31,'#f4492b'],[.62,'#ff5a37'],[1,'#c92d22']]);
+   dra(red,'#822621',()=>{ctx.moveTo(0,-25);ctx.bezierCurveTo(-7,-25,-12,-18,-10,-5);ctx.bezierCurveTo(-9,9,-5,20,-2,25);ctx.quadraticCurveTo(0,27,2,25);ctx.bezierCurveTo(6,17,10,7,10,-5);ctx.bezierCurveTo(12,-18,7,-25,0,-25);ctx.closePath()});
+   const glass=ctx.createRadialGradient(-2,-8,.35,0,-1,11);glass.addColorStop(0,'#b8eef1');glass.addColorStop(.34,'#417686');glass.addColorStop(.7,'#163744');glass.addColorStop(1,'#0d2334');
+   dra('#eedbb4','#9a3827',()=>ellipse(0,-5.5,8,9.3));
+   dra(glass,'#102c3b',()=>ellipse(0,-5.5,6.3,7.8));
+   dra('rgba(230,252,255,.58)',null,()=>ellipse(-2.2,-8.8,1.15,2.65));
+   dra('#3e4147',null,()=>ellipse(0,-25,2.5,3.2));
+   ctx.save();ctx.translate(0,-27);ctx.rotate(anim?now*.027:.30);
+   if(anim)dra('rgba(222,242,246,.40)',null,()=>ellipse(0,0,10.9,2.7));
+   else dra('#373c41',null,()=>{ctx.moveTo(-10,-.8);ctx.quadraticCurveTo(0,-2,10,-.8);ctx.lineTo(10,.65);ctx.quadraticCurveTo(0,1.75,-10,.65);ctx.closePath()});
+   ctx.restore();ctx.restore();
  }
  function inset(x,z,heading){
    const size=H<520?88:126,px=H<520?66:14,py=H<520?72:92;
@@ -261,8 +307,8 @@ function install({manager:m,Vector3,geoToWorld,worldToGeo,insideLegacy},app){
      cam.getWorldDirection(ctrl.target).multiplyScalar(Math.min(1750,height/Math.max(.35,Math.sin(pitch*rad)))).add(cam.position);
      if(!paint)return;
      inset(x,z,heading);
-     // Screen-only position symbol, not another object in the 3D streets.
-     airplane(width*.50,H*.60,(heading-yaw)*rad,H<520?13:16);
+     const r=clamp(Math.min(width,H)*.00238,.64,1.44);
+     flightCraft(width*.50,H*(H<520?.52:.58),(heading-yaw)*rad,r,now,mode==='play');
      $('orientation').textContent=String((Math.round(yaw)%360+360)%360).padStart(3,'0')+'° · 俯角 '+Math.round(pitch)+'°';
      $('meters').textContent=fmt(d)+' / '+fmt(total);
      $('progress').value=Math.round(10000*d/total);

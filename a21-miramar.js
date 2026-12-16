@@ -3,6 +3,20 @@
  * All roofs, heights without survey tags, cladding and wheel placement are visual estimates. */
 (() => {
 'use strict';
+const wheelSource='https://www.travel.taipei/zh-tw/media/audio-guide/details/209/';
+const diameterSource='https://www.travel.taipei/file/1761/#page=38';
+const metroSource='https://web.metro.taipei/img/ALL/INFOPDF/022.pdf#page=1';
+const mallSource='https://funpass.travel.taipei/store/info/pe1p';
+const nokeSource='https://noke.jutretail.com.tw/about-noke';
+const specs=Object.freeze({diameter:70,cabins:48,glassFloor:2,centerHeight:65});
+const views=[
+ {id:'miramar-campus',button:'美麗華全景',name:'美麗華百樂園｜百貨、摩天輪與大直街廓',point:[121.55752,25.08366],d:157,approach:[-.83,1.33],targetAbove:22,source:mallSource,note:'美麗華百樂園雙翼、開放中庭、摩天輪與劍南路站同時呈現；保留敬業三路、北安路、文湖線與周邊街廓。外觀材質近似。'},
+ {id:'miramar-wheel-detail',button:'摩天輪近景',name:'美麗華摩天輪｜雙層輪架、48 艙與玻璃底艙',point:[121.5577156,25.082807],d:58,approach:[-.65,1.65],targetAbove:60,source:wheelSource,note:'輪徑 70 公尺，48 個直立的靜態車廂，其中 2 個示意透明地板。輪架、車廂配色和軸心位置為外觀近似，不代表即時運轉。'},
+ {id:'miramar-retail-detail',button:'百貨中庭',name:'美麗華百樂園｜中庭、拱窗與雙翼',point:[121.55737,25.08330],d:48,approach:[-1.43,1.27],targetAbove:15,source:mallSource,note:'補強百貨外牆水平飾帶、拱窗分格、折線屋篷與中庭。屋頂看台和輪架為外觀模型，非室內動線。'},
+ {id:'miramar-br15-detail',button:'劍南路站 BR15',name:'劍南路站 BR15｜站體、敬業三路與 3 號出口方向',point:[121.555647,25.08485],d:68,approach:[-1.23,1.15],targetAbove:10,source:metroSource,note:'補強高架站體屋面接縫、側向站廳與玻璃外觀，既有文湖線軌道與公開出入口保留；不新增推測的出口位置或地下通道。'},
+ {id:'miramar-noke-detail',button:'周邊 NOKE',name:'NOKE 忠泰樂生活｜階梯狀立面與露台',point:[121.55701485,25.08226485],d:52,approach:[-1.04,-1.23],targetAbove:12,source:nokeSource,note:'依館方建築概念補強階梯開口、退縮露台和植栽。保留周邊公車、YouBike、登記停車點與原街道；露台細節示意。'}
+];
+const sources=[{name:'臺北旅遊網｜美麗華摩天輪，48 艙含兩個透明艙',url:wheelSource},{name:'臺北旅遊網｜輪徑資料',url:diameterSource},{name:'北北基好玩卡｜美麗華與劍南路站 3 號出口',url:'https://funpass.travel.taipei/TaipeiFunPASS-admission-instruction.html'},{name:'NOKE 忠泰樂生活｜建築概念',url:nokeSource}];
 const T=2*Math.PI, point=(a,y)=>[a[0],y,a[1]], area=p=>p.reduce((s,a,j)=>s+a[0]*p[(j+1)%p.length][1]-a[1]*p[(j+1)%p.length][0],0);
 function screen(q,p,low,hi,col,band,glass,rows=0,cols=5,inv=false) {
  const dir=(Math.sign(area(p))||1)*(inv?-1:1);
@@ -33,7 +47,16 @@ function line(q,a,b,r,t,n=5){
 }
 function wheel(q,c,g){
  const steel=0xe2e1d6,shadow=0x838c94,axle=0xc1c7c7,cabin=0x547891;
- const at=(x,y,z=0)=>[c[0]+x,g+y,c[1]+z], rim=(i,r=35,z=0)=>at(Math.cos(i*T/48)*r,65+Math.sin(i*T/48)*r,z);
+ const {cabins,diameter,centerHeight}=specs,R=diameter/2;
+ const at=(x,y,z=0)=>[c[0]+x,g+y,c[1]+z],rim=(i,r=R,z=0)=>at(Math.cos(i*T/cabins)*r,centerHeight+Math.sin(i*T/cabins)*r,z);
+ const solid=(x,z,w,d,y,h,color)=>q.solid(color,[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]].map(p=>[c[0]+p[0],c[1]+p[1]]),()=>g+h,()=>g+y);
+ // Roof-level indicative boarding deck and railings outside the cabin sweep.
+ solid(1.8,1.55,30,10.2,25.02,25.62,0x989e9d);
+ for(const z of [-3.15,6.25]){
+  line(q,at(-12.6,26.57,z),at(15.2,26.57,z),.067,steel,5);
+  line(q,at(-12.6,26.09,z),at(15.2,26.09,z),.038,axle,4);
+  for(let k=0;k<14;k++)line(q,at(-12.6+k*2.13,25.55,z),at(-12.6+k*2.13,26.6,z),.049,steel,4);
+ }
  for(const z of [-6.4,1.38]){
   for(const x of[-18,18]){
    const a=at(x,24.75,z),b=at(0,65,z<0?-2.5:2.55);
@@ -43,7 +66,7 @@ function wheel(q,c,g){
        at(-x*(1-j/5),24.75+j*8.05,z+(z<0?3.9:1.17)*j/5),.094,axle,4);
   }
  }
- for(let i=0;i<48;i++){
+ for(let i=0;i<cabins;i++){
   for(const s of[-1,1]){
    line(q,rim(i,35,s*1.05),rim(i+1,35,s*1.05),.285,steel);
    line(q,rim(i,32.75,s),rim(i+1,32.75,s),.127,steel,4);
@@ -54,14 +77,30 @@ function wheel(q,c,g){
    else line(q,rim(i-.5,3,1.62*s),rim(i,32.75,s),.072,shadow,3);
   }
   line(q,rim(i,35,-1.46),rim(i,35,1.46),.103,steel,4);
-  const [x,y,z]=rim(i),pt=(j,v,s)=>[x+Math.cos(j*T/8)*s,y+v,z+Math.sin(j*T/8)*s*.96];
-  const slices=[[-.48,.72],[-.86,1.12],[-2.28,1.1],[-2.81,.73]],shade=[steel,i%24===0?0x9eb4b9:cabin,i%3===0?0x9b5250:0xdee0dc];
-  line(q,[x,y+.05,z],[x,y-.56,z],.128,shadow);
-  for(let j=0;j<8;j++){
-   q.tri(steel,[x,y-.43,z],pt(j,...slices[0]),pt(j+1,...slices[0]));
-   q.tri(shadow,[x,y-2.85,z],pt(j,...slices[3]),pt(j+1,...slices[3]));
-   for(let k=0;k<3;k++)q.quad(shade[k],pt(j,...slices[k]),pt(j+1,...slices[k]),pt(j+1,...slices[k+1]),pt(j,...slices[k+1]),k===1?2:0);
+  // Seat cabins remain upright around the rim; contrast, glazing and door seams use
+  // new facets on each cabin shell, rather than a second volume.
+  const [x,y,z]=rim(i),N=10,transparent=i%24===0;
+  const p=(j,h,w)=>[x+Math.cos(j*T/N)*w,y+h,z+Math.sin(j*T/N)*w*.96];
+  const cabinTrim=transparent?0x9eadae:[0x536f92,0xad6663,0x718c79,0xc5a163][Math.floor(i/12)];
+  const floor=transparent?0xa8c6ca:0x9aa09f;
+  line(q,[x,y+.045,z],[x,y-.61,z],.13,shadow);
+  line(q,[x-.44,y-.56,z],[x+.44,y-.56,z],.095,axle);
+  for(let j=0;j<N;j++){
+    const a=j,b=j+1,k=(j%3===0?.052:.037),U=p(a,-.86,1.11),V=p(b,-.86,1.11),W=p(b,-2.25,1.09),E=p(a,-2.25,1.09);
+    q.tri(steel,[x,y-.43,z],p(a,-.51,.68),p(b,-.51,.68));
+    q.quad(steel,p(a,-.51,.68),p(b,-.51,.68),V,U);
+    q.quad(transparent?0x90bbc5:0x6589a0,U,V,W,E,transparent?91:2);
+    q.quad(cabinTrim,E,W,p(b,-2.77,.74),p(a,-2.77,.74));
+    q.quad(transparent?0x80a2a7:shadow,p(a,-2.77,.74),p(b,-2.77,.74),p(b,-2.83,.68),p(a,-2.83,.68));
+    q.tri(floor,[x,y-2.84,z],p(a,-2.83,.68),p(b,-2.83,.68),transparent?91:0);
+    line(q,U,E,k,steel,4);
+    line(q,E,W,.047,cabinTrim,4);
+    if(j===1||j===6){
+     const pt=(u,h)=>{const P=h?E:U,Q=h?W:V;return P.map((v,j)=>v+(Q[j]-v)*u)};
+     for(const d of [.35,.68])line(q,pt(d,0),pt(d,1),.024,0xaaaead,4);
+    }
   }
+
  }
  line(q,at(0,65,-3.4),at(0,65,3.4),2.5,shadow,24);
  for(const s of [-1,1])for(let i=0;i<24;i++){
@@ -134,6 +173,16 @@ function draw(api,{b,q,ground,groundAt,top,project}){
    const p=(x,y)=>w(-66+(j%2?2.6:-1.8)+x,-4.49,10.8+j*1.73+y);
    for(let i=0;i<12;i++){const a=n=>p(Math.cos(n*T/12)*.94,Math.sin(n*T/12)*.94);q.tri(circles[j%4],p(0,0),a(i),a(i+1))}
   }
+  // Glazing strips stay on the measured-to-fit render facade; dimensions are approximate.
+  for(let j=1;j<7;j++){
+   const z=center-9+j*2.7,upper=cy+Math.sqrt(Math.max(0,100-(z-center)**2))*1.3;
+   line(q,w(3.59,z,12.2),w(3.59,z,upper-.13),.056,0xadb4b3,4);
+  }
+  for(let j=0;j<5;j++){
+   const y=13.0+j*2.78,start=y<=cy?10:Math.sqrt(Math.max(0,100-((y-cy)/1.3)**2));
+   line(q,w(3.57,center-start+.14,y),w(3.57,center+start-.14,y),.061,0x889599,4);
+  }
+  if(!b.wheel?.every(Number.isFinite))return true;
   wheel(q,project(b.wheel),g);return true;
  }
  if(kind==='mr-station'){
@@ -154,7 +203,8 @@ function draw(api,{b,q,ground,groundAt,top,project}){
    }
    for(let j=0;j<14;j++){
     const r=k=>k/14*Math.PI,h=k=>15.67+3.9*Math.sin(r(k)),p=(k,s)=>w(-210.5+s*.952-3.9*Math.cos(r(k)),-227+s*.305+12.4*Math.cos(r(k)),h(k));
-    q.quad(j%7===3?0xc3d7db:0xf0f0ec,p(j,-10),p(j,10),p(j+1,10),p(j+1,-10));
+    q.quad(j%7===3?0xc3d7db:j%2?0xe6e8e6:0xf0f0ec,p(j,-10),p(j,10),p(j+1,10),p(j+1,-10));
+    if(j>0)line(q,p(j,-10),p(j,10),.082,0xa9b5b9,4);
    }
    return true;
  }
@@ -189,6 +239,33 @@ function draw(api,{b,q,ground,groundAt,top,project}){
     }
    }
    return true;
+ }
+ if(kind==='mr-noke'&&b.p.length===4){
+  // Upper-floor corner relief sits wholly inside the same mapped exterior ring.
+  const mix=(a,b,t)=>a.map((u,i)=>u+(b[i]-u)*t);
+  const qpt=(x,z)=>mix(mix(b.p[1],b.p[0],x),mix(b.p[2],b.p[3],x),z);
+  const n=b.levels,F=b.height/n;
+  const facade=0xb9b7ae,cap=0x96948b,band=0xc8c8c0,wind=0x53676a;
+  for(let k=0;k<n;k++){
+   const l=g+k*F,h=g+(k+1)*F,depth=k===0?0:.028+Math.max(0,k-1)*.038,width=k===0?0:.1+k*.045;
+   const pts=k?[[width,0],[1,0],[1,1],[0,1],[0,depth],[width,depth]].map(([x,z])=>qpt(x,z)):b.p;
+   standard(pts,k?l:foot,h,facade,cap,band,wind,1,k?3.65:4.1);
+   if(!k)continue;
+   const A=qpt(0,0),B=qpt(width,0),C=qpt(width,depth),E=qpt(0,depth);
+   const fence=(a,b)=>{line(q,point(a,l+.95),point(b,l+.95),.037,0x889491,5);
+    const len=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.ceil(len/2.15));
+    for(let j=0;j<=m;j++){const t=mix(a,b,j/m);line(q,point(t,l+.04),point(t,l+1),.031,0xaab6b6,4)}
+   };
+   q.quad(0xaead9b,point(A,l+.022),point(B,l+.022),point(C,l+.022),point(E,l+.022));
+   fence(A,B);fence(A,E);
+   for(let j=0;j<Math.min(5,k+2);j++){
+    const a=(j+.28)*width/Math.min(5,k+2),c=(j+.8)*width/Math.min(5,k+2);
+    const r=[[a,.35*depth],[c,.35*depth],[c,.76*depth],[a,.76*depth]].map(([x,z])=>qpt(x,z));
+    q.solid(0x77847c,r,()=>l+.38,()=>l+.03);
+    q.polygon(j%2?0x718667:0x65805d,r,[],()=>l+.51);
+   }
+  }
+  return true;
  }
  const school=kind==='mr-school',res=kind==='mr-tower',retail=kind==='mr-noke';
  standard(b.p,foot,top,wall,roof,trim,glass,b.levels,retail?-1:school?3.93:3.15,b.holes);
@@ -261,4 +338,4 @@ function landscape(api,{q,height,project,D}){
   }
  }
 }
-globalThis.A21Miramar={draw,landscape};})();
+globalThis.A21Miramar={draw,landscape,wheel,views,sources,specs};})();

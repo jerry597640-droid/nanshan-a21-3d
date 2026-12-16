@@ -498,7 +498,7 @@ window.installA21Nation=(api)=>{
        else if(q.has('north')&&north){north.focus(q.get('north'));nation.open=false}
        else if(q.has('nccu')&&nccu){nccu.focus(q.get('nccu'));nation.open=false}
        else if(q.has('minsheng')&&minsheng){minsheng.focus(q.get('minsheng'));nation.open=false}
-       else if(q.has('miramar')&&miramar){miramar.focus(q.get('miramar'));nation.open=false}
+       else if(q.has('miramar')&&miramar){const id=q.get('miramar');miramar.focus(id);if(!id.startsWith('miramar-'))nation.open=false}
        else if(q.has('tc7')&&tc7){tc7.focus(q.get('tc7'));nation.open=false}
        else if(q.has('sci')&&sci){sci.focus(q.get('sci'));nation.open=false}
        else if(q.has('wanhua')&&wanhua){wanhua.focus(q.get('wanhua'));nation.open=false}
