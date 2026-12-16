@@ -46,36 +46,36 @@ globalThis.A21DomeHero=function(api,{b,q,ground,groundAt,project}){
     pos=mid(apex,seat[i],s);
    return V(pos,H-(H-rim[i])*drop+lift)
   };
-  const raise=(p,y)=>[p[0],p[1]+y,p[2]],panels=[0xd4d8da,0xd5d9db,0xd9ddde,0xd5d9db];
-  // Raised standing seams and short staggered panel joints sit on the
-  // triangles of the existing roof, not on a second curved shell.
+  const raise=(p,y)=>[p[0],p[1]+y,p[2]],panels=[0xbec6ca,0xc3cacf,0xc7ced1,0xc5cbce];
+  // Standing ribs and staggered end laps follow the same triangulated
+  // envelope as the host surface. Matte titanium, not chrome. The panel
+  // pattern is a visual approximation; it is not a shop drawing.
   const on=(A,B,D,E,u,v,y)=>raise(A.map((n,i)=>u>=v?n*(1-u)+B[i]*(u-v)+E[i]*v:n*(1-v)+E[i]*u+D[i]*(v-u)),y);
   const joint=(a,b,d,e,u,v,l,h,col,y)=>Q(col,on(a,b,d,e,u,l,y),on(a,b,d,e,v,l,y),on(a,b,d,e,v,h,y),on(a,b,d,e,u,h,y));
-  // Vary the seam contrast slightly without random colours or textures.
   for(let i=0;i<N;i++){
    const j=(i+1)%N;
    for(let k=1;k<=steps;k++){
     const t=k/steps,s=(k-1)/steps,A=shell(i,s),B=shell(j,s),D=shell(i,t),E=shell(j,t);
-    const tint=panels[(Math.floor((i+1)/3)+Math.floor(k/6))%4];
-    if(k===1)q.tri(tint,crown,E,D,2);else Q(tint,A,B,E,D,2);
-    if(k>2&&i%2===0){
-     const w=.13/(Math.max(.27,t)*5.7);
-     Q(wall,raise(A,.065),raise(mid(A,B,w),.065),raise(mid(D,E,w),.065),raise(D,.065))
-    }
-    if(k>=4){
-     const u=.33+(i%2)*.017,v=.67+(i%2)*.017,w=.009/Math.max(t,.23);
-     for(const x of [u,v]){
-      for(const [lo,hi] of [[.047,x-.025],[x+.025,.953]]){
-       joint(A,B,D,E,x-w,x+w,lo,hi,0xaeb7ba,.076);
-       joint(A,B,D,E,x+w,x+2.02*w,lo,hi,0xe3e6e4,.098);
-      }
+    const tint=panels[(i+Math.floor(k/4)+(i%3))%4];
+    if(k===1)q.tri(tint,crown,E,D);else Q(tint,A,B,E,D);
+    if(k<3)continue;
+    // Break each longitudinal flange at the diagonal of its roof facet
+    // to keep both bright and shaded folds seated on the curved surface.
+    for(const u of [.003,.34,.67]){
+     const w=.0095/Math.max(.24,t),cut=Math.max(.028,u);
+     for(const [lo,hi] of [[.008,cut],[cut,.992]]){
+      if(hi-lo<.018)continue;
+      joint(A,B,D,E,u,u+w,lo,hi,k%2===0?0xe2e7e8:0x9dabb1,.066);
+      if(k>steps-4&&i%2===0)joint(A,B,D,E,u+w,u+2*w,lo,hi,0x96a3aa,.047);
      }
-     const y=.47+(i%3)*.139;
-     if(k%2===0) joint(A,B,D,E,.055,.30,y,y+.014,0xbac1c2,.064);
-     else joint(A,B,D,E,.70,.955,y,y+.014,0xbac1c2,.064);
     }
-    if(k%3===0){
-     Q(wall,raise(mid(A,D,.985),.055),raise(mid(B,E,.985),.055),raise(E,.055),raise(D,.055))
+    if(k>4){
+     // Alternating end laps instead of full-width dark lines.
+     const weave=[.22,.42,.67];
+     for(const n of [(k+i)%3]){
+      const l=n*.333+.022,h=(n+1)*.333-.014,v=weave[(n+i+k)%3];
+      joint(A,B,D,E,l,h,v-.009,v+.009,0xa3afb5,.040);
+     }
     }
    }
   }
@@ -111,6 +111,15 @@ globalThis.A21DomeHero=function(api,{b,q,ground,groundAt,project}){
    band(steel,6.4,10.6,0,0,1,2);band(wall,7.35,7.92,.15);
    band(porcelain,9.1,10.65,.22);
    for(const u of [0,.5])band(silver,6.4,9.2,.18,u,u+.035);
+   // Glazed circulation ribbon: slender extruded reveals, recessed panes,
+   // and an underside seam below the sill keep the deck readable close up.
+   const u=i%2?.39:.14;
+   for(const a of [u,u+.22]){
+    band(0x8798a0,7.98,9.04,.062,a,a+.014,2);
+    band(0x364753,8.25,8.29,.075,a+.017,a+.207);
+   }
+   band(0x384654,6.94,7.04,.125,.04,.96);
+   band(0xd0d6d7,7.04,7.10,.133,.04,.96);
    const glazing=r>17.9||seat[i][1]-C[1]<-50;
    Q(glazing?(i%4?glass:steel):alum,v(0,10.6),v(1,10.6),bpr,apr,2);
    const rib=(f,g,h,k,w,d,col)=>Q(col,v(f,h-w,d),v(g,k-w,d),v(g,k+w,d),v(f,h+w,d));

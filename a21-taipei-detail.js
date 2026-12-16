@@ -70,12 +70,58 @@ function install(api,go){
    }
    const u0=l+w*.12,u1=r-w*.12,v0=b+d*.12,v1=t-d*.12;
    prism(l,b,r,t,5.15,4.92,0);prism(u0,v0,u1,v1,a.h,5.12,1);
-   function level(A,B,C,E,y){return [at(A,y,B),at(C,y,B),at(C,y,E),at(A,y,E)]}
-   const loops=[level(l-.25,b-.25,r+.25,t+.25,a.h-.05),level(u0,v0,u1,v1,a.h+.46),level(l+w*.23,b+d*.24,r-w*.23,t-d*.24,a.h+1.9),level(l+w*.265,b+d*.46,r-w*.265,t-d*.46,a.top-.24)];
-   for(let j=1;j<loops.length;j++)for(let i=0;i<4;i++)quad(loops[j-1][i],loops[j-1][(i+1)%4],loops[j][(i+1)%4],loops[j][i],2);
-   quad(...loops.at(-1),2);prism(l+w*.25,b+d*.49,r-w*.25,t-d*.49,a.top,a.top-.31,5);
-   quad(at(mid-1.1,5.24,v0-.03),at(mid+1.1,5.24,v0-.03),at(mid+1.1,6.05,v0-.03),at(mid-1.1,6.05,v0-.03),3);
-   quad(at(mid-.95,5.35,v0-.05),at(mid+.95,5.35,v0-.05),at(mid+.95,5.94,v0-.05),at(mid-.95,5.94,v0-.05),4);
+   // BOCH describes the single-eave hip-and-gable roof and sharply lifted swallowtail ridge.
+   // End lift and subdivisions are interpretive; the original low-body, footprint and ground remain.
+   const rows=[[l-.33,b-.30,r+.33,t+.30,a.h-.07,.26],[u0-.22,v0-.28,u1+.22,v1+.28,a.h+.41,.23],
+    [l+w*.205,b+d*.25,r-w*.205,t-d*.25,a.h+1.77,.12],[l+w*.245,b+d*.475,r-w*.245,t-d*.475,a.top-.59,.29]];
+   const interp=(a,b,t)=>a+(b-a)*t;
+   function R(row,face,q){
+    const [A,B,C,D,y,k]=rows[row];
+    const end=Math.abs(q*2-1)**4;
+    if(face===0)return at(interp(A,C,q),y+k*end,B);
+    if(face===1)return at(C,y+k,D+(B-D)*(1-q));
+    if(face===2)return at(interp(C,A,q),y+k*end,D);
+    return at(A,y+k,interp(D,B,q));
+   }
+   for(let face=0;face<4;face++)for(let i=0;i<(face%2?10:34);i++){
+    const n=face%2?10:34,q=i/n,Q=(i+1)/n;
+    for(let row=0;row<rows.length-1;row++)quad(R(row,face,q),R(row,face,Q),R(row+1,face,Q),R(row+1,face,q),2);
+   }
+   quad(R(3,0,0),R(3,0,1),R(3,2,0),R(3,2,1),2);
+   const [A,B,C,D,y]=rows.at(-1),z=(B+D)/2;
+   for(let i=0;i<30;i++){
+    const q=i/30,Q=(i+1)/30;
+    const Y=k=>y+.125+.44*(Math.abs(2*k-1)**6);
+    for(const s of [-1,1])quad(at(interp(A,C,q),Y(q)-.19,z+s*.115),at(interp(A,C,Q),Y(Q)-.19,z+s*.115),at(interp(A,C,Q),Y(Q),z+s*.042),at(interp(A,C,q),Y(q),z+s*.042),5);
+    quad(at(interp(A,C,q),Y(q),z-.042),at(interp(A,C,Q),Y(Q),z-.042),at(interp(A,C,Q),Y(Q),z+.042),at(interp(A,C,q),Y(q),z+.042),5);
+   }
+   for(const z of [b-.032,t+.032])for(let j=0;j<17;j++){
+    const r0=archR+.02,r1=archR+.42;
+    const V=(q,r)=>at(mid+Math.cos(q)*r,bottom+Math.sin(q)*(r*.76),z);
+    const q=(j+.033)*Math.PI/17,Q=(j+.966)*Math.PI/17;
+    quad(V(q,r0),V(Q,r0),V(Q,r1),V(q,r1),j===8?3:0);
+   }
+   // North-facing public stone tablet; only the public inscription is textured.
+   if(api.CanvasTexture){
+    const c=document.createElement('canvas');c.width=512;c.height=192;const ctx=c.getContext('2d');
+    if(ctx){
+     ctx.fillStyle='#6b6a61';ctx.fillRect(0,0,512,192);
+     ctx.strokeStyle='#a5a397';ctx.lineWidth=7;ctx.strokeRect(12,12,488,168);
+     ctx.strokeStyle='#888578';ctx.lineWidth=3;ctx.strokeRect(24,24,464,144);
+     ctx.font='700 91px "Noto Serif TC","PMingLiU",serif';ctx.fillStyle='#d6ceb1';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('門 恩 承',256,97);
+     const gg=new api.BufferGeometry(),q=[at(mid-1.10,5.24,v0-.057),at(mid+1.10,5.24,v0-.057),at(mid+1.10,6.08,v0-.057),at(mid-1.10,6.08,v0-.057)];
+     const A=[0,1,2,0,2,3];gg.setAttribute('position',new api.Float32BufferAttribute(A.flatMap(i=>q[i]),3));
+     gg.setAttribute('uv',new api.Float32BufferAttribute([1,0,0,0,0,1,1,0,0,1,1,1],2));gg.computeVertexNormals();gg.computeBoundingSphere();
+     const tx=new api.CanvasTexture(c);tx.colorSpace=api.SRGBColorSpace||'srgb';
+     const panel=new api.Mesh(gg,new api.MeshBasicMaterial({map:tx,side:2,toneMapped:false}));panel.name='北門｜石額 承恩門（示意）';g.add(panel);
+    }
+   }else{
+    rectGateTablet();
+   }
+   function rectGateTablet(){
+    quad(at(mid-1.1,5.24,v0-.03),at(mid+1.1,5.24,v0-.03),at(mid+1.1,6.05,v0-.03),at(mid-1.1,6.05,v0-.03),3);
+    quad(at(mid-.95,5.35,v0-.05),at(mid+.95,5.35,v0-.05),at(mid+.95,5.94,v0-.05),at(mid-.95,5.94,v0-.05),4);
+   }
    for(const z of [v0-.02,v1+.02]){
     for(const q of [-.22,.22]){
      const x=mid+w*q;
@@ -131,6 +177,29 @@ function install(api,go){
      continue
     }
     if(style==='post'){
+     // From the existing outward wall normals, detail only long exposed west / north frontages.
+     // Projection intentionally limited to 0.45 m; generic shape, no invented porch/road geometry.
+     if(len>9&&(ex<-.55||ez<-.55)){
+      function relief(s,w,low,high,z0,z1,k){
+       quad(p(s,low,z1),p(s+w,low,z1),p(s+w,high,z1),p(s,high,z1),k);
+       quad(p(s,low,z0),p(s,low,z1),p(s,high,z1),p(s,high,z0),k);
+       quad(p(s+w,low,z1),p(s+w,low,z0),p(s+w,high,z0),p(s+w,high,z1),k);
+       quad(p(s,high,z0),p(s+w,high,z0),p(s+w,high,z1),p(s,high,z1),k);
+      }
+      const N=Math.max(2,Math.round(len/5));
+      for(let j=1;j<N;j++){
+       const x=j*len/N;
+       relief(x-.19,.38,4.81,18.47,.176,.294,1);
+       relief(x-.36,.72,4.57,4.88,.18,.378,3);
+       relief(x-.28,.56,4.88,5.13,.20,.351,3);
+       relief(x-.32,.64,17.93,18.20,.24,.365,3);
+       relief(x-.42,.84,18.19,18.44,.21,.424,3);
+       relief(x-.49,.98,18.42,18.57,.197,.447,3);
+      }
+      for(const [Y,H,z] of [[5.51,.11,.292],[14.93,.17,.301],[18.67,.23,.36],[18.93,.14,.439]]){
+       relief(.18,len-.36,Y,Y+H,.035,z,3);
+      }
+     }
      rect(0,4.04,len,.36,3,.17);
      if(len>5){for(let k=0;k<Math.round(len/5);k++){
       const count=Math.round(len/5), mid=len*(k+.5)/count, pw=Math.min(2.65,len/count*.69);
@@ -185,6 +254,7 @@ function install(api,go){
       for(const a of [.35,.69])rect(mid-w*.49,y+h*a,w*.98,.065,5,.135);
       if(style==='post')for(const a of [-.29,.29])rect(mid+w*a-.032,y,.064,h,5,.135)
      }
+     if(style==='post'){rect(mid-w*.68,y-.209,w*1.36,.137,3,.221);quad(p(mid-w*.68,y-.072,.083),p(mid+w*.68,y-.072,.083),p(mid+w*.68,y-.072,.221),p(mid-w*.68,y-.072,.221),3);}
      if(style==='moca'||style==='spot')rect(mid-w*.62,y-.19,w*1.24,.105,3,.15)
     }
     if(style==='spot'&&len>4&&ex<-.8&&!spotArc){

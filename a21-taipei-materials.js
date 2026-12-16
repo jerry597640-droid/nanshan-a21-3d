@@ -23,8 +23,8 @@
  };
  const refs={
   station:{photo:'https://tip.railway.gov.tw/tra-tip-web/tip/file/c2a1ae72-d5d5-4fa0-b1b9-db1a0520fee2#page=41',text:'磚紅陶瓦｜臺鐵年鑑確認翻修後採陶瓦；模型保留原站屋頂形狀。',uncertainty:'陶瓦色依公開參考作視覺近似，非現場色票。',colors:[['陶瓦',0xb74c30]]},
-  beimen:{photo:'https://www.travel.taipei/zh-tw/attraction/details/88',text:'灰安山岩臺座、紅磚城樓、深灰瓦面與磚紅屋脊；圓拱上方保留額匾。',uncertainty:'石縫、磚縫與瓦色為模型示意，不是修復紀錄。',colors:[['安山岩',tones.gate[0]],['紅磚',tones.gate[1]],['屋瓦',tones.gate[2]]]},
-  post:{photo:'https://www.post.gov.tw/post/internet/Q_localpost/index.jsp?ID=12010201',text:'現況日景為灰基座、暖灰米褐立面、深框窗與直向柱列。依日景做矩形主入口；側翼拱口不套用歷史長廊。',uncertainty:'後側與屋面材色未逐面確認，維持中性色。',colors:[['灰基座',tones.post[0]],['暖灰米褐牆',tones.post[1]],['深色窗框',tones.post[5]]]},
+  beimen:{photo:'https://tcmb.culture.tw/zh-tw/detail?id=19980903000001&indexCode=BOCH_CountryCulture_11',text:'安山岩石座與拱券、紅磚城樓、單簷歇山燕尾與石額；屋面、雕刻與石縫為示意。',uncertainty:'石縫、磚縫與瓦色為模型示意，不是修復紀錄。',colors:[['安山岩',tones.gate[0]],['紅磚',tones.gate[1]],['屋瓦',tones.gate[2]]]},
+  post:{photo:'https://tcmb.culture.tw/zh-tw/detail?id=299927&indexCode=Culture_Object',text:'延伸既有暖灰米褐立面，補主街側凸柱、柱頭、線腳與窗台深度；不重建後側都更量體。',uncertainty:'後側與屋面材色未逐面確認，維持中性色。',colors:[['灰基座',tones.post[0]],['暖灰米褐牆',tones.post[1]],['深色窗框',tones.post[5]]]},
   moca:{photo:'https://www.moca.taipei/upload/2025_03_273/20250327172530fflkujurc1.png',text:'紅磚、灰黑色瓦、淺色入口拱框與細長窗比例；柱帶及入口輪廓按館方照片簡化。',uncertainty:'窗扇數、磚縫和入口轉角不是精測。',colors:[['紅磚',tones.moca[1]],['灰黑瓦',tones.moca[2]],['淺色飾帶',tones.moca[3]]]},
   spot:{photo:'https://culture.gov.taipei/cp.aspx?n=0F9F54FC659C9D08',text:'白色洋式外牆、深色木框、灰基座；庭院側保留柱廊、兩個拱口和樓上欄杆。',uncertainty:'看不清楚的背側與屋面材色維持中性示意。',colors:[['白色牆',tones.spot[1]],['木框',tones.spot[5]],['灰基座',tones.spot[0]]]},
  };

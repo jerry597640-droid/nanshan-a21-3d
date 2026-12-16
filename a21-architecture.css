@@ -1,0 +1,27 @@
+#a21-arch-open{padding:.62rem .7rem;border:1px solid #f2d29f;border-radius:.65rem;background:#24404b;color:#ffe2ac;font:650 13px system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 2px 10px #0006;touch-action:manipulation}
+@media(max-width:540px){#model-data-nav>a[href='./taipei-buildings.html']{display:none}}
+#a21-arch-dialog{background:#10262f;color:#f2f5ee;border:1px solid #547482;border-radius:20px;padding:0;width:min(680px,calc(100% - 26px));max-width:calc(100% - 26px);height:min(710px,calc(100dvh - 28px));max-height:calc(100dvh - 28px);overflow:hidden;box-shadow:0 19px 75px #001018c9;font:14px system-ui,sans-serif}
+#a21-arch-dialog[open]{display:flex;flex-direction:column}
+#a21-arch-dialog::backdrop{background:#061920a6}
+.a21-arch-head{background:#193b46;padding:19px 22px 15px;display:flex;gap:15px;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #416572}
+.a21-arch-head h2{margin:4px 0 6px;font-size:clamp(21px,4.8vw,29px);line-height:1.20;letter-spacing:.04em}
+.a21-arch-head p{margin:0;color:#d5e4e1}
+.a21-arch-head .a21-arch-index{font-size:12px;font-weight:700;letter-spacing:.14em;color:#ffd794}
+#a21-arch-dialog button,#a21-arch-dialog select{color:#eaf5f2;background:#174351;border:1px solid #547489;border-radius:8px;padding:4px 9px;min-height:36px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#a21-arch-dialog button[aria-pressed=true]{background:#f8d598;color:#222d30;border-color:#ffd38a}
+#a21-arch-dialog #a21-arch-close{flex:none;font-size:25px;width:40px;height:40px;padding:0;line-height:1}
+#a21-arch-dialog :is(button,a,select):focus-visible,#a21-arch-open:focus-visible{outline:3px solid #fbca7c;outline-offset:2px}
+.a21-arch-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:11px 20px 10px;border-bottom:1px solid #385c66}
+.a21-arch-tools>div{display:flex;flex-wrap:wrap;gap:5px}
+.a21-arch-tools label{color:#c5dfda;display:flex;gap:6px;align-items:center;font-size:12px}
+.a21-arch-body{min-height:0;flex:1 1 auto;overflow:auto;padding:0 20px 14px;overscroll-behavior:contain}
+#a21-arch-summary{margin:10px 0 8px;color:#a8d2d2;font-size:12px}
+#a21-arch-list{list-style:none;margin:0;padding:2px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#a21-arch-list a{box-sizing:border-box;height:100%;min-height:81px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:#f0f8f5;background:#173441;border:1px solid #385c68;border-radius:11px;padding:10px 12px;line-height:1.35}
+#a21-arch-list a:hover{background:#205365}
+#a21-arch-list a span{font-size:12px;color:#c0d9dd}
+#a21-arch-list a .a21-arch-tag{font-size:11px;letter-spacing:.035em;color:#ffd89f}
+#a21-arch-list a strong{font-size:15px;font-weight:680;overflow-wrap:anywhere}
+#a21-arch-dialog footer{padding:9px 20px 13px;border-top:1px solid #385c66;color:#c4d8d9;font-size:11px}
+@media(max-width:420px){#a21-arch-list{grid-template-columns:minmax(0,1fr)}.a21-arch-head,.a21-arch-tools{padding-inline:13px}.a21-arch-body,#a21-arch-dialog footer{padding-inline:13px}.a21-arch-tools{gap:7px}.a21-arch-head p{font-size:12px}}
+#a21-arch-dialog footer a{color:#b8e6ee;display:inline-block;margin-inline-start:.65em}

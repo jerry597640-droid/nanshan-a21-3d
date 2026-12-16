@@ -6,13 +6,14 @@
 const atlas={
  tpac:['臺北表演藝術中心',162,18,[1.17,.47],'北藝核心玻璃立方、東側銀色懸臂球劇場，以及南、北兩個不同的懸挑劇場。26 公尺是 Arup 記載的懸臂伸出尺度，不是球直徑。'],
  moon:['農禪寺水月道場',104,5,[.56,1.15],'80 公尺荷花池、兩側清水模、金色垂直帷幕及玻璃纖維混凝土鏤空長廊。鏤孔示意、不複製經文。'],
- beitou:['臺北市立圖書館北投分館',72,4,[-.50,.97],'地上二層木構外廊、深遮陽與生態斜屋頂，保留北投公園及隔鄰溫泉博物館。'],
+ beitou:['臺北市立圖書館北投分館',68,4,[-.53,-.91],'北投溪側木構外廊與光明路入口。折斜屋頂區分光電板、排水帶及綠屋面；材質、尺寸和分格為外觀示意。'],
  tfam:['臺北市立美術館',153,10,[-.49,-1.09],'高而潘設計，灰白井形管狀懸臂、約 15 公尺挑高玻璃大廳；留下中庭與兩處公開圖資開口。未畫擴建或室內展間。'],
  grand:['圓山大飯店',206,27,[-.64,1.20],'14 層主樓、金瓦曲面重簷、紅色廊柱、入口門樓及後棟屋頂近似。保留車道與停車，不建立任何地下或內部通道。'],
 };
 
 const geo={"tpac":{"origin":[121.5242091,25.0851095],"parts":[{"id":449040993,"rings":[[[121.523738,25.0853518],[121.5237662,25.0851932],[121.5237965,25.0850228],[121.5238318,25.0848239],[121.5240164,25.0848508],[121.5240728,25.0845336],[121.5244984,25.0845957],[121.524442,25.0849129],[121.5245615,25.0849303],[121.5245496,25.0849969],[121.5245948,25.0850081],[121.5246358,25.0850273],[121.5246714,25.0850538],[121.5247002,25.0850864],[121.5247209,25.0851237],[121.5247325,25.0851641],[121.5247347,25.0852058],[121.5247272,25.085247],[121.5247104,25.0852859],[121.524685,25.0853208],[121.5246522,25.0853501],[121.5246134,25.0853727],[121.5245702,25.0853874],[121.5245247,25.0853936],[121.5244795,25.0853913],[121.5244676,25.0854582],[121.5242628,25.0854283],[121.5242186,25.0856769],[121.5240119,25.0856468],[121.5238981,25.0856302],[121.5239423,25.0853816],[121.5239225,25.0853787],[121.523738,25.0853518]]],"origin":[5.5227,-1.4426],"axes":[0.9874015,-0.1582349]}]},"moon":{"origin":[121.4953065,25.1229417],"parts":[{"id":499643791,"rings":[[[121.4951558,25.1227297],[121.4954539,25.1227277],[121.4954572,25.1231537],[121.4951592,25.1231556],[121.4951558,25.1227297]]],"origin":[-0.0,0.0047],"axes":[0.9999751,0.007053]},{"id":499643796,"rings":[[[121.4950981,25.1219914],[121.4955059,25.1219911],[121.4955067,25.1227158],[121.4954663,25.1227159],[121.4954663,25.1226472],[121.4951354,25.1226474],[121.4951355,25.1227301],[121.4950988,25.1227301],[121.4950981,25.1219914]]],"origin":[-0.4129,64.3709],"axes":[0.9999996,0.0008628]}]},"beitou":{"origin":[121.5062625,25.1364543],"parts":[{"id":256190306,"rings":[[[121.5059762,25.1364924],[121.5059874,25.1364637],[121.5061486,25.1363814],[121.5061675,25.1363718],[121.5063213,25.1362689],[121.5065262,25.1365779],[121.5060653,25.1365326],[121.5059762,25.1364924]]],"origin":[-1.9678,-7.5846],"axes":[0.8560693,0.516861]}]},"tfam":{"origin":[121.5246372,25.0719999],"parts":[{"id":11736180,"rings":[[[121.5240209,25.071624],[121.5241099,25.0716001],[121.5241113,25.0715997],[121.5241006,25.0715674],[121.5241428,25.071556],[121.5241528,25.0715862],[121.5241691,25.0715817],[121.5241798,25.0715788],[121.5243577,25.0715307],[121.5243625,25.0715349],[121.5244301,25.0714721],[121.5245046,25.0714526],[121.5245219,25.0715071],[121.5245437,25.0715014],[121.5245726,25.0715919],[121.5243934,25.0716388],[121.5243855,25.0716141],[121.5241859,25.0716824],[121.5242264,25.0718193],[121.5243087,25.0718045],[121.5243043,25.0717834],[121.5243865,25.0717621],[121.5243936,25.0717871],[121.5245529,25.0717467],[121.5245179,25.0716274],[121.5249203,25.0715302],[121.5249406,25.0716083],[121.5249592,25.071602],[121.524982,25.0717378],[121.5250563,25.071721],[121.5250742,25.0717858],[121.5250023,25.0718021],[121.525055,25.0719931],[121.5251285,25.0719765],[121.5251475,25.0720455],[121.525078,25.0720612],[121.5251328,25.0722598],[121.5250493,25.0722786],[121.5250269,25.0721974],[121.5249633,25.0722118],[121.5250401,25.0724904],[121.5249994,25.0724997],[121.5250023,25.0725102],[121.524708,25.072577],[121.5247041,25.0725629],[121.5246617,25.0725726],[121.5245877,25.0723061],[121.5245385,25.0723173],[121.5245584,25.0723888],[121.5244654,25.07241],[121.5244116,25.0722163],[121.5243853,25.0722295],[121.5243147,25.0722384],[121.5242649,25.0722526],[121.5242438,25.0721921],[121.5242113,25.0722014],[121.5241999,25.0721688],[121.5242305,25.0721601],[121.5240209,25.071624]],[[121.5242717,25.0719621],[121.5242875,25.0720139],[121.5243603,25.0719972],[121.5243459,25.0719452],[121.5242717,25.0719621]],[[121.5243085,25.0720837],[121.5243294,25.072151],[121.5243986,25.0721353],[121.5243798,25.0720676],[121.5243085,25.0720837]]],"origin":[1.2189,-1.0498],"axes":[0.9580486,0.2866057]}]},"grand":{"origin":[121.5262778,25.0785923],"parts":[{"id":25202548,"rings":[[[121.5256799,25.0785577],[121.5257604,25.0785446],[121.5260043,25.0784616],[121.5259527,25.0783432],[121.5259426,25.0783197],[121.5263188,25.0781821],[121.5263184,25.0782067],[121.5263735,25.0783205],[121.5266204,25.0782328],[121.5266856,25.0781898],[121.5267127,25.0782984],[121.5268353,25.0785912],[121.5269049,25.0786885],[121.5267656,25.0787202],[121.5262375,25.078911],[121.5260023,25.078996],[121.5258947,25.0790551],[121.5258751,25.0789571],[121.5257359,25.078643],[121.5256799,25.0785577]]],"origin":[-1.3934,3.4075],"axes":[0.9289343,0.3702446]},{"id":10098399,"rings":[[[121.5259128,25.0791992],[121.5259436,25.0791964],[121.5260276,25.0791615],[121.5260268,25.0791539],[121.5260353,25.0791483],[121.5260014,25.079066],[121.5259891,25.0790464],[121.5260268,25.0790346],[121.5263195,25.0789222],[121.5263072,25.0788902],[121.5264797,25.0788288],[121.5264944,25.0788622],[121.5266369,25.0788106],[121.5266453,25.0788204],[121.5266669,25.0788134],[121.5266754,25.0788357],[121.5267162,25.0788211],[121.52669,25.078752],[121.5267732,25.0787234],[121.526851,25.0787067],[121.5269103,25.0786948],[121.5269103,25.0786878],[121.5268687,25.0786271],[121.5268963,25.0786191],[121.5269319,25.0787241],[121.5268772,25.0787499],[121.5268849,25.0787848],[121.5268649,25.0787932],[121.5270189,25.0791615],[121.5270466,25.0791532],[121.527079,25.0791364],[121.5270805,25.0791643],[121.5270851,25.0791867],[121.5271269,25.0791805],[121.5271591,25.0791629],[121.5271576,25.0791797],[121.5272069,25.0793066],[121.5272223,25.0793276],[121.5271831,25.0793337],[121.5271545,25.0793471],[121.5271591,25.0793736],[121.5271807,25.0793904],[121.5271468,25.0793959],[121.52725,25.0796234],[121.5273208,25.0795983],[121.5273378,25.0795843],[121.5273393,25.0796052],[121.5273547,25.0796415],[121.5273686,25.0796597],[121.5273455,25.079661],[121.5272762,25.0796876],[121.5275088,25.0802178],[121.5273963,25.0802596],[121.5271822,25.0797615],[121.5271129,25.079781],[121.5269727,25.0794615],[121.5269188,25.0794838],[121.5268987,25.0794922],[121.5268941,25.0794643],[121.5268741,25.0794183],[121.5268556,25.0794043],[121.5268726,25.0793987],[121.5268433,25.0793262],[121.5268279,25.0793318],[121.5268248,25.0793053],[121.5268109,25.079262],[121.5267847,25.0792355],[121.5268371,25.0792341],[121.5268818,25.0792146],[121.5268448,25.0791085],[121.5268279,25.0791127],[121.5268156,25.0790918],[121.5267663,25.0791127],[121.526757,25.0791043],[121.5267231,25.0791113],[121.5267,25.0790513],[121.526546,25.0791085],[121.5265675,25.0791713],[121.5264689,25.0792076],[121.5264412,25.0791434],[121.5262209,25.0792243],[121.5263037,25.0794263],[121.5263141,25.0794371],[121.5262979,25.0794408],[121.5260967,25.0795145],[121.5260592,25.0795278],[121.5260538,25.0795083],[121.5259298,25.0792194],[121.5259128,25.0791992]]],"origin":[46.0513,-112.1249],"axes":[0.91531,0.4027502]},{"id":533223270,"rings":[[[121.5255738,25.0771523],[121.5256182,25.0771353],[121.5257058,25.0771019],[121.5258637,25.0770415],[121.5258705,25.0770594],[121.5257125,25.0771189],[121.525624,25.0771523],[121.5255815,25.0771683],[121.5255738,25.0771523]]],"origin":[-55.9819,164.6893],"axes":[0.9221028,0.3869451]}]}};
 const shades={
+ libraryRim:[0x83705f,.83],libraryRoof:[0x686760,.91],libraryGutter:[0x62615b,.86],libraryShingle:[0x847e70,.9],libraryGreen:[0x758651,.95],libraryGreenLite:[0x81935c,.95],libraryPV:[0x405360,.52],libraryPVLite:[0x506271,.58],libraryPVTrim:[0xa39f90,.67],libraryFoundation:[0x74766c,.96],libraryShadow:[0x594639,.96],librarySoffit:[0x826246,.96],libraryMasonry:[0x686359,.94],libraryTimber:[0x9b6c47,.91],libraryTimberLite:[0xb68c62,.9],librarySlat:[0x615246,.91],libraryWindow:[0x47736f,.60],
  aluminum:[0xbec7cc,.51],silver:[0xd5dade,.43],glass:[0x81a6b2,.33],darkGlass:[0x415a66,.7],shade:[0x364a51,.78],orange:[0xda703a,.83],bronze:[0xa38654,.89],gold:[0xd59b37,.81],tile:[0xd68632,.77],tileRib:[0xab6327,.64],white:[0xeee9df,.91],gray:[0xbbbbb2,.96],stone:[0x92989a,.92],cream:[0xdfd9c7,.96],mortar:[0xc8c6b9,.93],dark:[0x58554a,.94],wood:[0xa47447,.95],woodFace:[0xbd9164,.94],veranda:[0x775c40,.94],roof:[0x768161,.95],grass:[0x657552,.95],pv:[0x384b57,.53],mint:[0x839995,.82],water:[0x8ca9a0,.36],waterEdge:[0xabb8a8,.61],red:[0xaa3439,.72],redLight:[0xbf5050,.75],decor:[0x588689,.62],
 };
 const tau=2*Math.PI, hypot=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]), mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
@@ -182,32 +183,132 @@ function install(api,{go,grade,state}){
   }
  }
  function beitou(a,v,base){
-  const r=v.r, z=(p)=>v.U(p)[1], oriented=[...r];
-  const inset=oriented.map(p=>mix(avg(r),p,.89)),upper=oriented.map(p=>mix(avg(r),p,.975));
-  repose(v,base,a,r,.43,'mortar');a.prism('gray',inset,.43,8.7);
-  bands(a,v,inset,.62,8.52,'darkGlass',2.35,4.16);
-  for(const Y of [.49,4.33,8.57])a.prism('woodFace',upper,Y-.33,Y);
-  const A=Math.sign(r.reduce((s,[x,z],j)=>s+x*r[(j+1)%r.length][1]-z*r[(j+1)%r.length][0],0));
-  for(let i=0;i<upper.length;i++){
-   let p=upper[i],q=upper[(i+1)%upper.length];if(A<0)[p,q]=[q,p];const f=a.facade(p,q),L=f.L;
-   for(let x=.23;x<L-.1;x+=.54){
-    for(const [lo,hi]of [[.52,1.55],[4.36,5.48]])a.beam('woodFace',f.q(x,lo,.035),f.q(x,hi,.035),.066);
-    if(Math.round(x/.54)%3===0)a.beam('wood',f.q(x,.43,.06),f.q(x,9.31,.06),.16)
+  const r=v.r,uv=r.map(v.U),[x0,,x1]=v.box,ctr=avg(r);
+  const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const xs=(l,h,step)=>Array.from({length:Math.ceil((h-l)/step)+1},(_,i)=>lerp(l,h,i/Math.ceil((h-l)/step)));
+  function sideAt(x){
+   const zs=[];
+   for(let i=0;i<uv.length;i++){const [a,z]=uv[i],[b,w]=uv[(i+1)%uv.length];
+    if(Math.abs(b-a)<.001){if(Math.abs(x-a)<.002)zs.push(z,w);continue}
+    if(x>=Math.min(a,b)-.000001&&x<=Math.max(a,b)+.000001)zs.push(lerp(z,w,(x-a)/(b-a)))
    }
-   for(const Y of [1.53,5.47,8.73])a.beam('wood',f.q(0,Y,.033),f.q(L,Y,.033),.12);
+   return [Math.min(...zs),Math.max(...zs)]
   }
-  const roof=r.map(p=>mix(avg(r),p,1.055));
-  const H=(x,z)=>9.6+(v.U([x,z])[1]+19.99)*.092;
-  a.wall('wood',roof,(x,z)=>H(x,z)-.32,H);a.mesh('roof',roof,H);
-  const c=avg(roof),shrink=roof.map(p=>mix(c,p,.82));a.link('dark',roof,(x,z)=>H(x,z)+.065,shrink,(x,z)=>H(x,z)+.093);
-  const region=S(a,v,3,5.5,18.45,16.7);
-  a.mesh('grass',region,(x,z)=>H(x,z)+.074);
-  for(let x=-9;x<1;x+=2.16)for(let z=7;z<15;z+=1.57){
-   const rr=S(a,v,x,z,x+1.9,z+1.34);
-   if(rr.every(p=>inside(p,roof))){
-    a.mesh('pv',rr,(x,z)=>H(x,z)+.16);const [p,q,s,t]=rr;
-    for(let n=0;n<3;n++){const a0=mix(p,t,n/3),b0=mix(q,s,n/3);a.beam('silver',a.v(a0,H(...a0)+.19),a.v(b0,H(...b0)+.19),.018)}
+  const eave=x=>x< -10?lerp(2.58,9.27,(x-x0)/(-10-x0)):lerp(9.27,11.64,(x+10)/(x1+10));
+  const roofY=(x,t)=>{
+   const grade=clamp((x-x0)/13,0,1);
+   return eave(x)+grade*(t<=.41?-1.38*t/.41:-1.38+2.32*(t-.41)/.59);
+  };
+  const RP=(x,t)=>{const [u,w]=sideAt(x);return v.P(x,lerp(u,w,t))};
+  const R=(x,t,dy=0)=>a.v(RP(x,t),roofY(x,t)+dy);
+  const yAt=p=>{const [x,z]=v.U(p),[u,w]=sideAt(x);return roofY(x,clamp((z-u)/Math.max(.0001,w-u),0,1))};
+  const distinct=[...new Set([...uv.map(p=>p[0]),-11,-10,-8,19,...xs(x0,x1,2.25)])].sort((a,b)=>a-b);
+  // Asymmetric fold: the north-facing photovoltaic plane and the larger planted slope
+  // align to the same public outline instead of placing a rectangular green mat on top.
+  for(let i=1;i<distinct.length;i++){
+   const l=distinct[i-1],h=distinct[i];
+   for(const [t,u,k] of [[0,.027,'libraryRim'],[.027,.413,'libraryRoof'],[.413,.467,'libraryGutter'],[.467,.515,'libraryShingle'],[.515,.926,'libraryGreen'],[.926,.978,'libraryShingle'],[.978,1,'libraryRim']]){
+    const mat=k==='libraryGreen'&&(h< -6.5||l>19.0)?'libraryShingle':k;
+    a.quad(mat,R(l,t),R(h,t),R(h,u),R(l,u));
    }
+   for(const t of [0,1]){
+    a.quad('libraryRim',R(l,t,-.24),R(h,t,-.24),R(h,t),R(l,t));
+    a.beam('libraryRim',R(l,t,.051),R(h,t,.051),.064)
+   }
+  }
+  for(const x of [x0,x1]){
+   const T=[0,.41,1];
+   for(let j=1;j<T.length;j++)if(hypot(RP(x,T[j-1]),RP(x,T[j]))>.05)a.quad('libraryRim',R(x,T[j-1],-.24),R(x,T[j],-.24),R(x,T[j]),R(x,T[j-1]));
+  }
+  // Artwork is procedural only; individual panel and turf placement are not survey data.
+  for(let x=-9.2;x+1.49<19.85;x+=1.58){
+   const h=x+1.49;
+   for(const [t,u] of [[.055,.142],[.151,.238],[.247,.334],[.343,.395]]){
+    const [L,W]=sideAt(x);if((W-L)*(u-t)<.57)continue;
+    a.quad('libraryPVTrim',R(x,t,.074),R(h,t,.074),R(h,u,.074),R(x,u,.074));
+    const p=x+.055,q=h-.055,s=t+.003,w=u-.003;
+    a.quad(((Math.round((x+10)/1.58)+Math.round(t*100))%7===0)?'libraryPVLite':'libraryPV',R(p,s,.092),R(q,s,.092),R(q,w,.092),R(p,w,.092));
+    for(let n=1;n<=3;n++)a.beam('libraryPVTrim',R(lerp(p,q,n/4),s,.101),R(lerp(p,q,n/4),w,.101),.013)
+   }
+  }
+  for(let x=-2.4;x<18.3;x+=2.99){
+   const t=.60+.28*(.5+.5*Math.sin(x*1.4)),p=RP(x,t),y=roofY(x,t);
+   const k=Math.sin(8.1*x)>0?'libraryGreenLite':'libraryGreen';
+   a.mesh(k,circle(...p,.27,7),y+.024)
+  }
+  const sky=[RP(10.4,.714),RP(12.34,.712),RP(12.34,.783),RP(10.4,.786)];
+  a.prism('libraryShingle',sky,(x,z)=>yAt([x,z])+.04,(x,z)=>yAt([x,z])+.33,'libraryPVTrim');
+  a.mesh('darkGlass',sky.map(p=>mix(avg(sky),p,.79)),(x,z)=>yAt([x,z])+.35);
+  // The glass line is inset from the upper slabs on the creek side. The west end
+  // stays solid, and the east end is full-height glass with visible wood mullions.
+  const stepIn=(p,d)=>mix(p,ctr,Math.min(.32,d/Math.max(hypot(p,ctr),.1)));
+  const core=r.map(p=>stepIn(p,2.58)), deck=r.map(p=>stepIn(p,.91));
+  const cap=(x,z)=>yAt([x,z])-.251;
+  repose(v,base,a,r,.545,'libraryFoundation');
+  a.wall('libraryShadow',core,.48,cap);
+  const sign=Math.sign(r.reduce((s,[x,z],i)=>s+x*r[(i+1)%r.length][1]-z*r[(i+1)%r.length][0],0));
+  const orient=(r,i)=>sign<0?[r[(i+1)%r.length],r[i]]:[r[i],r[(i+1)%r.length]];
+  const cv=(f,u,y,d)=>f.q(u,y,d);
+  const elevations=[.58,4.14,7.69];
+  function glass(f,l,h,lo,hi,d,wood=true){
+   if(h-l<.08)return;const H=(u,y)=>{const [x,,z]=f.q(u,0,d);return Math.min(y,cap(x,z)-.12)};
+   const L=H(l,hi),R=H(h,hi);
+   if(L<=lo+.16||R<=lo+.16)return;
+   a.quad('libraryWindow',cv(f,l,lo,d),cv(f,h,lo,d),cv(f,h,R,d),cv(f,l,L,d));
+   a.beam('libraryTimber',cv(f,l,lo,d+.024),cv(f,l,L,d+.024),wood?.115:.077);
+   a.beam('libraryTimberLite',cv(f,l,L,d+.025),cv(f,h,R,d+.025),.071);
+   a.beam('libraryTimberLite',cv(f,l,lo+.73,d+.028),cv(f,h,lo+.73,d+.028),.047)
+  }
+  for(let i=0;i<r.length;i++){
+   const [p,q]=orient(core,i),F=a.facade(p,q),s=F.L/Math.max(1,Math.ceil(F.L/1.90));
+   const [b,e]=orient(deck,i),D=a.facade(b,e),isCreek=i===5||i===6,isEntry=i===2||i===3,isEnd=i===4;
+   const masonry=(t)=>{const p=F.q(t,0,0),x=v.U([p[0],p[2]])[0];return x< -8.0||(!isCreek&&!isEntry&&!isEnd)};
+   for(let u=0,j=0;u<F.L-.08;u+=s,j++){
+    const l=u+.075,h=Math.min(u+s-.04,F.L-.013);
+    if(masonry((l+h)/2)){
+     const p=F.q(l,0,.014),q=F.q(h,0,.014),H=Math.min(cap(p[0],p[2]),cap(q[0],q[2]));
+     if(H>.72)F.pan('libraryMasonry',l,h,.63,H,.014);
+     for(let y=1.32;y<H-.14;y+=.83)F.pan('libraryTimber',l-.056,h+.020,y,y+.041,.021);
+     if(i!==0&&j%3===0&&H>3.6)glass(F,l+.18,h-.18,2.34,3.34,.034,false);
+     continue
+    }
+    if(isEnd){
+     glass(F,l,h,.64,11.72,.024);
+     for(const y of [3.93,7.53])if(Math.min(cap(...pXZ(F.q(l,0,.02))),cap(...pXZ(F.q(h,0,.02))))>y+.1)
+      a.beam('libraryTimber',cv(F,l,y,.051),cv(F,h,y,.051),.21);
+    }else for(let j=0;j<elevations.length;j++){
+     if(j===2&&!isCreek)continue;
+     const lo=elevations[j]+.20;
+     glass(F,l,h,lo,lo+2.91,.034)
+    }
+   }
+   if(!isCreek&&!isEntry)continue;
+   const n=Math.max(1,Math.ceil(D.L/2.09));
+   for(let j=0;j<n;j++){
+    const l=j*D.L/n,h=(j+1)*D.L/n;
+    const PL=mix(b,e,j/n),PR=mix(b,e,(j+1)/n),IL=mix(p,q,j/n),IR=mix(p,q,(j+1)/n);
+    const C=[PL,PR,IR,IL],H=Math.min(...C.map(w=>cap(...w)));
+    for(const baseY of (isCreek?[4.10,7.67]:[4.10])){
+     if(H<baseY+1.17)continue;
+     a.prism('librarySoffit',C,baseY-.33,baseY,'libraryTimber');
+     for(const o of [-.20,-.09,.20,.38,.58,.78,1.02])a.beam(o===1.02?'libraryTimberLite':'librarySlat',cv(D,l,baseY+o,.052),cv(D,h,baseY+o,.052),o===1.02?.086:.035);
+     a.beam('libraryTimber',cv(D,l,baseY,.027),cv(D,l,baseY+1.04,.027),.071);
+     // Soffit bays and projecting timber brise-soleil are visible from the park path.
+     if(j%2===0){
+      a.beam('libraryTimber',a.v(IL,baseY-.33),a.v(PL,baseY-.33),.129);
+      const cp=mix(PL,IL,.20);
+      if(H>baseY+1.50)a.beam('libraryTimber',a.v(cp,baseY+.94),a.v(cp,Math.min(H,baseY+3.4)),.167)
+     }
+    }
+   }
+  }
+  function pXZ([x,,z]){return [x,z]}
+  // The south-facing entrance is drawn from the outside only; no route or interior.
+  const entry=[v.P(7.1,13.54),v.P(15.85,13.62),v.P(15.85,17.64),v.P(7.1,17.59)];
+  if(entry.every(p=>inside(p,r))){
+   a.prism('libraryFoundation',entry,.40,.665,'libraryTimber');
+   const canopy=entry.map(p=>mix(avg(entry),p,1.03));a.prism('librarySoffit',canopy,3.64,3.92,'libraryRoof');
+   for(const t of [.08,.39,.72,.94]){const p=mix(entry[2],entry[3],t);a.beam('libraryTimber',a.v(p,.66),a.v(p,3.68),.151)}
   }
  }
  function tfam(a,v,base){
@@ -332,9 +433,20 @@ function install(api,{go,grade,state}){
  for(const [id,[name]] of Object.entries(atlas))select.add(new Option(name,id));
  const title=k=>atlas[k][0]+'｜'+atlas[k][4];
  el('info').textContent=title('tpac');
+ let beitouFocus=null;
  function focus(k='tpac'){
+  beitouFocus=null;
   if(!Object.hasOwn(atlas,k))k='tpac';
-  const [,height,targetAbove,approach]=atlas[k],[lon,lat]=focusLL[k];
+  let [,height,targetAbove,approach]=atlas[k];const [lon,lat]=focusLL[k];
+  if(k==='beitou'){
+   const angle=new URLSearchParams(location.search).get('beitouview');
+   if(angle==='roof'){height=72;targetAbove=5.1;approach=[-.21,-.31]}
+   if(angle==='entry'){height=40;targetAbove=3.9;approach=[.27,1.18]}
+   if(angle==='creek'){height=35;targetAbove=2.45;approach=[-.48,-1.66]}
+   height*=Math.max(1,Math.min(1.82,.87/Math.max(.28,m.camera.aspect)));
+   const [x,z]=api.geoToWorld(lon,lat);
+   beitouFocus={x,z,h:height,t:targetAbove,a:approach,expires:performance.now()+10000};
+  }
   select.value=k;panel.open=true;el('info').textContent=title(k);
   go({lon,lat,height,targetAbove,approach,terrainHint:({tpac:9,moon:5,beitou:55,tfam:7,grand:76})[k]})
  }
@@ -471,13 +583,25 @@ function install(api,{go,grade,state}){
    if(g)root.add(g);if(old!==!!g)rev++
   }
   root.visible=root.children.length>0;
+  if(beitouFocus){
+   const f=beitouFocus,p=m.camera.position,y=ground(f.x,f.z);
+   if(now>f.expires)beitouFocus=null;
+   else if(parts.some(v=>v.key==='beitou'&&v.group)&&Number.isFinite(y)&&
+     Math.hypot(t.x-f.x,t.z-f.z)<.42&&Math.abs((p.y-t.y)-f.h)<.25&&
+     Math.hypot(p.x-t.x-f.h*f.a[0],p.z-t.z-f.h*f.a[1])<1.15){
+    const k=y+f.t-t.y;
+    if(Math.abs(k)>.14){t.y+=k;p.y+=k;m.controls.update()}
+    beitouFocus=null;
+   }
+  }
   syncLegacy(t,force);
   const n=new Set(parts.filter(v=>v.group).map(v=>v.key)).size;
   const msg=(n?'已顯示 '+n+'／5 處近景；原道路、車道與停車照常。':el('on').checked?'請選地標或拉近北區； 原圖照常顯示。':'北區地標細模已關閉。')+(waiting?' '+waiting+' 組等候地形。':'');
   if(msg!==status){status=msg;el('status').textContent=msg}
  }
  const canvas=m.renderer.domElement,ray=new Raycaster();let drag;
- canvas.addEventListener('pointerdown',e=>{if(e.isPrimary!==false)drag=[e.clientX,e.clientY]});
+ canvas.addEventListener('wheel',()=>{beitouFocus=null},{passive:true});
+ canvas.addEventListener('pointerdown',e=>{beitouFocus=null;if(e.isPrimary!==false)drag=[e.clientX,e.clientY]});
  canvas.addEventListener('pointerup',e=>{
   const d=drag;drag=null;if(!root.visible||!d||e.isPrimary===false||Math.hypot(e.clientX-d[0],e.clientY-d[1])>5)return;
   const R=canvas.getBoundingClientRect(),o=[];root.traverseVisible(v=>{if(v.isMesh)o.push(v)});

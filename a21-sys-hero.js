@@ -93,6 +93,25 @@ globalThis.A21SysHero=function(api,{b,q,ground,groundAt,project,rect}){
    }
   }
   block(0,40.52,width+.5,.48,deck+4.11,deck+4.48,cream,s);
+  // Culture Ministry building study shows the 3.45 m south doors and
+  // simple square aluminum window patterns. Keep the recessed wall, but
+  // break up the broad flat glazing with a frame that's legible from the steps.
+  const f=width/n,facade=40.585,doorH=s===0?3.45:3.23;
+  for(let i=0;i<n;i++){
+   const u=-half+i*f+.16,v=u+f-.32,doorW=s===0?.8625:.81;
+   for(const sign of [-1,1]){
+    const a=(u+v)*.5+sign*.48-doorW*.5,d=a+doorW;
+    strip(s,a,d,facade,deck+.05,deck+doorH,0x42565b,2);
+    strip(s,a,a+.06,facade+.035,deck+.05,deck+doorH,0xa59a7c);
+    strip(s,d-.05,d,facade+.035,deck+.05,deck+doorH,0xa59a7c);
+    strip(s,a,d,facade+.035,deck+doorH-.075,deck+doorH,0xc2ac80);
+    strip(s,a,d,facade+.036,deck+.93,deck+1.01,0x999689);
+   }
+   if(s===0)for(let r=0;r<2;r++)for(let j=0;j<3;j++){
+    const x=u+j*(v-u)/3,h=deck+3.48+r*.25;
+    strip(s,x+.018,x+(v-u)/3-.045,facade+.018,h,h+.214,0x647675,2);
+   }
+  }
   for(const side of [-1,1]){
    const end=s===0?17:s===2?28.55:7.5;
    block(side*(49.75+end)/2,49.71,49.75-end,.34,deck,deck+.57,shade,s);
@@ -121,7 +140,21 @@ globalThis.A21SysHero=function(api,{b,q,ground,groundAt,project,rect}){
    }
 
  }
- const eaves=(a,d)=>{skirt(raise(a,.06),raise(d,.06),1.00,stone);skirt(raise(a,.16),raise(d,.16),.165,shade)};
+ const eaves=(a,d)=>{
+  skirt(raise(a,.06),raise(d,.06),1.00,stone);skirt(raise(a,.16),raise(d,.16),.165,shade);
+  // Edge tiles have an actual convex lip and shadowed back, not an orange
+  // stripe painted over the fascia. Fit each bay, including the rising hip.
+  const mid=a.map((v,i)=>(v+d[i])*.5),L=Math.hypot(d[0]-a[0],d[2]-a[2]),nx=(mid[0]-O[0]),nz=(mid[2]-O[1]),D=Math.hypot(nx,nz);
+  if(L<.12||!D)return;
+  const count=Math.max(1,Math.round(L/.72));
+  for(let j=0;j<count;j++){
+   const u=(j+.5)/count,w=.377/count;
+   const tip=(k,o,y)=>[a[0]+(d[0]-a[0])*k+o*nx/D,a[1]+(d[1]-a[1])*k+y,a[2]+(d[2]-a[2])*k+o*nz/D];
+   const p=tip(u-w,.065,-.041),c=tip(u,.084,.1),r=tip(u+w,.065,-.041),x=tip(u,-.14,.061);
+   q.tri(0xd99121,p,r,c);
+   q.tri(0xf0ae36,p,c,x);q.tri(0xe2a126,c,r,x);
+  }
+ };
  const N=12;
  for(let s=0;s<4;s++){
   for(let j=0;j<N;j++){
@@ -208,6 +241,17 @@ globalThis.A21SysHero=function(api,{b,q,ground,groundAt,project,rect}){
   block(x,53.29,.75,2.85,18.15,18.94,cream);
  }
  block(0,52.75,28.9,.78,16.73,17.55,light);
+ // Shallow ruyi-inspired relief on the outer face of the south lintel.
+ // A simplified twin-scroll silhouette, not a tracing or image texture.
+ const scroll=(x,z,h,w)=>{
+  const samples=[[-1,-.55],[-.91,-.18],[-.78,.22],[-.56,.62],[-.30,.48],[0,.13],[.30,.48],[.56,.62],[.78,.22],[.91,-.18],[1,-.55]];
+  const at=(p,y)=>V(x+p[0]*w,z,h+p[1]*.46+y);
+  for(let j=0;j<samples.length-1;j++){
+   q.quad(0xcfc7b5,at(samples[j],-.08),at(samples[j+1],-.08),at(samples[j+1],.092),at(samples[j],.092));
+   q.quad(0xece4cf,at(samples[j],.092),at(samples[j+1],.092),at(samples[j+1],.132),at(samples[j],.132));
+  }
+ };
+ for(const x of [-9.55,0,9.55])scroll(x,53.151,17.10,1.89);
  block(0,53.05,6.06,.32,17.58,19.16,0x182654);
  // Original single-line lettering on the five-character right-to-left tablet.
  const letters=[
