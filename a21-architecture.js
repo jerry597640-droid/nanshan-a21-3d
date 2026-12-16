@@ -1,6 +1,7 @@
 // A21 quick catalog. Routes point to the existing map and request only the target Taipei zone.
 const rows=[
  ['important','east','臺北 101、南山廣場','信義天際線、世貿街廓與周邊步道','tpeastland=one'],
+ ['important','east','松山車站','臺鐵、捷運、CITYLINK、慈祐宮與饒河街','tpsongshan=overview'],
  ['important','west','臺北車站','站房、市民大道與公開捷運出入口','taipei=station'],
  ['important','east','臺北大巨蛋','園區入口、屋頂及忠孝東路街廓','dome=dome-campus-overview'],
  ['important','north','臺北表演藝術中心','銀色球劇場、矩形劇院與劍潭站周邊','tpnorthland=tpac'],
