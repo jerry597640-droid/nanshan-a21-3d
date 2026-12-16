@@ -137,7 +137,7 @@
   const badge=document.createElement('button');badge.type='button';badge.id='tpcompal-toggle';badge.hidden=true;
   badge.style.cssText='position:fixed;z-index:21;left:50%;transform:translateX(-50%);top:max(env(safe-area-inset-top),72px);width:max-content;max-width:88vw;cursor:pointer;background:#12303bf4;border:1px solid #b4dc73;border-radius:8px;padding:8px 10px;color:#f0f8f9;font:600 13px system-ui;';
   document.body.append(badge);
-  const place=()=>{badge.style.top=innerWidth<730?'max(calc(env(safe-area-inset-top) + 150px), 22vh)':'max(env(safe-area-inset-top), 70px)'};
+  const place=()=>{badge.style.top=innerWidth<730?'max(calc(env(safe-area-inset-top) + 150px), 22vh)':'max(env(safe-area-inset-top), 140px)'};
   place();addEventListener('resize',place);
   let mode='site',selection='site',next=0,rev=0,active=false,oldGrade='';
   function reborder(sig){ if(oldGrade===sig)return;oldGrade=sig;for(const child of [...site.children]){child.removeFromParent();child.geometry.dispose()}boundaries(); }

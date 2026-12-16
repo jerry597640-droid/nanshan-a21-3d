@@ -1,0 +1,177 @@
+/*臺大百歲紀念館。Current-reference footprints: © OpenStreetMap contributors. Original Three.js concept visualization following NTU public drawings; not surveyed/as-built. */
+(()=>{
+'use strict';
+const LL=(x,y)=>[121.5375+(.798*x-.602*y)/100920,25.013+(.602*x+.798*y)/110780];
+const picks={current:['基地現況參考｜公館平面停車場',LL(4,-23),124],proposal:['百歲紀念館｜設計提案（非現況）',LL(10,-20),108],lawn:['管院大草坪與管理學院',LL(31,41),135],campus:['第二學生活動中心、推廣教育中心',LL(-77,0),162],plaza:['管理學院教研館、雅頌坊',LL(129,-33),147]};
+const tone={stone:0xc6bcaa,grey:0xb9b7af,brick:0xb68974,chapel:0xd1b68d,edge:0xd6cfc3,glass:0x486474,glass2:0x557984,glass3:0x54748e,roof:0x898987,parking:0x68696b,scooter:0x74726d,grass:0x64845b,copper:0xc5784c,soffit:0xaf6843,column:0xe9e5d8,rail:0x5e6f64,concept:0xe7954f,site:0xbcb6a5};
+const rect=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]];
+const mean=r=>r.reduce((a,p)=>[a[0]+p[0]/r.length,a[1]+p[1]/r.length],[0,0]);
+const area=r=>Math.abs(r.reduce((a,p,i)=>{const n=r[(i+1)%r.length];return a+p[0]*n[1]-n[0]*p[1]},0))*.5;
+const inside=(p,r)=>r.reduce((v,[a,b],i)=>{const [c,d]=r[(i+1)%r.length];return (b>p[1])!==(d>p[1])&&p[0]<(c-a)*(p[1]-b)/(d-b)+a?!v:v},false);
+const dist=(p,r)=>Math.min(...r.map((a,i)=>{const b=r[(i+1)%r.length],x=b[0]-a[0],z=b[1]-a[1],v=Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*z)/(x*x+z*z||1)));return Math.hypot(p[0]-a[0]-x*v,p[1]-a[1]-z*v)}));
+function install(api,{go,grade,state}){
+ const county=globalThis.A21CountyLayers;
+ if(!county?.ids.includes('tpe')||!county.taipeiZones.includes('west'))return null;
+ const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
+ const root=new Group();root.name='臺大公館校總區｜百歲紀念館';root.visible=false;m.scene.add(root);
+ let data=null,built=null,selected='current',visibleMode='current',loading=false,error=false,enabled=true,waiting=false,next=0,revision=0,rec=[],maskRev=-1;
+ const maskOld=new Map(),seen=new WeakMap(),mats=new Map();
+ const A=(x,y)=>api.geoToWorld(...LL(x,y)), project=r=>r.map(p=>api.geoToWorld(...p));
+ const g=(x,z)=>{const a=grade(x,z);return a?.key&&!String(a.key).endsWith(':flat')&&Number.isFinite(a.y)?a.y:NaN};
+ const mat=k=>{if(!mats.has(k))mats.set(k,new MeshStandardMaterial({color:tone[k],side:2,metalness:k.startsWith('glass')?.17:.02,roughness:k.startsWith('glass')?.26:.83}));return mats.get(k)};
+ const el=(tag,t)=>{const e=document.createElement(tag);if(t)e.textContent=t;return e};
+ const panel=el('details');panel.id='tpntu100-panel';panel.className='county-audit';panel.append(el('summary','公館臺大｜百歲紀念館與周邊 3D'));
+ const choose=el('select');choose.id='tpntu100-place';choose.setAttribute('aria-label','臺大百歲紀念館視角');
+ for(const [k,[name]] of Object.entries(picks)){const opt=el('option',name);opt.value=k;choose.append(opt)}
+ const toggle=el('input');toggle.id='tpntu100-show';toggle.type='checkbox';toggle.checked=true;
+ const label=el('label');label.append(toggle,document.createTextNode(' 臺大周邊 3D'));
+ const actions=el('div');actions.className='nation-buttons';
+ const bn=el('button','前往選取位置');bn.type='button';bn.onclick=()=>focus(choose.value);
+ const compare=el('button','同位置 Google 3D');compare.type='button';compare.onclick=()=>document.getElementById('native-google3d')?.click();actions.append(bn,compare);
+ const status=el('small');status.id='tpntu100-status';status.setAttribute('role','status');status.style.display='block';
+ const refs=el('small');refs.style.display='block';panel.append(choose,label,actions,status,refs);document.querySelector('#county-layer-status')?.after(panel);
+ function load(){
+  if(data||loading||error)return;
+  loading=true;
+  fetch(new URL('./data/tpntu100/campus.json?v=ntu100v1',location.href)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{
+   for(const k of ['areas','futureAreas','buildings'])for(const f of d[k])f.w=f.rings.map(project);
+   d.site=project(d.site);data=d;
+   for(const [name,url] of d.sources){if(refs.childElementCount)refs.append(' · ');const ref=el('a',name);ref.href=url;ref.target='_blank';ref.rel='noopener noreferrer';refs.append(ref)}
+   loading=false;update(true);
+  }).catch(()=>{loading=false;error=true;update(true)})
+ }
+ function focus(k='current'){if(!picks[k])k='current';selected=choose.value=k;visibleMode=k==='proposal'?'proposal':'current';panel.open=true;enabled=toggle.checked=true;error=false;load();
+  const [,[lon,lat],height]=picks[k];go({lon,lat,height,targetAbove:k==='proposal'?10:3,approach:[.55,.90]});update(true);return true;
+ }
+ choose.onchange=()=>focus(choose.value);toggle.onchange=()=>{enabled=toggle.checked;error=false;update(true)};
+ function build(){
+  const groups=new Map();let batch;
+  function part(n){batch={};groups.set(n,batch)}
+  const P=(p,y)=>[p[0],typeof y==='function'?y(...p):y,p[1]];
+  const tri=(t,a,b,c)=>{if([a,b,c].every(r=>r.every(Number.isFinite)))(batch[t]??=[]).push(...a,...b,...c)};
+  const quad=(t,a,b,c,d)=>{tri(t,a,b,c);tri(t,a,c,d)};
+  function cap(t,rs,y){const f=rs.flat();for(const ix of api.triangulate(rs[0],rs.slice(1)))tri(t,...ix.map(i=>P(f[i],y)))}
+  function wall(t,r,b,h){r.forEach((p,i)=>{const q=r[(i+1)%r.length];quad(t,P(p,b),P(q,b),P(q,h),P(p,h))})}
+  function shell(t,rs,b,h,top=t){for(const r of rs)wall(t,r,b,h);cap(top,rs,h)}
+  const world=r=>r.map(v=>A(...v));
+  const box=(mat,x,y,w,d,b,h,roof=mat)=>shell(mat,[world(rect(x,y,w,d))],b,h,roof);
+  const smoothGround=(x,z)=>{const y=g(x,z);return Number.isFinite(y)?y:g(...A(8,-24));};
+  const above=(n)=>(x,z)=>smoothGround(x,z)+n;
+  function facade(w,levels,lo,hi,base){
+   for(let j=0;j<w.length;j++){const a=w[j],b=w[(j+1)%w.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len<4)continue;
+    const n=Math.min(28,Math.max(1,Math.round(len/3.15))), off=.032;
+    const pp=(u,y)=>[a[0]+dx*u-dz*off/len,y,a[1]+dz*u+dx*off/len];
+    const pr=(u,y)=>[a[0]+dx*u+dz*off/len,y,a[1]+dz*u-dx*off/len];
+    for(let f=0;f<levels;f++){
+     const z=lo+(hi-lo)*f/levels, d=(hi-lo)/levels;
+     for(let q=0;q<n;q++){
+      const u=(q+.14)/n,v=(q+.86)/n,w0=z+d*.32,w1=z+d*.83;
+      for(const f of [pp,pr])quad((q+j)%4===0?'glass2':'glass',f(u,w0),f(v,w0),f(v,w1),f(u,w1))
+     }
+     if(base!=='chapel')for(const f of [pp,pr])quad('edge',f(.02,z+.10),f(.98,z+.10),f(.98,z+.26),f(.02,z+.26))
+    }
+   }
+  }
+  const proposal=visibleMode==='proposal';
+  for(const f of proposal?data.futureAreas:data.areas){part(f.name);cap(f.kind,f.w,above(f.kind==='grass'?.025:.045))}
+  for(const f of data.buildings){
+   const b=smoothGround(...mean(f.w[0])),h=b+f.h;
+   part(f.name);shell(f.style,f.w,above(-.15),h,'roof');
+   facade(f.w[0],Number(f.levels)||Math.max(1,Math.round(f.h/3.6)),b+.3,h-.72,f.style);
+   wall('edge',f.w[0],h-.45,h+.14);
+  }
+  part('百歲紀念館設計基地｜近似圖框');
+  const border=data.site;
+  for(let i=0;i<border.length;i++){const p=border[i],q=border[(i+1)%border.length],dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(len/2.7)),sx=dx/len*.68,sy=dy/len*.68,ox=-dy/len*.43,oy=dx/len*.43;
+   for(let j=0;j<n;j++){const x=p[0]+dx*(j+.5)/n,z=p[1]+dy*(j+.5)/n;cap('concept',[[[x-sx-ox,z-sy-oy],[x+sx-ox,z+sy-oy],[x+sx+ox,z+sy+oy],[x-sx+ox,z-sy+oy]]],above(.10))}
+  }
+  if(proposal){
+   part('百歲紀念館｜5 層設計提案（未作現況呈現）');
+   cap('site',[border],above(.05));
+   const b=smoothGround(...A(14,-24))+.26;
+   const levels=[
+    {z:0,h:4.3,deck:[5,-22,72,22.4],gl:[22,-25,40,17.2],open:true},
+    {z:4.3,h:4.1,deck:[7,-22,70,23.4],gl:[16,-23,51,18.8],open:false},
+    {z:8.4,h:4.1,deck:[8,-19.8,67,25.2],gl:[19,-23,48,17.8],open:false},
+    {z:12.5,h:4.1,deck:[14,-17.6,59,26.2],gl:[24,-22,39,18.2],open:true},
+    {z:16.6,h:4.0,deck:[21,-18.3,45,23.7],gl:[23,-20,37,17],open:false}
+   ];
+   const bars=(r,y,solid)=>{
+    for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),nx=-dy/l*.04,ny=dx/l*.04;
+     if(solid)shell('rail',[[[p[0]-nx,p[1]-ny],[p[0]+nx,p[1]+ny],[q[0]+nx,q[1]+ny],[q[0]-nx,q[1]-ny]]],y+.92,y+1.02);
+     for(let j=0,n=Math.ceil(l/(solid?2.2:1.8));j<n;j++){const t=(j+.5)/n,x=p[0]+dx*t,z=p[1]+dy*t,a=.048,c=[[x-a,z-a],[x+a,z-a],[x+a,z+a],[x-a,z+a]];wall(solid?'rail':'column',c,y+.05,y+1.02)}
+    }
+   };
+   const beam=(t,p,q,z0,z1,width)=>{const a=A(...p),d=A(...q),dx=d[0]-a[0],dy=d[1]-a[1],l=Math.hypot(dx,dy),ox=-dy/l*width*.5,oy=dx/l*width*.5; const r=[[a[0]-ox,a[1]-oy],[d[0]-ox,d[1]-oy],[d[0]+ox,d[1]+oy],[a[0]+ox,a[1]+oy]];const y=p=>z0+(z1-z0)*((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(l*l);wall(t,r,(x,z)=>y([x,z])-.34,(x,z)=>y([x,z]));cap(t,[r],(x,z)=>y([x,z]))};
+   for(const f of levels){
+    const [x,y,w,d]=f.deck,[gx,gy,gw,gd]=f.gl,Y=b+f.z;
+    box('copper',x,y,w,d,Y-.42,Y+.20,'soffit');
+    const gr=world(rect(gx,gy,gw,gd));shell(f.open?'glass2':'glass3',[gr],Y+.2,Y+f.h-.45,'column');
+    for(let i=0;i<gr.length;i++){
+     const p=gr[i],q=gr[(i+1)%gr.length],nb=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/1.45);
+     for(let j=0;j<nb;j++){const u=j/nb,X=p[0]+(q[0]-p[0])*u,Z=p[1]+(q[1]-p[1])*u,a=.06;
+      wall('column',[[X-a,Z-a],[X+a,Z-a],[X+a,Z+a],[X-a,Z+a]],Y+.19,Y+f.h-.45);
+     }
+    }
+    bars(world(rect(x,y,w-.65,d-.65)),Y+.18,true);
+    for(let j=0;j<8;j++){
+     const xx=x-w*.44+j*w*.126;
+     if(xx<gx-gw/2-1||xx>gx+gw/2+1||f.open)box('column',xx,y+d*.43,.42,.43,Y+.2,Y+f.h-.36);
+    }
+    if(f.z<16)for(let j=0;j<3;j++)box('grass',x-w*.34+j*3.0,y+d*.31,2.35,1.42,Y+.20,Y+.57);
+   }
+   box('copper',21,-18.3,46,24.4,b+20.1,b+20.67,'roof');
+   bars(world(rect(21,-18.3,44,23)),b+20.6,true);
+   for(const [y,x0,x1,z0,z1] of [[-9.75,-27,-10,.2,4.5],[-7.8,-18,-3,4.5,8.6],[-7.1,-5,10,8.6,12.7]]){
+    beam('copper',[x0,y],[x1,y],b+z0,b+z1,2.7);
+    for(let j=0,n=25;j<n;j++){const s=(j+.5)/n;box('soffit',x0+(x1-x0)*s,y,Math.abs(x1-x0)/n+.025,2.65,b+z0+(z1-z0)*s-.21,b+z0+(z1-z0)*s+.02)}
+   }
+  }
+  const out=new Group();
+  for(const [n,materials] of groups){
+   const zone=new Group();zone.name=n;out.add(zone);
+   for(const [k,p] of Object.entries(materials)){if(!p.length)continue;const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(p,3));geo.computeVertexNormals();geo.computeBoundingSphere();const o=new Mesh(geo,mat(k));o.name=k;zone.add(o)}
+  }return out;
+ }
+ function maskRow(row){
+  if(!root.visible||!row?.pts||row.pts.length<3)return false;
+  const r=row.pts,a=area(r),c=mean(r);
+  return rec.some(({r:p,a:v,c:d})=>Math.hypot(c[0]-d[0],c[1]-d[1])<15&&a>v*.64&&a<v*1.32&&r.filter(x=>inside(x,p)||dist(x,p)<2.1).length>=r.length*.84&&p.filter(x=>inside(x,r)||dist(x,r)<2.1).length>=p.length*.85);
+ }
+ function update(force=false){
+  const time=performance.now();if(!force&&time<next)return;next=time+470;
+  const t=m.controls.target,c=A(7,-20);
+  const wanted=enabled&&state.buildings!==false&&m.camera.position.distanceTo(t)<1000&&Math.hypot(c[0]-t.x,c[1]-t.z)<440;
+  if(wanted&&!loading&&!data&&!error)load();
+  waiting=false;
+  if(wanted&&data){
+   const heights=[A(7,-20),...data.areas.map(f=>mean(f.w[0])),...data.buildings.map(f=>mean(f.w[0]))].map(p=>g(...p));
+   waiting=!heights.every(Number.isFinite);
+   const key=visibleMode+heights.map(y=>Math.round(y*2)).join('/');
+   if(!waiting&&key!==built?.key){
+    if(built){built.obj.traverse(o=>o.geometry?.dispose());built.obj.removeFromParent()}
+    const obj=build();root.add(obj);built={key,obj};revision++;
+    rec=data.buildings.map(f=>({r:f.w[0],a:area(f.w[0]),c:mean(f.w[0])}));
+   }
+  }
+  const show=wanted&&!!built&&!waiting;
+  if(show!==root.visible){root.visible=show;revision++}
+  if(maskRev!==revision){for(const [o,{original,replacement}] of maskOld){if(o.geometry===replacement)o.geometry=original;replacement.dispose()}maskOld.clear();maskRev=revision}
+  if(show){
+   const visit=(o,rows)=>{if(!o?.visible||!o.geometry||!rows?.length||maskOld.has(o)||seen.get(o)===revision)return;
+    seen.set(o,revision);const keep=rows.filter(r=>!maskRow(r));if(keep.length===rows.length)return;
+    const original=o.geometry,replacement=api.buildGeometry(keep,(x,z)=>g(x,z)||m.region?.ground(x,z)||0);
+    if(replacement&&replacement!==original){o.geometry=replacement;maskOld.set(o,{original,replacement})}
+   };
+   for(const o of m.region?.urban?.children||[])if(o.parent.visible)visit(o,o.userData?.survey?.rows);
+   for(const r of m.district?.rows||[])if(m.district?.root.visible&&m.district?.blocks?.visible)visit(r.buildings,r.domeSourceRows||r.buildingRows);
+   const live=m.studio?.live;if(live?.root.visible)for(const r of live.cells?.values?.()||[])visit(r.obj,r.domeSourceRows);
+  }
+  const txt=error?'臺大圖資無法載入，可重新勾選。':loading?'載入臺大公館校區…':waiting?'等待實際地形，避免模型漂浮。':show?(visibleMode==='proposal'?'設計提案示意：不是完工或工程模型。臺大校務報告載明已通過都市設計審議，模型依公開方案繪製。':'現況參考依公開圖資，橙色虛線為方案基地示意；未將提案當成現有建物。館舍立面、高度及色彩為示意。'):'移近公館或選擇視角才載入臺大圖資。';
+  if(status.textContent!==txt)status.textContent=txt;
+ }
+ update(true);
+ return {root,focus,update,maskRow,revision:()=>revision,stats:()=>({selected,mode:visibleMode,active:root.visible,loading,waiting,buildings:data?.buildings.length||0,areas:data?.areas.length||0,sections:built?.obj.children.length||0,masked:maskOld.size})};
+}
+globalThis.A21TpNtu100={install};
+})();
