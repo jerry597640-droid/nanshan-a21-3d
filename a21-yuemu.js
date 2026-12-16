@@ -30,10 +30,10 @@ function match(a,p){
  return k>.28&&(inRing(a.x,a.z,p)||inRing(...center(p),a.pts)||k>.86);
 }
 function install(api,{go,grade,streets},kind='yuemu'){
- const isAlila=kind==='alila', isSakura=kind==='sakura', isMoon=kind==='yuemu', isOxford=kind==='oxford', isApple=kind==='apple', isLongtan=kind==='longtan',isChpt=kind==='chpt',isIndustrial=isLongtan||isChpt,isZhong=kind==='zhongchuan',isBarcelona=kind==='barcelona',isShenao=kind==='shenao',isXinfeng=kind==='xinfeng',isZhongshan=kind==='zhongshan',isYoko=kind==='yokohama',isHub=kind==='klhub',isKeelung=isZhong||isBarcelona||isShenao||isXinfeng||isZhongshan||isYoko||isHub,isBulk=isApple||isIndustrial||isKeelung;
+ const isAlila=kind==='alila', isSakura=kind==='sakura', isMoon=kind==='yuemu', isOxford=kind==='oxford', isApple=kind==='apple', isLongtan=kind==='longtan',isChpt=kind==='chpt',isIndustrial=isLongtan||isChpt,isZhong=kind==='zhongchuan',isBarcelona=kind==='barcelona',isRui=kind==='ruifang',isJiu=kind==='jiufen',isNewRui=isRui||isJiu,isShenao=kind==='shenao'||isNewRui,isXinfeng=kind==='xinfeng',isZhongshan=kind==='zhongshan',isYoko=kind==='yokohama',isHub=kind==='klhub',isKeelung=isZhong||isBarcelona||isShenao||isXinfeng||isZhongshan||isYoko||isHub,isBulk=isApple||isIndustrial||isKeelung;
  const finish=isMoon?window.A21YuemuFinish:null;
- const data=isAlila?window.A21AlilaData:isSakura?window.A21SakuraData:isApple?window.A21AppleData:isLongtan?window.A21LongtanData:isChpt?window.A21ChptData:isZhong?window.A21ZhongchuanData:isBarcelona?window.A21BarcelonaData:isShenao?window.A21ShenaoData:isXinfeng?window.A21XinfengData:isZhongshan?window.A21ZhongshanData:isYoko?window.A21YokohamaData:isHub?window.A21KlHubData:isOxford?{radius:400,buildings:[],facilities:[]}:window.A21YuemuData;
- const complex=isAlila?window.A21AlilaComplex:isSakura?window.A21SakuraComplex:isApple?window.A21AppleComplex:isLongtan?window.A21LongtanComplex:isChpt?window.A21ChptComplex:isZhong?window.A21ZhongchuanComplex:isBarcelona?window.A21BarcelonaComplex:isShenao?window.A21ShenaoComplex:isXinfeng?window.A21XinfengComplex:isZhongshan?window.A21ZhongshanComplex:isYoko?window.A21YokohamaComplex:isHub?window.A21KlHubComplex:isOxford?window.A21OxfordComplex:window.A21YuemuComplex;
+ const data=isAlila?window.A21AlilaData:isSakura?window.A21SakuraData:isApple?window.A21AppleData:isLongtan?window.A21LongtanData:isChpt?window.A21ChptData:isZhong?window.A21ZhongchuanData:isBarcelona?window.A21BarcelonaData:isNewRui?window.A21RuifangAudits?.[kind]?.data:isShenao?window.A21ShenaoData:isXinfeng?window.A21XinfengData:isZhongshan?window.A21ZhongshanData:isYoko?window.A21YokohamaData:isHub?window.A21KlHubData:isOxford?{radius:400,buildings:[],facilities:[]}:window.A21YuemuData;
+ const complex=isAlila?window.A21AlilaComplex:isSakura?window.A21SakuraComplex:isApple?window.A21AppleComplex:isLongtan?window.A21LongtanComplex:isChpt?window.A21ChptComplex:isZhong?window.A21ZhongchuanComplex:isBarcelona?window.A21BarcelonaComplex:isNewRui?window.A21RuifangAudits?.[kind]?.complex:isShenao?window.A21ShenaoComplex:isXinfeng?window.A21XinfengComplex:isZhongshan?window.A21ZhongshanComplex:isYoko?window.A21YokohamaComplex:isHub?window.A21KlHubComplex:isOxford?window.A21OxfordComplex:window.A21YuemuComplex;
  const fu=isSakura?window.A21SakuraFu:isOxford?window.A21OxfordPhase2:null;
  if(!data||!complex)return null;
  const site=complex.site,R=data.radius||400;
@@ -43,7 +43,10 @@ function install(api,{go,grade,streets},kind='yuemu'){
  root.name=site.name;surroundings.name='公開外框補缺｜'+site.name;facilityRoot.name=site.name+'｜公共設施與站點';
  const contextHull=new Group();contextHull.name='鋪底建物｜材質分類';surroundings.add(contextHull);
  const appleBatch=new Group();appleBatch.name='蘋果村｜合批可視建物細節';appleBatch.visible=false;
- root.add(surroundings,facilityRoot);if(isBulk)root.add(appleBatch);
+ root.add(surroundings,facilityRoot);
+ const slopeWalk=new Group();slopeWalk.name='九份｜公開階梯巷弄';if(isJiu)root.add(slopeWalk);
+ let stairSegments=0;
+ if(isBulk)root.add(appleBatch);
  const boundaryRoot=isIndustrial&&data.boundary?new Group():null;if(boundaryRoot){boundaryRoot.name='官方園界｜非地籍界址';root.add(boundaryRoot)}
  if(isKeelung)appleBatch.name=site.name+"｜近景外牆合批";
  if(isIndustrial)appleBatch.name=site.name+'｜地上廠房外觀合批';m.scene.add(root);root.visible=false;
@@ -65,7 +68,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   }
   return total>0&&hit/total>=(retired.includes(u)?.90:.73);
  }
- const replaces=(u,r)=>isHub?hubReplace(u,r):match(u,r.pts);
+ const replaces=(u,r)=>isHub||isNewRui?hubReplace(u,r):match(u,r.pts);
 
  const phaseRaw=isAlila||isBulk?[]:isSakura||isOxford?fu?.buildings||[]:Array.isArray(window.A21YuemuAdjacent)?window.A21YuemuAdjacent:window.A21YuemuAdjacent?.buildings||complex.adjacent||[];
  const phase=rows(phaseRaw,project).map((v,i)=>({...v,n:i+1,colour:0xaabaab}));
@@ -94,7 +97,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   if(complex.courtyard.entrance)rawFacilities.push({id:'canopy',name:'新豐街｜入口弧棚',point:complex.courtyard.entrance,kind:'canopy',note:complex.courtyard.note})
  }
  const facilities=rawFacilities.map(f=>({...f,xy:project(f.point)}));
- const el=k=>isOxford?null:document.getElementById((isAlila?'ala-':isSakura?'skr-':isApple?'apl-':isLongtan?'ltn-':isChpt?'chp-':isZhong?'zch-':isBarcelona?'bcn-':isShenao?'sha-':isXinfeng?'xf-':isZhongshan?'zs-':isYoko?'yk-':isHub?'klhub-':'ymc-')+k),nation=document.getElementById('native-national-panel');
+ const el=k=>isOxford?null:document.getElementById((isAlila?'ala-':isSakura?'skr-':isApple?'apl-':isLongtan?'ltn-':isChpt?'chp-':isZhong?'zch-':isBarcelona?'bcn-':isRui?'rui-':isJiu?'jiu-':isShenao?'sha-':isXinfeng?'xf-':isZhongshan?'zs-':isYoko?'yk-':isHub?'klhub-':'ymc-')+k),nation=document.getElementById('native-national-panel');
  let estate=null, second=null, secondItems=[], appleKey='', scoped=false, selected='site', enabled=true, onEstate=true, onContext=true, onFacilities=true, onEstimate=true, last=0, sig='', ready=0, expected=0, merged=0, pending=0, near=false;
  const gradeAt=(x,z)=>{const g=grade(x,z);return g&&Number.isFinite(g.y)&&!g.key?.endsWith(':flat')?g.y:undefined};
  const gradeKey=(x,z)=>{const g=grade(x,z);return g&&Number.isFinite(g.y)&&!g.key?.endsWith(':flat')?g.key+'@'+g.y.toFixed(2):'-'};
@@ -396,6 +399,24 @@ function install(api,{go,grade,streets},kind='yuemu'){
      // The municipal market inventory describes a sheet-metal hall. Keep new ribs
      // inside the existing wall profile, without adding overhangs into the lane.
      for(let j=.50;j<L-.22;j+=.72)rect('seam',j/L,(j+.035)/L,1.50,h-.25,.057);
+    }
+    if(isRui&&style==='station'&&L>5){
+     rect('band',.06,.94,h-.58,h-.30,.066);
+     rect('dark',.20,.80,.35,Math.min(h-.76,2.65),.08);
+     for(const t of [.21,.49,.78])rect('stone',t,t+.12/L,.17,h-.63,.095);
+    }
+    if(isShenao&&!isNewRui&&L>3.9&&u.variant==='fishmarket'){
+     const floor=Math.min(3.9,h*.46);
+     rect('seam',.035,.965,floor-.12,floor+.03,.063);
+     rect('band',.07,.93,h-.64,h-.31,.062);
+     for(let j=1;j<Math.ceil(L/3.25);j++){const t=j/Math.ceil(L/3.25);rect('stone',t,t+.067/L,.74,floor-.16,.067)}
+    }
+    if(isShenao&&!isNewRui&&u.variant==='hongxiang'&&L>4.2){
+     rect('stone',.035,.965,.15,.43,.060);
+     rect('seam',.12,.88,h*.48,h*.48+.08,.063);
+    }
+    if(isJiu&&L>2.8&&shop){
+     rect('seam',.14,.85,Math.max(base+.13,h*.52),Math.max(base+.24,h*.56),.07);
     }
     if(isZhong&&school&&L>8){
      rect('band',.055,.945,.78,.94,.061);
@@ -810,6 +831,31 @@ function install(api,{go,grade,streets},kind='yuemu'){
   }
   estate.visible=false;
  }
+ function renderJiuWalk(){
+  if(!isJiu)return;
+  discard(slopeWalk);stairSegments=0;
+  const q=builder(slopeWalk,'九份階梯巷弄｜貼地示意');const pts=(data.walking||[]);
+  for(const row of pts){
+   const path=row.points.map(project);
+   for(let i=1;i<path.length;i++){
+    const [x,z]=path[i-1],[X,Z]=path[i],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
+    if(L<.8)continue;const count=Math.ceil(L/2.7),wx=-dz/L*.33,wz=dx/L*.33;
+    for(let j=0;j<count;j++){
+     const a=j/count,b=(j+1)/count;
+     const p=[[x+a*dx+wx,z+a*dz+wz],[x+b*dx+wx,z+b*dz+wz],[x+b*dx-wx,z+b*dz-wz],[x+a*dx-wx,z+a*dz-wz]];
+     const bb=bounds(p);
+     if(units.some(u=>overlap(u.b,bb)&&[...p,center(p)].some(w=>inRing(...w,u.pts))))continue;
+     const heights=p.map(v=>gradeAt(...v));if(!heights.every(Number.isFinite))continue;
+     const aH=(heights[0]+heights[3])/2,bH=(heights[1]+heights[2])/2;
+     const side=(idx,h)=>[p[idx][0],h,p[idx][1]],mid=Math.max(aH,bH)+.095;
+     q.quad('stone',side(0,mid),side(1,mid),side(2,mid),side(3,mid));
+     if(Math.abs(aH-bH)>.06)q.quad('band',side(0,mid),side(3,mid),side(3,aH+.04),side(0,aH+.04));
+     stairSegments++;
+    }
+   }
+  }
+  q.flush();
+ }
  function refreshBoundary(){
   if(!boundaryRoot||outline.length<3||!api.Line)return;
   discard(boundaryRoot);const verts=[];
@@ -993,7 +1039,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
   if(nation)nation.open=true;if(el('panel'))el('panel').open=true;if(el('place'))el('place').value=selected;
   toggled('detail3d-roads',true);
   const [lon,lat]=dest?.point||(facade?(site.facadePoint||site.facade||(isIndustrial?facilities.find(f=>f.kind==='service')?.point:null)):null)||[site.lon,site.lat];
-  if(moveCamera)go({lon,lat,height:facade?(isIndustrial?125:isZhong?78:54):dest?(isIndustrial&&dest.kind==='art'?72:dest.kind==='plant'?178:dest.cameraHeight||115):isLongtan?1140:isChpt?340:isZhong?620:isShenao?Math.min(2600,Math.max(800,R*.59)):isXinfeng?520:isZhongshan?670:isYoko?510:isHub?890:248,approach:dest?.approach||(facade?(isChpt?[-1.14,.20]:isBarcelona?[.22,.98]:isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:isHub?[-.06,-.78]:[-.60,-.72])});sync();
+  if(moveCamera)go({lon,lat,height:facade?(isIndustrial?125:isZhong?78:54):dest?(isIndustrial&&dest.kind==='art'?72:dest.kind==='plant'?178:dest.cameraHeight||115):isLongtan?1140:isChpt?340:isZhong?620:isNewRui?(isJiu?420:520):isShenao?Math.min(2600,Math.max(800,R*.59)):isXinfeng?520:isZhongshan?670:isYoko?510:isHub?890:248,approach:dest?.approach||(facade?(isChpt?[-1.14,.20]:isBarcelona?[.22,.98]:isSakura?[-1.66,1.28]:[-2.05,.95]):isAlila?[-.78,.59]:isHub?[-.06,-.78]:[-.60,-.72])});sync();
  }
  function update(force=false){
   const t=performance.now();if(!force&&t<last)return;last=t+480;
@@ -1007,7 +1053,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
     const yy=u.pts.map(v=>gradeAt(...v));mesh.visible=(!isHub||!globalThis.a21Nation?.klLegacy?.mask(u.id))&&(!isZhongshan||onEstimate||!u.estimated)&&yy.every(Number.isFinite);
     if(mesh.visible){mesh.position.y=yy.reduce((a,b)=>a+b,0)/yy.length;shown++}
    }
-   surroundings.visible=scoped&&onContext;facilityRoot.visible=scoped&&onFacilities;
+   surroundings.visible=scoped&&onContext;facilityRoot.visible=scoped&&onFacilities;slopeWalk.visible=scoped&&onFacilities;
     applyLegacyMask(scoped&&onEstate&&shown>0);
    refreshApple();
    phaseRoot.visible=onContext&&phase.length>0;
@@ -1029,7 +1075,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
    const old=originalRows();
    const next=[old.length,legacyMasks.size,gradeKey(...O),...facilities.map(v=>gradeKey(...v.xy)),m.nationalTerrain?.stats?.().active,isHub?(globalThis.a21Nation?.klLegacy?.revision()||0):0].join('|');
    if(boundaryRoot)boundaryRoot.visible=onFacilities;
-   if(scoped&&sig!==next){sig=next;rebuildContext(old);rebuildFacilities();refreshBoundary()}
+   if(scoped&&sig!==next){sig=next;rebuildContext(old);rebuildFacilities();refreshBoundary();renderJiuWalk()}
   }else{if(estate)estate.visible=false;appleBatch.visible=false;applyLegacyMask(false);}
   if(isHub)syncKlPilot(d<1100);
   extraRoof?.update(m.camera,m.controls.target,m.quality,!!(root.visible&&scoped&&onContext),m.theme==='digital-twin');
@@ -1058,9 +1104,21 @@ function install(api,{go,grade,streets},kind='yuemu'){
   window.open('https://earth.google.com/web/@'+lat.toFixed(6)+','+lon.toFixed(6)+',0a,'+range+'d,35y,'+heading+'h,'+tilt+'t,0r','_blank','noopener,noreferrer');
  },google:()=>{
   const f=facilities.find(f=>f.id===selected),[x,y]=selected===phaseID&&phase.length?(phaseInfo&&[phaseInfo.lon,phaseInfo.lat].every(Number.isFinite)?[phaseInfo.lon,phaseInfo.lat]:api.worldToGeo(...center(phase.map(p=>[p.x,p.z])))):(f?.point||(selected==='facade'?(site.facadePoint||site.facade||(isIndustrial?facilities.find(f=>f.kind==='service')?.point:null)):null)||[site.lon,site.lat]);
-  const q=new URLSearchParams({detail3d:'1',[kind]:selected,x:String(x),y:String(y),google3d:'1',v:isAlila?'alila1':isSakura?'fu2':isApple?'apple1':isLongtan?'longtan2':isChpt?'chpt1':isZhong?'zhongchuan1':isBarcelona?'barcelona1':isShenao?'shenao1':isXinfeng?'xinfeng1':isZhongshan?'zhongshan1':isYoko?'yokohama1':isHub?'klhub1':'yuemu2'});window.open(location.pathname+'?'+q,'_blank','noopener,noreferrer')
+  const q=new URLSearchParams({detail3d:'1',[kind]:selected,x:String(x),y:String(y),google3d:'1',v:isAlila?'alila1':isSakura?'fu2':isApple?'apple1':isLongtan?'longtan2':isChpt?'chpt1':isZhong?'zhongchuan1':isBarcelona?'barcelona1':isShenao?'ruifang2':isXinfeng?'xinfeng1':isZhongshan?'zhongshan1':isYoko?'yokohama1':isHub?'klhub1':'yuemu2'});window.open(location.pathname+'?'+q,'_blank','noopener,noreferrer')
  }};
  if(isHub)setupKlPilot();
+ function districtPicker(panel,others){
+  if(!panel)return;const d=document.createElement('div');d.className='nation-buttons';
+  for(const [title,key,id] of others){
+   const b=document.createElement('button');b.type='button';b.textContent=title;
+   b.onclick=()=>globalThis.a21Nation?.[key]?.focus(id);d.append(b);
+  }
+  panel.insertBefore(d,panel.querySelector('[role=status]'));
+ }
+ if(isShenao&&!isNewRui)districtPicker(el('panel'),[['瑞芳車站｜市區','ruifang','front'],['建基路一段｜弘祥新村','shenao','hongxiang'],['建基路二段｜八斗子','shenao','jianji2'],['深澳｜漁港','shenao','harbor'],['九份｜老街山城','jiufen','site']]);
+ if(isRui)districtPicker(el('panel'),[['車站前站','ruifang','front'],['車站後站','ruifang','rear'],['瑞芳美食廣場','ruifang','food'],['建基路','shenao','jianji1'],['九份山城','jiufen','site']]);
+ if(isJiu)districtPicker(el('panel'),[['瑞芳車站','ruifang','front'],['深澳漁港','shenao','harbor']]);
+ 
  if(isZhong&&el('panel')){
   const panel=el('panel'), section=document.createElement('div');section.className='nation-buttons';
   for(const [title,id] of [['112 巷口｜中船市場','market'],['36 巷｜中正國小','elementary'],['中正國中｜山坡校舍','middle'],['中正路側｜港都明珠','tower']]){
@@ -1074,7 +1132,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
  for(const [k,fn] of Object.entries(action))if(el(k))el(k).onclick=fn;
  sync();
  const maskActive=()=>!!((isIndustrial||isKeelung)&&root.visible&&onEstate&&appleBatch.visible&&appleBatch.children.length);
- return {root,focus,update,maskActive,maskVersion:()=>Number(maskActive())*2+Number(onEstimate),coverage:()=>Object.fromEntries((isZhongshan?['allhome','triumph','noble','meizhiguo']:['barcelona','ocean','denghui']).map(id=>[id,items.filter(v=>v.mesh.visible&&v.u.community===id).length])),maskRow:r=>maskActive()&&Array.isArray(r.pts)&&r.pts.length>2&&replaced.some(v=>(onEstimate||!v.estimated)&&Math.abs(signedArea(r.pts))<Math.max(500,v.area*2.2)&&replaces(v,r)),inspect:()=>({near,enabled,zhongchuanRoofs:isZhong&&root.visible&&onEstate?items.filter(v=>v.mesh.visible&&v.mesh.userData.zhongchuanRoof).length:0,siteVisible:isBulk?appleBatch.visible&&appleBatch.children.length>0:!!estate?.visible,batches:appleBatch.children.length,models:items.filter(v=>v.mesh.visible).length,footprints:expected,added:ready,existing:merged,pendingGrade:pending,maskedLegacy:legacyMasks.size,phase2:phaseRoot.visible&&second?phase.length:0,facilities:facilities.length,facilityOn:facilityRoot.visible,contextOn:surroundings.visible,estimatedOn:onEstimate,estimates:items.filter(v=>v.mesh.visible&&v.u.estimated).length,roads:streets()?.stats().roadsOn,selected})}
+ return {root,focus,update,maskActive,maskVersion:()=>Number(maskActive())*2+Number(onEstimate),coverage:()=>Object.fromEntries((isZhongshan?['allhome','triumph','noble','meizhiguo']:['barcelona','ocean','denghui']).map(id=>[id,items.filter(v=>v.mesh.visible&&v.u.community===id).length])),maskRow:r=>maskActive()&&Array.isArray(r.pts)&&r.pts.length>2&&replaced.some(v=>(onEstimate||!v.estimated)&&Math.abs(signedArea(r.pts))<Math.max(500,v.area*2.2)&&replaces(v,r)),inspect:()=>({near,enabled,stairSegments:isJiu&&root.visible&&slopeWalk.visible?stairSegments:0,zhongchuanRoofs:isZhong&&root.visible&&onEstate?items.filter(v=>v.mesh.visible&&v.mesh.userData.zhongchuanRoof).length:0,siteVisible:isBulk?appleBatch.visible&&appleBatch.children.length>0:!!estate?.visible,batches:appleBatch.children.length,models:items.filter(v=>v.mesh.visible).length,footprints:expected,added:ready,existing:merged,pendingGrade:pending,maskedLegacy:legacyMasks.size,phase2:phaseRoot.visible&&second?phase.length:0,facilities:facilities.length,facilityOn:facilityRoot.visible,contextOn:surroundings.visible,estimatedOn:onEstimate,estimates:items.filter(v=>v.mesh.visible&&v.u.estimated).length,roads:streets()?.stats().roadsOn,selected})}
 }
 globalThis.A21Yuemu={install:(api,opts)=>install(api,opts,'yuemu')};
 globalThis.A21Alila={install:(api,opts)=>install(api,opts,'alila')};
@@ -1090,4 +1148,27 @@ globalThis.A21Yokohama3D={install:(api,opts)=>install(api,opts,'yokohama')};
 globalThis.A21ZhongshanCommunities3D={install:(api,opts)=>install(api,opts,'zhongshan')};
 globalThis.A21Xinfeng3D={install:(api,opts)=>install(api,opts,'xinfeng')};
 globalThis.A21Shenao3D={install:(api,opts)=>install(api,opts,'shenao')};
+for(const [key,prefix,title] of [['ruifang','rui','瑞芳市區｜車站與明燈路 3D'],['jiufen','jiu','九份山區｜山城與老街 3D']]){
+ const cap=key==='ruifang'?'A21Ruifang3D':'A21Jiufen3D';
+ globalThis[cap]={install:(api,opts)=>{
+  if(!window.A21RuifangAudits?.[key])return null;
+  const other=document.getElementById('sha-panel');if(!other)return null;
+  if(!document.getElementById(prefix+'-panel')){
+   const clone=other.cloneNode(true);clone.id=prefix+'-panel';clone.open=false;
+   clone.querySelectorAll('[id]').forEach(x=>{x.id=x.id.replace(/^sha-/,prefix+'-')});
+   clone.querySelector('summary').textContent=title;
+   clone.querySelector('select').setAttribute('aria-label',title+' 快速定位');
+   clone.querySelector('select').replaceChildren();
+   clone.querySelector('#'+prefix+'-quick').textContent=key==='ruifang'?'瑞芳市區全景':'九份山城全景';
+   clone.querySelector('#'+prefix+'-on').textContent=key==='ruifang'?'瑞芳市區圖層':'九份山城圖層';
+   clone.querySelector('#'+prefix+'-status').textContent='選擇地點或沿街設施。';
+   clone.querySelector('#'+prefix+'-note').textContent='';clone.querySelector('#'+prefix+'-sources').textContent='';
+   // The existing Shenao panel may already have its shortcuts inserted.
+   [...clone.querySelectorAll(':scope > .nation-buttons')].slice(1).forEach(x=>x.remove());
+   [...clone.querySelectorAll(':scope > small:not([id])')].forEach(x=>x.remove());
+   other.after(clone);
+  }
+  return install(api,opts,key);
+ }};
+}
 })();
