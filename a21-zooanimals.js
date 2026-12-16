@@ -2,8 +2,8 @@
 (()=>{
 'use strict';
 const DEG=Math.PI/180, TAU=2*Math.PI;
-const names={panda:'大貓熊',deer:'臺灣梅花鹿',giraffe:'長頸鹿',zebra:'斑馬',elephant:'象',penguin:'企鵝',tapir:'馬來貘'};
-const tones={ink:0x1d272b,white:0xe9e6d8,ivory:0xe1d2b0,sand:0xd8ab64,russet:0x895331,deer:0xab7249,hoof:0x323034,ash:0x777d80,ear:0x89858a,pink:0xaf8784,bill:0xd89746,eye:0x131313,gill:0x977b65,guide:0xd7a55d};
+const names={panda:'大貓熊',deer:'臺灣梅花鹿',giraffe:'長頸鹿',zebra:'斑馬',elephant:'象',penguin:'企鵝',tapir:'馬來貘',koala:'無尾熊',rhino:'白犀牛',hippo:'河馬'};
+const tones={ink:0x1d272b,white:0xe9e6d8,ivory:0xe1d2b0,sand:0xd8ab64,russet:0x895331,deer:0xab7249,hoof:0x323034,ash:0x777d80,ear:0x89858a,pink:0xaf8784,bill:0xd89746,eye:0x131313,gill:0x977b65,guide:0xd7a55d,koala:0x909497,hippo:0x85828b,rhino:0x959087,hide:0x746f69,nostril:0x57535a};
 const defs={
  panda:{speed:.8,body:[.47,.47,.82],fur:'white',shoe:'ink',hips:[.33,.48],leg:.57,foot:.16,scale:1.05},
  deer:{speed:1.2,body:[.25,.32,.69],fur:'deer',shoe:'hoof',hips:[.21,.43],leg:.68,foot:.075,scale:1},
@@ -11,7 +11,10 @@ const defs={
  zebra:{speed:1.22,body:[.34,.40,.89],fur:'white',shoe:'hoof',hips:[.27,.56],leg:.98,foot:.105,scale:1.14},
  elephant:{speed:.94,body:[.83,.81,1.57],fur:'ash',shoe:'ash',hips:[.58,.88],leg:1.10,foot:.23,scale:1.17},
  penguin:{speed:.52,body:[.24,.42,.25],fur:'ink',shoe:'bill',hips:[.12,.02],leg:.12,foot:.105,scale:1.12},
- tapir:{speed:.84,body:[.41,.52,.86],fur:'ink',shoe:'ink',hips:[.28,.55],leg:.42,foot:.14,scale:1}
+ tapir:{speed:.84,body:[.41,.52,.86],fur:'ink',shoe:'ink',hips:[.28,.55],leg:.42,foot:.14,scale:1},
+ koala:{speed:.33,body:[.155,.205,.289],fur:'koala',shoe:'hoof',hips:[.112,.137],leg:.172,foot:.057,scale:1.16,rest:2.15},
+ rhino:{speed:.75,body:[.57,.68,1.22],fur:'rhino',shoe:'hide',hips:[.39,.74],leg:.67,foot:.18,scale:1.13,rest:1.25},
+ hippo:{speed:.60,body:[.59,.63,1.14],fur:'hippo',shoe:'nostril',hips:[.38,.68],leg:.49,foot:.179,scale:1.12,rest:1.38}
 };
 const sq=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -19,7 +22,7 @@ const angle=(value)=>Math.atan2(Math.sin(value),Math.cos(value));
 const seeded=(n)=>()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
 const pointIn=(p,r)=>r.reduce((v,[x,z],i)=>{const [a,b]=r[(i+1)%r.length];return (z>p[1])!==(b>p[1])&&p[0]<(a-x)*(p[1]-z)/(b-z)+x?!v:v},false);
 function install(api,{go,grade,zoo}){
- const {manager:m,Group,Mesh,MeshStandardMaterial,SphereGeometry,BufferGeometry,Float32BufferAttribute}=api;
+ const {manager:m,Group,Mesh,MeshStandardMaterial,SphereGeometry,CylinderGeometry,BufferGeometry,Float32BufferAttribute}=api;
  if(!zoo||!SphereGeometry||!document.querySelector('#tpzoo-panel'))return null;
  const root=new Group();root.name='臺北市立動物園｜模擬動物';root.visible=false;m.scene.add(root);
  const query=new URLSearchParams(location.search),motion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,6 +37,10 @@ function install(api,{go,grade,zoo}){
  const shapes={},mat={};
  function palette(k){return mat[k]??=new MeshStandardMaterial({color:tones[k],roughness:.81,side:2})}
  const sph=()=>shapes.s??=new SphereGeometry(1,10,7);
+ function horn(parent,x,y,z,r,h,pitch){
+  const full=CylinderGeometry&&(shapes.h??=new CylinderGeometry(.022,1,1,8,1));
+  const node=new Mesh(full||sph(),palette('ivory'));node.position.set(x,y,z);node.scale.set(r,h,r);node.rotation.x=pitch;parent.add(node)
+ }
  function orb(parent,k,x,y,z,a,b,c,r=0,roll=0){
   const m=new Mesh(sph(),palette(k));m.position.set(x,y,z);m.scale.set(a,b,c);m.rotation.x=r;m.rotation.z=roll;parent.add(m);return m;
  }
@@ -94,6 +101,39 @@ function install(api,{go,grade,zoo}){
    orb(trunk,'ash',0,-.37,.13,.192,.58,.18,.05);
    orb(trunk,'ash',0,-.76,.31,.131,.29,.156,-.6);a.userData.trunk=trunk;
    orb(torso,'ash',0,H-.24,-1.44,.077,.53,.071,.42);orb(torso,'hoof',0,H-.65,-1.63,.092,.125,.09);
+  } else if(key==='koala'){
+   neck.position.set(0,H+.145,.165);orb(neck,'koala',0,.035,.074,.173,.152,.146);
+   for(const sign of [-1,1]){
+    orb(neck,'ash',sign*.154,.145,.028,.114,.111,.065,0,sign*.25);
+    orb(neck,'white',sign*.166,.148,.07,.078,.081,.043,0,sign*.25);
+    orb(neck,'eye',sign*.067,.052,.197,.026,.029,.022);
+   }
+   orb(neck,'ink',0,.014,.22,.051,.071,.036,.14);orb(torso,'white',0,H+.034,.165,.112,.145,.132);
+  } else if(key==='rhino'){
+   neck.position.set(0,H-.015,.74);
+   orb(torso,'hide',0,H+.13,.53,.55,.64,.37);
+   orb(neck,'rhino',0,-.08,.39,.38,.37,.61,.21);
+   orb(neck,'hide',0,-.264,.80,.324,.174,.255);
+   for(const sign of [-1,1]){
+    orb(neck,'rhino',sign*.257,.30,.05,.101,.266,.08,-.18,sign*.19);
+    orb(neck,'hide',sign*.257,.39,.11,.063,.16,.032,-.18,sign*.19);
+    orb(neck,'eye',sign*.278,.049,.618,.047,.034,.040);
+   }
+   horn(neck,0,.13,.89,.118,.42,-.34);horn(neck,0,.17,.68,.092,.242,-.20);
+   orb(torso,'hide',0,H-.21,-1.12,.060,.345,.060,.34);orb(torso,'hoof',0,H-.51,-1.24,.076,.117,.07);
+  } else if(key==='hippo'){
+   neck.position.set(0,H+.013,.70);
+   orb(neck,'hippo',0,.037,.35,.435,.325,.57);
+   const jaw=new Group();jaw.position.set(0,-.162,.29);neck.add(jaw);
+   orb(jaw,'pink',0,-.160,.38,.393,.102,.40);orb(jaw,'hippo',0,-.232,.361,.412,.14,.416);a.userData.jaw=jaw;
+   orb(neck,'ear',0,-.055,.694,.43,.200,.350);
+   for(const sign of [-1,1]){
+    orb(neck,'hippo',sign*.255,.337,.165,.086,.11,.079);
+    orb(neck,'pink',sign*.262,.358,.202,.05,.05,.041);
+    orb(neck,'eye',sign*.295,.244,.498,.034,.029,.033);
+    orb(neck,'nostril',sign*.141,.086,.924,.049,.032,.045);
+   }
+   orb(torso,'hippo',0,H-.09,-1.07,.079,.17,.079,.44);
   } else if(bird){
    orb(torso,'white',0,H-.005,.104,.215,.367,.194);
    neck.position.set(0,H+.28,.04);orb(neck,'ink',0,.12,.045,.165,.164,.18);
@@ -126,7 +166,7 @@ function install(api,{go,grade,zoo}){
  }
  function load(){
   if(data||loading||failed)return;loading=true;
-  fetch(new URL('./data/tpzoo/animals.json?v=zooanimals1',location.href)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(v=>{
+  fetch(new URL('./data/tpzoo/animals.json?v=zooanimals2',location.href)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(v=>{
    data=v.habitats.map((h,i)=>{
     const c=api.geoToWorld(...h.center),r=h.ring.map(p=>api.geoToWorld(...p)),rand=seeded(19337+7919*i);
     const q={...h,c,r,all:[],container:new Group(),guide:null,key:null,rand};
@@ -146,7 +186,7 @@ function install(api,{go,grade,zoo}){
   enabled=ck.checked=true;panel.open=true;document.querySelector('#tpzoo-panel').open=true;
   if(!data){failed=false;pendingKey=key;load();return false;}
   const h=data.find(x=>x.id===key)||data[0];sel.value=h.id;
-  go({lon:h.center[0],lat:h.center[1],height:h.id==='penguin'?18:29,targetAbove:h.id==='giraffe'?2.2:1.1,approach:[-.46,.74]});
+  go({lon:h.center[0],lat:h.center[1],height:h.id==='koala'?11:h.id==='penguin'?18:['rhino','hippo'].includes(h.id)?23:29,targetAbove:h.id==='giraffe'?2.2:h.id==='koala'?.65:1.1,approach:[-.46,.74]});
   return true;
  }
  jump.onclick=()=>focus(sel.value);
@@ -177,7 +217,7 @@ function install(api,{go,grade,zoo}){
  }
  function create(h){
   for(const [i,t] of h.actors.entries()){
-   const rng=seeded(69011+5251*data.indexOf(h)+179*i),rig=makeRig(t,rng),a={...rig,type:t,rng,p:null,dst:null,yaw:rng()*TAU,wait:rng()*3+.3,phase:rng()*TAU,moving:false};
+   const rng=seeded(69011+5251*data.indexOf(h)+179*i),rig=makeRig(t,rng),a={...rig,type:t,rng,p:null,dst:null,yaw:rng()*TAU,wait:rng()*2.9+.3,phase:rng()*TAU,moving:false};
    a.p=aim(h,a,null,true)||(i===0?h.c.slice():null);if(!a.p||!Number.isFinite(ground(a.p)))continue;
    h.all.push(a);h.container.add(a.obj);
   }
@@ -195,7 +235,7 @@ function install(api,{go,grade,zoo}){
    if(a.dst){
     const x=a.dst[0]-a.p[0],z=a.dst[1]-a.p[1],d=Math.hypot(x,z),dYaw=angle(Math.atan2(x,z)-a.yaw);
     a.yaw+=clamp(dYaw,-dt*1.8,dt*1.8);a.yaw=angle(a.yaw);
-    if(d<.27){a.dst=null;a.wait=1.0+a.rng()*4.7;}
+    if(d<.27){a.dst=null;a.wait=(1.0+a.rng()*4.7)*(a.d.rest||1);}
     else if(Math.abs(dYaw)<.34){
      const step=Math.min(d,a.d.speed*dt),q=[a.p[0]+x*step/d,a.p[1]+z*step/d];
      if(pointIn(q,h.r)&&Number.isFinite(ground(q))&&!h.all.some(other=>other!==a&&other.p&&sq(q,other.p)<(a.type==='penguin'?.52:.97))){
@@ -214,6 +254,9 @@ function install(api,{go,grade,zoo}){
   for(const l of a.legs){l.g.rotation.x=walk?Math.sin(ph+(l.x*l.z>0?0:Math.PI))*(bird?.24:.41):0}
   for(const [i,w] of a.wings.entries())w.rotation.z=(i?1:-1)*(walk?.09+.09*Math.sin(ph):.025*sway);
   if(a.obj.userData.trunk)a.obj.userData.trunk.rotation.x=walk?Math.sin(ph)*.25:sway*.17;
+  if(a.obj.userData.jaw)a.obj.userData.jaw.rotation.x=walk||frozen?0:Math.max(0,sway-.84)*.70;
+  if(a.type==='koala'&&!walk){a.neck.rotation.z=sway*.088;a.neck.rotation.y=sway*.18}
+  if(a.type==='rhino'&&!walk)a.neck.rotation.x=Math.max(0,sway)*.23;
  }
  function update(force=false){
   const now=performance.now(),dt=stamp?Math.min(.11,(now-stamp)/1000):0;
@@ -233,7 +276,7 @@ function install(api,{go,grade,zoo}){
    }
   }
   const message=failed?'動物圖資載入失敗。可重新勾選。':loading?'載入虛擬棲地…':root.visible&&nearCount?(frozen?'動畫已暫停。':'動物會在各自的虛線區散步、轉身與休息。'):'勾選後移近園區，或選擇想查看的動物。';
-  const text=message+' 位置、數量與活動範圍都是示意，不代表現況；企鵝僅示範陸地步行。';
+  const text=message+' 位置、數量與活動範圍都是示意，不代表現況；企鵝與河馬只呈現陸上活動示意。';
   if(status.textContent!==text)status.textContent=text;
  }
  if(enabled){panel.open=true;load();}
