@@ -112,6 +112,14 @@ globalThis.A21SysHero=function(api,{b,q,ground,groundAt,project,rect}){
   };
  function panel(A,B,D,E,tone){
   q.quad(tone,A,B,E,D);q.quad(0xb49960,raise(A,-.90),raise(D,-.90),raise(E,-.90),raise(B,-.90));
+   // Use the existing two roof facets as the surface for narrow tile ribs.
+   // Ribs stop just short of the geometric joints, preserving the upswept roof.
+   const p=(u,v,y)=>raise(A.map((a,i)=>u>=v?a*(1-u)+B[i]*(u-v)+E[i]*v:a*(1-v)+E[i]*u+D[i]*(v-u)),y);
+   for(const u of [.32,.69]) {
+    q.quad(0xd58619,p(u-.030,.025,.032),p(u+.019,.025,.046),p(u+.019,.971,.046),p(u-.030,.971,.032));
+    if(u===.69&&A[1]<Y+23)q.quad(0xf1b342,p(u+.019,.025,.046),p(u+.051,.025,.034),p(u+.051,.971,.034),p(u+.019,.971,.046));
+   }
+
  }
  const eaves=(a,d)=>{skirt(raise(a,.06),raise(d,.06),1.00,stone);skirt(raise(a,.16),raise(d,.16),.165,shade)};
  const N=12;

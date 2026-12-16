@@ -47,6 +47,10 @@ globalThis.A21DomeHero=function(api,{b,q,ground,groundAt,project}){
    return V(pos,H-(H-rim[i])*drop+lift)
   };
   const raise=(p,y)=>[p[0],p[1]+y,p[2]],panels=[0xd4d8da,0xd5d9db,0xd9ddde,0xd5d9db];
+  // Raised standing seams and short staggered panel joints sit on the
+  // triangles of the existing roof, not on a second curved shell.
+  const on=(A,B,D,E,u,v,y)=>raise(A.map((n,i)=>u>=v?n*(1-u)+B[i]*(u-v)+E[i]*v:n*(1-v)+E[i]*u+D[i]*(v-u)),y);
+  const joint=(a,b,d,e,u,v,l,h,col,y)=>Q(col,on(a,b,d,e,u,l,y),on(a,b,d,e,v,l,y),on(a,b,d,e,v,h,y),on(a,b,d,e,u,h,y));
   // Vary the seam contrast slightly without random colours or textures.
   for(let i=0;i<N;i++){
    const j=(i+1)%N;
@@ -57,6 +61,18 @@ globalThis.A21DomeHero=function(api,{b,q,ground,groundAt,project}){
     if(k>2&&i%2===0){
      const w=.13/(Math.max(.27,t)*5.7);
      Q(wall,raise(A,.065),raise(mid(A,B,w),.065),raise(mid(D,E,w),.065),raise(D,.065))
+    }
+    if(k>=4){
+     const u=.33+(i%2)*.017,v=.67+(i%2)*.017,w=.009/Math.max(t,.23);
+     for(const x of [u,v]){
+      for(const [lo,hi] of [[.047,x-.025],[x+.025,.953]]){
+       joint(A,B,D,E,x-w,x+w,lo,hi,0xaeb7ba,.076);
+       joint(A,B,D,E,x+w,x+2.02*w,lo,hi,0xe3e6e4,.098);
+      }
+     }
+     const y=.47+(i%3)*.139;
+     if(k%2===0) joint(A,B,D,E,.055,.30,y,y+.014,0xbac1c2,.064);
+     else joint(A,B,D,E,.70,.955,y,y+.014,0xbac1c2,.064);
     }
     if(k%3===0){
      Q(wall,raise(mid(A,D,.985),.055),raise(mid(B,E,.985),.055),raise(E,.055),raise(D,.055))
@@ -195,6 +211,23 @@ globalThis.A21DomeHero=function(api,{b,q,ground,groundAt,project}){
    if(L>19&&isFilm){
     f(shadow,a+3.5,t-2.6,.32,.15,.85);f(steel,a+3.9,t-3,.37,.16,.84);
     for(const u of [.166,.328,.49,.652])f(pale,a+4.1,t-3.2,.41,u,u+.014)
+   }
+   // Refine exterior bands without changing the original building outlines.
+   // These shallow panels model the visible tonal rhythm, not precise modules.
+   if((guest||office)&&L>7){
+    for(let j=0;j<n;j++){
+     const y=a+height*j;
+     for(let k=0;k<N;k++){
+      const u=(k+.18)/N,v=(k+.81)/N;
+      f(guest?(k%4===0?0x71838b:0x657d88):(k%5===0?0x7e9eab:0x607e90),y+height*.37,y+height*.76,.071,u,v,2);
+     }
+    }
+   }
+   if(shop&&L>11){
+    for(let j=0;j<n;j++)for(let k=0;k<N;k++){
+     const y=a+height*j,u=(k+.45)/N;
+     f(j%2===0?0x9eaaa6:0xbbc3bd,y+height*.37,y+height*.66,.102,u,Math.min(.97,u+.015));
+    }
    }
    if(office&&L>24)for(const u of [.09,.85]){
     f(alum,a,t,.35,u,u+.06);
