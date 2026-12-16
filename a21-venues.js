@@ -171,9 +171,10 @@ function install(api,{go,goNation,grade}){
   if(now<last)return;last=now+830;
   const next=[far,Math.floor(t.x/420),Math.floor(t.z/420),state.city,state.query,state.museum,state.art,state.park,far?0:m.nationalTerrain?.stats?.().surfaceRevision].join('|');
   if(key!==next){key=next;drawMap(far?over:near,far)}
-  const e=[selected?.id,n<1600,far,m.nationalTerrain?.stats?.().surfaceRevision].join('|');
+  const palaceReplaced=selected?.name==='國立故宮博物院'&&globalThis.a21Nation?.tpnpalace?.root.visible;
+  const e=[selected?.id,n<1600,far,m.nationalTerrain?.stats?.().surfaceRevision,palaceReplaced].join('|');
   if(e!==regional){
-   regional=e;boundary(n<1600&&!far);clear(feature);
+   regional=e;boundary(n<1600&&!far&&!palaceReplaced);clear(feature);
    if(!far&&selected?.category==='park'&&n<1600){for(const i of (D.rides||[]).filter(x=>x.site===selected.name))wheel(i);for(const item of (D.amenities||[]).filter(x=>x.park===selected.name))facilityMarker(item);}
   }
  }

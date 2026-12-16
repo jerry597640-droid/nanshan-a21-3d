@@ -21,6 +21,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
  const twins=isStation?globalThis.A21TaipeiTwins:null,banks=isZsPhoto?globalThis.A21MinquanBanks:null,a21Hero=isXinyi?globalThis.A21GreenRing:null, campus=isDome?globalThis.A21DomeCampus:null;
  const m=api.manager,{Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial}=api, pr=p=>api.geoToWorld(...p), root=new Group(), fac=new Group(), context=new Group(), buildings=new Group(), roads=new Group();
  root.name=D.rootName||(isPres?'總統府｜凱達格蘭大道':'臺北車站｜中山北路 × 市民大道');context.name='臺北沿線｜周邊公開外框';buildings.name='臺北沿線｜詳模';fac.name='臺北沿線｜停車與交通設施';roads.name='臺北沿線｜道路設施與立體分層';const scenery=new Group();scenery.name='逸仙公園與市民大道｜景觀與鋪面';root.add(buildings,context,roads,fac,scenery);m.scene.add(root);root.visible=false;
+ const miramarDrive=isMiramar?globalThis.A21Miramar?.installDrive(api,{root,buildings}):null;
  const twinBuilding=new Group(),twinStreet=new Group(),twinLots=new Group();
  twinBuilding.name='台北雙星｜完工設計示意';twinStreet.name='雙星周邊｜既有街道定位';twinLots.name='雙星｜公開基地輪廓';
  if(twins)root.add(twinBuilding,twinStreet,twinLots);
@@ -112,7 +113,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
    const opts={b,q,ground:hg,groundAt:height,top,height,project:pr,rect,mode};
    if(isNorth&&(globalThis.A21Yuanshan?.draw?.(api,landmark?{...opts,height:baseHeight,groundAt:baseHeight}:opts)||globalThis.A21JianRiver?.draw?.(api,opts)||globalThis.A21TamsuiWest?.draw?.(api,opts)))return true;
    if(isTaocity&&globalThis.A21TaoStation?.draw?.(api,opts))return true;
-   if(isMiramar&&globalThis.A21Miramar?.draw?.(api,opts))return true;
+   if(isMiramar&&globalThis.A21Miramar?.draw?.(api,{...opts,drive:miramarDrive}))return true;
    if(isMinsheng&&globalThis.A21Minsheng51?.draw?.(api,opts))return true;
    if(isWanhua&&(globalThis.A21WanhuaHeroes?.draw?.(api,opts)||globalThis.A21WanhuaSite?.draw?.(api,opts)||globalThis.A21WanhuaGarage?.draw?.(api,opts)))return true;
    if(isSci&&globalThis.A21ScienceMuseum?.draw?.(api,opts))return true;
@@ -299,7 +300,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
   }
  }
  function rebuildB(){
-  restore();clear(buildings);clear(context);total=extra=retained=pending=basePending=fit=profilesDrawn=roofPartsDrawn=0;shownIDs=[];
+  restore();miramarDrive?.reset();clear(buildings);clear(context);total=extra=retained=pending=basePending=fit=profilesDrawn=roofPartsDrawn=0;shownIDs=[];
   const original=nearbyMesh(), preserve=[...(D.preserve||[]),...(globalThis.A21TaipeiData?.sites||[]).map(x=>x.outline)].map(p=>clean(p).map(pr)).filter(p=>p.length>2);
   const preserved=queryIndex(preserve.map(p=>({p,b:box(p)})));
   const old=[], possible=[];
@@ -761,7 +762,7 @@ function install(api,{go,grade,terrainEpoch=()=>0,streets,regionID='tpc',owns=()
  let roadKey='', minquanStreets=null;
  const sitesOn=()=>siteOK&&buildOn;
  el('note').textContent=D.site.note;writes();
- return {root,focus,update,deactivate,facilityRevision:()=>Number(siteOK&&facOn),omitFacility:(x,z,k)=>siteOK&&facOn&&['bus_stop','parking','parking_entrance'].includes(k)&&markers.some(({p,bus})=>bus===(k==='bus_stop')&&Math.hypot(p[0]-x,p[1]-z)<2.2),inspect:()=>({selected:focusID,inside,ground:height(...local),models:total,shownIDs:[...shownIDs],added:extra,retained,pending,basePending,legacyMasked:fit,domeLegacyMass:domeLegacyMass.size,authoredMasked:[...authoredMasks.keys()].map(x=>x.name),courtMasks:courtMasks.size,facilities:fs.length,facCount,roadCount,minquanStreets,a21Hero:a21Hero?.inspect(api)||null,buildOn,facOn,roadsOn,lookOn,profilesDrawn,roofPartsDrawn,lookStats,twins:twins?{plan:twinBuilding.visible&&root.visible,street:twinStreet.visible&&root.visible,sites:twinLots.visible&&root.visible,towers:twinCount,streetWays:twinRoadCount,siteDashes:twinLotCount}:null,apron:siteOK&&facOn?root.userData.tpApron||null:null,groups:{buildings:buildings.children.length,context:context.children.length,roads:roads.children.length,facilities:fac.children.length}})}
+ return {root,focus,update,deactivate,wheel:miramarDrive,facilityRevision:()=>Number(siteOK&&facOn),omitFacility:(x,z,k)=>siteOK&&facOn&&['bus_stop','parking','parking_entrance'].includes(k)&&markers.some(({p,bus})=>bus===(k==='bus_stop')&&Math.hypot(p[0]-x,p[1]-z)<2.2),inspect:()=>({selected:focusID,inside,ground:height(...local),models:total,shownIDs:[...shownIDs],added:extra,retained,pending,basePending,legacyMasked:fit,domeLegacyMass:domeLegacyMass.size,authoredMasked:[...authoredMasks.keys()].map(x=>x.name),courtMasks:courtMasks.size,facilities:fs.length,facCount,roadCount,minquanStreets,a21Hero:a21Hero?.inspect(api)||null,buildOn,facOn,roadsOn,lookOn,profilesDrawn,roofPartsDrawn,lookStats,twins:twins?{plan:twinBuilding.visible&&root.visible,street:twinStreet.visible&&root.visible,sites:twinLots.visible&&root.visible,towers:twinCount,streetWays:twinRoadCount,siteDashes:twinLotCount}:null,apron:siteOK&&facOn?root.userData.tpApron||null:null,groups:{buildings:buildings.children.length,context:context.children.length,roads:roads.children.length,facilities:fac.children.length}})}
 }
 globalThis.A21TpCore={install};
 })();

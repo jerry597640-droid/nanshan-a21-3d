@@ -11,7 +11,7 @@ const nokeSource='https://noke.jutretail.com.tw/about-noke';
 const specs=Object.freeze({diameter:70,cabins:48,glassFloor:2,centerHeight:65});
 const views=[
  {id:'miramar-campus',button:'美麗華全景',name:'美麗華百樂園｜百貨、摩天輪與大直街廓',point:[121.55752,25.08366],d:157,approach:[-.83,1.33],targetAbove:22,source:mallSource,note:'美麗華百樂園雙翼、開放中庭、摩天輪與劍南路站同時呈現；保留敬業三路、北安路、文湖線與周邊街廓。外觀材質近似。'},
- {id:'miramar-wheel-detail',button:'摩天輪近景',name:'美麗華摩天輪｜雙層輪架、48 艙與玻璃底艙',point:[121.5577156,25.082807],d:58,approach:[-.65,1.65],targetAbove:60,source:wheelSource,note:'輪徑 70 公尺，48 個直立的靜態車廂，其中 2 個示意透明地板。輪架、車廂配色和軸心位置為外觀近似，不代表即時運轉。'},
+ {id:'miramar-wheel-detail',button:'摩天輪近景',name:'美麗華摩天輪｜雙層輪架、48 艙與玻璃底艙',point:[121.5577156,25.082807],d:58,approach:[-.65,1.65],targetAbove:60,source:wheelSource,note:'輪徑 70 公尺，48 個保持直立的車廂，其中 2 個示意透明地板。按「轉動」可觀看輪架與吊艙運動。材質與軸心位置為外觀近似，不代表即時運轉。'},
  {id:'miramar-retail-detail',button:'百貨中庭',name:'美麗華百樂園｜中庭、拱窗與雙翼',point:[121.55737,25.08330],d:48,approach:[-1.43,1.27],targetAbove:15,source:mallSource,note:'補強百貨外牆水平飾帶、拱窗分格、折線屋篷與中庭。屋頂看台和輪架為外觀模型，非室內動線。'},
  {id:'miramar-br15-detail',button:'劍南路站 BR15',name:'劍南路站 BR15｜站體、敬業三路與 3 號出口方向',point:[121.555647,25.08485],d:68,approach:[-1.23,1.15],targetAbove:10,source:metroSource,note:'補強高架站體屋面接縫、側向站廳與玻璃外觀，既有文湖線軌道與公開出入口保留；不新增推測的出口位置或地下通道。'},
  {id:'miramar-noke-detail',button:'周邊 NOKE',name:'NOKE 忠泰樂生活｜階梯狀立面與露台',point:[121.55701485,25.08226485],d:52,approach:[-1.04,-1.23],targetAbove:12,source:nokeSource,note:'依館方建築概念補強階梯開口、退縮露台和植栽。保留周邊公車、YouBike、登記停車點與原街道；露台細節示意。'}
@@ -45,9 +45,12 @@ function line(q,a,b,r,t,n=5){
  const at=(p,i)=>p.map((k,j)=>k+r*(Math.cos(i*T/n)*u[j]+Math.sin(i*T/n)*v[j]));
  for(let i=0;i<n;i++)q.quad(t,at(a,i),at(b,i),at(b,i+1),at(a,i+1),2);
 }
-function wheel(q,c,g){
+function wheel(q,c,g,drive){
  const steel=0xe2e1d6,shadow=0x838c94,axle=0xc1c7c7,cabin=0x547891;
  const {cabins,diameter,centerHeight}=specs,R=diameter/2;
+ const hub=[c[0],g+centerHeight,c[1]];
+ const motion=drive?.build(hub);
+ const r=motion?.ring??q,cab=motion?.cabins??q;
  const at=(x,y,z=0)=>[c[0]+x,g+y,c[1]+z],rim=(i,r=R,z=0)=>at(Math.cos(i*T/cabins)*r,centerHeight+Math.sin(i*T/cabins)*r,z);
  const solid=(x,z,w,d,y,h,color)=>q.solid(color,[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]].map(p=>[c[0]+p[0],c[1]+p[1]]),()=>g+h,()=>g+y);
  // Roof-level indicative boarding deck and railings outside the cabin sweep.
@@ -68,47 +71,49 @@ function wheel(q,c,g){
  }
  for(let i=0;i<cabins;i++){
   for(const s of[-1,1]){
-   line(q,rim(i,35,s*1.05),rim(i+1,35,s*1.05),.285,steel);
-   line(q,rim(i,32.75,s),rim(i+1,32.75,s),.127,steel,4);
-   line(q,rim(i,35,1.05*s),rim(i+.5,32.75,s),.088,steel,4);
-   line(q,rim(i+.5,32.75,s),rim(i+1,35,1.05*s),.088,steel,4);
-   line(q,rim(i,18.1,s*.8),rim(i+1,18.1,s*.8),.135,steel,4);
-   if(i%2===0)line(q,rim(i+.5,3,1.62*s),rim(i,32.75,s),.115,steel,4);
-   else line(q,rim(i-.5,3,1.62*s),rim(i,32.75,s),.072,shadow,3);
+   line(r,rim(i,35,s*1.05),rim(i+1,35,s*1.05),.285,steel);
+   line(r,rim(i,32.75,s),rim(i+1,32.75,s),.127,steel,4);
+   line(r,rim(i,35,1.05*s),rim(i+.5,32.75,s),.088,steel,4);
+   line(r,rim(i+.5,32.75,s),rim(i+1,35,1.05*s),.088,steel,4);
+   line(r,rim(i,18.1,s*.8),rim(i+1,18.1,s*.8),.135,steel,4);
+   if(i%2===0)line(r,rim(i+.5,3,1.62*s),rim(i,32.75,s),.115,steel,4);
+   else line(r,rim(i-.5,3,1.62*s),rim(i,32.75,s),.072,shadow,3);
   }
-  line(q,rim(i,35,-1.46),rim(i,35,1.46),.103,steel,4);
+  line(r,rim(i,35,-1.46),rim(i,35,1.46),.103,steel,4);
   // Seat cabins remain upright around the rim; contrast, glazing and door seams use
   // new facets on each cabin shell, rather than a second volume.
   const [x,y,z]=rim(i),N=10,transparent=i%24===0;
+  motion?.pivot(x,y);
   const p=(j,h,w)=>[x+Math.cos(j*T/N)*w,y+h,z+Math.sin(j*T/N)*w*.96];
   const cabinTrim=transparent?0x9eadae:[0x536f92,0xad6663,0x718c79,0xc5a163][Math.floor(i/12)];
   const floor=transparent?0xa8c6ca:0x9aa09f;
-  line(q,[x,y+.045,z],[x,y-.61,z],.13,shadow);
-  line(q,[x-.44,y-.56,z],[x+.44,y-.56,z],.095,axle);
+  line(cab,[x,y+.045,z],[x,y-.61,z],.13,shadow);
+  line(cab,[x-.44,y-.56,z],[x+.44,y-.56,z],.095,axle);
   for(let j=0;j<N;j++){
     const a=j,b=j+1,k=(j%3===0?.052:.037),U=p(a,-.86,1.11),V=p(b,-.86,1.11),W=p(b,-2.25,1.09),E=p(a,-2.25,1.09);
-    q.tri(steel,[x,y-.43,z],p(a,-.51,.68),p(b,-.51,.68));
-    q.quad(steel,p(a,-.51,.68),p(b,-.51,.68),V,U);
-    q.quad(transparent?0x90bbc5:0x6589a0,U,V,W,E,transparent?91:2);
-    q.quad(cabinTrim,E,W,p(b,-2.77,.74),p(a,-2.77,.74));
-    q.quad(transparent?0x80a2a7:shadow,p(a,-2.77,.74),p(b,-2.77,.74),p(b,-2.83,.68),p(a,-2.83,.68));
-    q.tri(floor,[x,y-2.84,z],p(a,-2.83,.68),p(b,-2.83,.68),transparent?91:0);
-    line(q,U,E,k,steel,4);
-    line(q,E,W,.047,cabinTrim,4);
+    cab.tri(steel,[x,y-.43,z],p(a,-.51,.68),p(b,-.51,.68));
+    cab.quad(steel,p(a,-.51,.68),p(b,-.51,.68),V,U);
+    cab.quad(transparent?0x90bbc5:0x6589a0,U,V,W,E,transparent?91:2);
+    cab.quad(cabinTrim,E,W,p(b,-2.77,.74),p(a,-2.77,.74));
+    cab.quad(transparent?0x80a2a7:shadow,p(a,-2.77,.74),p(b,-2.77,.74),p(b,-2.83,.68),p(a,-2.83,.68));
+    cab.tri(floor,[x,y-2.84,z],p(a,-2.83,.68),p(b,-2.83,.68),transparent?91:0);
+    line(cab,U,E,k,steel,4);
+    line(cab,E,W,.047,cabinTrim,4);
     if(j===1||j===6){
      const pt=(u,h)=>{const P=h?E:U,Q=h?W:V;return P.map((v,j)=>v+(Q[j]-v)*u)};
-     for(const d of [.35,.68])line(q,pt(d,0),pt(d,1),.024,0xaaaead,4);
+     for(const d of [.35,.68])line(cab,pt(d,0),pt(d,1),.024,0xaaaead,4);
     }
   }
 
  }
  line(q,at(0,65,-3.4),at(0,65,3.4),2.5,shadow,24);
  for(const s of [-1,1])for(let i=0;i<24;i++){
-   q.tri(steel,at(0,65,3.54*s),rim(i*2,2.58,3.4*s),rim(i*2+2,2.58,3.4*s));
-   line(q,rim(i*2,5.5,1.98*s),rim(i*2+2,5.5,1.98*s),.17,steel,4);
+   r.tri(steel,at(0,65,3.54*s),rim(i*2,2.58,3.4*s),rim(i*2+2,2.58,3.4*s));
+   line(r,rim(i*2,5.5,1.98*s),rim(i*2+2,5.5,1.98*s),.17,steel,4);
  }
+ motion?.finish();
 }
-function draw(api,{b,q,ground,groundAt,top,project}){
+function draw(api,{b,q,ground,groundAt,top,project,drive}){
  const kind=b.variant||'';if(!kind.startsWith('mr-')||kind==='mr-street')return false;
  const [wall,roof,glass,base,trim]=b.colors,foot=a=>(groundAt(...a)??ground)-.24,g=top-b.height;
  const standard=(p,y,h,co,cap,band,glass,n,sw=4,holes=[])=>{
@@ -183,7 +188,7 @@ function draw(api,{b,q,ground,groundAt,top,project}){
    line(q,w(3.57,center-start+.14,y),w(3.57,center+start-.14,y),.061,0x889599,4);
   }
   if(!b.wheel?.every(Number.isFinite))return true;
-  wheel(q,project(b.wheel),g);return true;
+  wheel(q,project(b.wheel),g,drive);return true;
  }
  if(kind==='mr-station'){
    // Stand clear of the existing elevated line: only lateral station volumes, hall, and roof.
@@ -338,4 +343,115 @@ function landscape(api,{q,height,project,D}){
   }
  }
 }
-globalThis.A21Miramar={draw,landscape,wheel,views,sources,specs};})();
+// A single wheel: roof furniture and axle remain fixed; the original
+// rings and spokes rotate around the axle. Bob centres orbit in the vertex
+// shader so each original cabin stays upright without 48 repeated draw calls.
+function installDrive({manager:m,Group,Mesh,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,Vector3},{root,buildings}){
+ const doc=document,media=matchMedia('(prefers-reduced-motion: reduce)');
+ const query=new URLSearchParams(location.search);
+ let demoEntry=query.get('spin')==='1'&&query.get('miramar')==='miramar-wheel-detail';
+ let want=demoEntry&&!media.matches;
+ let angle=0,cycle=48,last=0,bearing=null,ring=null,cabins=null,active=false,onscreen=false;
+ const uniform={value:0},N=specs.cabins,v=new Vector3(),materials=new Map();
+ const group=doc.createElement('section');group.id='miramar-drive';group.hidden=true;
+ group.setAttribute('aria-label','美麗華摩天輪動畫');
+ group.innerHTML='<div><b>美麗華摩天輪</b><small id="miramar-spin-status" role="status"></small></div><button id="miramar-spin" type="button" aria-pressed="false">轉動</button><button id="miramar-rate" type="button" aria-pressed="false">參考速度</button>';
+ doc.body.append(group);
+ const panel=doc.querySelector('#miramar-panel'),open=doc.createElement('button');
+ open.id='miramar-show-wheel';open.type='button';open.textContent='開啟摩天輪控制';open.disabled=true;
+ const toolbar=doc.createElement('div');toolbar.className='nation-buttons';toolbar.append(open);
+ panel.insertBefore(toolbar,doc.querySelector('#miramar-status'));
+ const style=doc.createElement('style');style.textContent=`
+ #miramar-drive[hidden],body.sky-on #miramar-drive,body.a21-tao-mode #miramar-drive,
+ body:has(#native-national-panel[open]) #miramar-drive,body:has(#g3-panel[open]) #miramar-drive{display:none!important}
+ #miramar-drive{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(.65rem,env(safe-area-inset-bottom)) + 50px);z-index:1250;width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;padding:5px 8px;display:flex;align-items:center;gap:6px;background:#142f40f7;color:#f3fbff;border:1px solid #8bb7cf;border-radius:11px;box-shadow:0 4px 18px #0006;font:600 13px system-ui,sans-serif}
+ #miramar-drive b{display:block}#miramar-drive small{display:block;font-size:10px;color:#d6eaf4}
+ #miramar-drive button{font:inherit;padding:0 8px;min-height:43px;color:#102632;background:#d6eef8;border:1px solid #b7dbea;border-radius:7px;white-space:nowrap;cursor:pointer}
+ #miramar-drive button[aria-pressed=true]{background:#ffd68d;border-color:#ffc469}
+ #miramar-drive button:focus-visible{outline:3px solid #ffda99;outline-offset:2px}`;
+ doc.head.append(style);
+ const spin=group.querySelector('#miramar-spin'),rate=group.querySelector('#miramar-rate'),notice=group.querySelector('small');
+ const dock=doc.querySelector('#native-national-panel');
+ function sync(){
+  const msg=(cycle===48?'示範 48 秒／圈':'參考約 17 分／圈')+' · 非即時';
+  if(notice.textContent!==msg)notice.textContent=msg;
+  spin.textContent=want?'暫停':'轉動';spin.setAttribute('aria-pressed',String(want));
+  rate.textContent=cycle===48?'參考速度':'示範速度';rate.setAttribute('aria-pressed',String(cycle!==48));
+ }
+ spin.onclick=()=>{want=!want;last=0;sync()};
+ rate.onclick=()=>{cycle=cycle===48?1020:48;sync()};
+ open.onclick=()=>{ if(!bearing)return;dock.open=false;if(onscreen)spin.focus({preventScroll:true}) };
+ // No autoplay on systems asking to reduce motion, unless activated expressly.
+ media.addEventListener?.('change',e=>{if(e.matches){want=false;last=0;sync()}});
+ doc.addEventListener('visibilitychange',()=>{last=0});
+ sync();
+ function material(col,type,isCabin){
+  const id=[col,type,isCabin].join('/');
+  if(materials.has(id))return materials.get(id);
+  const mat=new MeshStandardMaterial({color:col,side:2,roughness:type===91?.19:type===2?.48:.87,metalness:type===2?.19:type===91?.04:.02,transparent:type===91,opacity:type===91?.42:1,depthWrite:type!==91,polygonOffset:true,polygonOffsetFactor:type===2?-1:0});
+  if(isCabin)mat.onBeforeCompile=shader=>{
+   shader.uniforms.miramarAngle=uniform;
+   shader.vertexShader='uniform float miramarAngle;\nattribute vec2 miramarPivot;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    float mc=cos(miramarAngle),ms=sin(miramarAngle);
+    // Translate with the rim pivot; leave the cabin body and normals upright.
+    transformed.xy += mat2(mc,ms,-ms,mc)*miramarPivot - miramarPivot;
+   `);
+  };
+  materials.set(id,mat);return mat;
+ }
+ function build(hub){
+  const g=new Group();g.name='MiramarFerrisWheel';g.position.set(...hub);buildings.add(g);bearing=g;
+  ring=new Group();ring.name='MiramarRotatingRim';cabins=new Group();cabins.name='MiramarUprightCabins';
+  g.add(ring,cabins);
+  let pivot=[0,0];
+  const make=(target,isCabin)=>{
+   const batches=new Map();
+   const tri=(color,a,b,c,type=0)=>{
+    const key=color+'/'+type;
+    if(!batches.has(key))batches.set(key,{color,type,pts:[],pivots:[]});
+    const row=batches.get(key);
+    for(const p of [a,b,c]){
+      row.pts.push(p[0]-hub[0],p[1]-hub[1],p[2]-hub[2]);
+      if(isCabin)row.pivots.push(...pivot);
+    }
+   };
+   const quad=(color,a,b,c,d,type)=>{tri(color,a,b,c,type);tri(color,a,c,d,type)};
+   const finish=()=>{
+    for(const {color,type,pts,pivots} of batches.values()){
+     const geo=new BufferGeometry();
+     geo.setAttribute('position',new Float32BufferAttribute(pts,3));
+     if(isCabin)geo.setAttribute('miramarPivot',new Float32BufferAttribute(pivots,2));
+     geo.computeVertexNormals();geo.computeBoundingSphere();
+     // Each material's cabins can start on one quadrant and then orbit.
+     if(isCabin){geo.boundingSphere.center.set(0,0,0);geo.boundingSphere.radius=41}
+     const mesh=new Mesh(geo,material(color,type,isCabin));mesh.receiveShadow=type!==91;
+     if(type===91)mesh.renderOrder=12;target.add(mesh);
+    }
+   };
+   return {tri,quad,finish};
+  };
+  const r=make(ring,false),c=make(cabins,true);
+  return {ring:r,cabins:c,pivot:(x,y)=>{pivot=[x-hub[0],y-hub[1]]},finish:()=>{r.finish();c.finish();ring.rotation.z=angle;uniform.value=angle}};
+ }
+ const onSceneRender=m.scene.onBeforeRender;
+ m.scene.onBeforeRender=function(...args){
+  onSceneRender?.apply(this,args);
+  const camera=args[2];if(camera!==m.camera)return;
+  const shown=root.visible&&buildings.visible&&!!bearing?.parent;
+  let appears=false;
+  if(shown&&camera.position.distanceToSquared(bearing.position)<820**2){
+   v.copy(bearing.position).project(camera);
+   appears=Math.abs(v.x)<1.2&&Math.abs(v.y)<1.2&&v.z>-1&&v.z<1;
+  }
+  if(appears&&demoEntry){demoEntry=false;dock.open=false}
+  if(appears!==onscreen||group.hidden===appears){onscreen=appears;group.hidden=!appears;open.disabled=!appears}
+  active=appears&&want&&!doc.hidden&&!globalThis.A21CountyPickerOpen;
+  if(!active){last=0;return}
+  const now=performance.now(),dt=last?Math.min(.16,(now-last)/1000):0;last=now;
+  if(dt>0){angle=(angle+T*dt/cycle)%T;ring.rotation.z=angle;ring.updateMatrixWorld(true);uniform.value=angle}
+ };
+ return {build,reset(){bearing=ring=cabins=null},inspect(){return {mode:active?'moving':want?'waiting':'paused',onscreen,angle,cycle,cabinCount:!cabins?0:N,bearing:bearing?.position.toArray(),rimMeshes:ring?.children.length??0,cabinMeshes:cabins?.children.length??0}}};
+}
+
+globalThis.A21Miramar={draw,landscape,wheel,installDrive,views,sources,specs};})();
