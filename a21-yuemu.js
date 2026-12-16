@@ -839,7 +839,7 @@ function install(api,{go,grade,streets},kind='yuemu'){
    const path=row.points.map(project);
    for(let i=1;i<path.length;i++){
     const [x,z]=path[i-1],[X,Z]=path[i],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
-    if(L<.8)continue;const count=Math.ceil(L/2.7),wx=-dz/L*.33,wz=dx/L*.33;
+    if(L<.8)continue;const count=Math.ceil(L/.74),wx=-dz/L*.33,wz=dx/L*.33;
     for(let j=0;j<count;j++){
      const a=j/count,b=(j+1)/count;
      const p=[[x+a*dx+wx,z+a*dz+wz],[x+b*dx+wx,z+b*dz+wz],[x+b*dx-wx,z+b*dz-wz],[x+a*dx-wx,z+a*dz-wz]];
@@ -849,7 +849,10 @@ function install(api,{go,grade,streets},kind='yuemu'){
      const aH=(heights[0]+heights[3])/2,bH=(heights[1]+heights[2])/2;
      const side=(idx,h)=>[p[idx][0],h,p[idx][1]],mid=Math.max(aH,bH)+.095;
      q.quad('stone',side(0,mid),side(1,mid),side(2,mid),side(3,mid));
-     if(Math.abs(aH-bH)>.06)q.quad('band',side(0,mid),side(3,mid),side(3,aH+.04),side(0,aH+.04));
+     if(Math.abs(aH-bH)>.06){
+      const [c,d,low]=aH<bH?[0,3,aH]:[2,1,bH];
+      q.quad('band',side(c,mid),side(d,mid),side(d,low+.04),side(c,low+.04));
+     }
      stairSegments++;
     }
    }
