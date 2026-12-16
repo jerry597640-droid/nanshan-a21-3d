@@ -430,14 +430,17 @@ function install(api,{go,grade,state,existing={}}){
   v.next.dispose();retainedMeshes.delete(o)
  }
  function restoreInstances(o,v){if(o.parent){for(const [i,mat] of v.old)o.setMatrixAt(i,mat);o.instanceMatrix.needsUpdate=true}retainedInstances.delete(o)}
- let syncAt=0;
+ let syncAt=0,precRev="";
  function syncLegacy(force,changed){
-  const now=performance.now();if(changed){
+  const now=performance.now(),prev=globalThis.a21Nation,extras=[prev?.tplalaport,prev?.tplalaprec].filter(Boolean),next=extras.map(o=>o.revision?.()).join("/");
+  changed=changed||next!==precRev;precRev=next;
+  const legacyMask=r=>maskRow(r)||extras.some(o=>o.maskRow(r));
+  if(changed){
    for(const [o,v] of retainedMeshes)restoreMesh(o,v);
    for(const [o,v] of retainedInstances)restoreInstances(o,v);
   }
-  if(!active.size||!force&&!changed&&now<syncAt)return;syncAt=now+900;
-  const around=(x,z,d=480)=>records.some(r=>active.has(r.key)&&norm([x,z],[r.x,r.z])<d);
+  if(!active.size&&!extras.some(o=>o.root.visible)||!force&&!changed&&now<syncAt)return;syncAt=now+900;
+  const around=(x,z,d=480)=>extras.some(o=>o.root.visible)&&norm([x,z],api.geoToWorld(121.6178,25.0591))<d||records.some(r=>active.has(r.key)&&norm([x,z],[r.x,r.z])<d);
   const mass=m.studio?.mass,district=m.district,rows=[];
   if(district?.root?.visible&&district.blocks?.visible)for(const d of district.rows||[])if(d.buildings?.visible&&d.domeSourceRows?.length&&around(d.x,d.z,1200))rows.push([d.buildings,d.domeSourceRows]);
   for(const o of m.region?.urban?.children||[])if(o.visible&&o.userData?.survey?.rows?.length&&!o.userData?.survey?.pending)rows.push([o,o.userData.survey.rows]);
@@ -450,7 +453,7 @@ function install(api,{go,grade,state,existing={}}){
    for(const {rec,slot} of o.userData.domeRows){
     const [x,z,w,d,c,s]=rec;if(!around(x,z,140))continue;
     const pts=rec.ring?mass.points(rec):[[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v])=>[x+c*u-s*v,z+s*u+c*v]);
-    if(!maskRow({pts,x,z}))continue;
+    if(!legacyMask({pts,x,z}))continue;
     const v=o.matrix.clone();o.getMatrixAt(slot,v);const a=v.elements;
     if(Math.abs(a[0])+Math.abs(a[8])<.004&&Math.abs(a[2])+Math.abs(a[10])<.004)continue;
     old.set(slot,v);o.setMatrixAt(slot,v.clone().scale(new api.Vector3(.0001,.0001,.0001)));
@@ -461,7 +464,7 @@ function install(api,{go,grade,state,existing={}}){
   for(const [o,v] of retainedInstances)if(!o.parent)restoreInstances(o,v);
   for(const [o,list] of rows){
    if(!o.parent||retainedMeshes.has(o))continue;
-   const keep=list.filter(row=>!maskRow(row));
+   const keep=list.filter(row=>!legacyMask(row));
    if(keep.length===list.length)continue;
    const rootHeight=(x,z)=>o.parent===m.district?.blocks?m.district.ground(x,z):m.region?.ground?.(x,z)??0;
    const next=api.buildGeometry(keep,rootHeight),original=o.geometry;

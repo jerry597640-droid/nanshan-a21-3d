@@ -1,6 +1,7 @@
 // A21 quick catalog. Routes point to the existing map and request only the target Taipei zone.
 const rows=[
  ['important','east','臺北 101、南山廣場','信義天際線、世貿街廓與周邊步道','tpeastland=one'],
+ ['recent','east','LaLaport 南港','商場、捷運連通橋、台肥 C2 與周邊街廓','tplalaport=overview'],
  ['important','east','南港車站','臺鐵、高鐵、捷運、CITYLINK 與周邊出口','tpnangang=overview'],
  ['important','east','松山車站','臺鐵、捷運、CITYLINK、慈祐宮與饒河街','tpsongshan=overview'],
  ['important','west','臺北車站','站房、市民大道與公開捷運出入口','taipei=station'],

@@ -9,7 +9,7 @@ const spots={
  west:['西側入口｜跨 325 巷連接段',[121.60535743,25.0525759],51,10,[.18,1.47]],
  citylink:['CITYLINK｜C 棟與影城',[121.60497274,25.05258746],104,28,[-.53,1.19]],
  parking:['P 棟｜C、P 棟連通橋',[121.60414247,25.05250911],92,17,[-.43,-1.2]],
- bus:['南港轉運站西站｜梯田式裙樓',[121.60611301,25.0523122],58,10,[.33,1.29]],
+ bus:['原南港轉運站西站｜梯田式裙樓',[121.60611301,25.0523122],58,10,[.33,1.29]],
  mrt:['捷運 BL22｜地面出口 1、2',[121.60715967,25.05194856],137,5,[.16,.63]],
  link1:['1A｜站內連通口・西側方向示意',[121.60654076,25.05223421],67,4,[.23,.94]],
  link2:['2A｜站內連通口・東側方向示意',[121.607572,25.05241819],67,4,[.23,.94]]
@@ -42,7 +42,7 @@ function install(api,{go,grade,state}){
  const points=['overview','mrt','parking'].map(k=>pr(spots[k][1]));
  function load(){
   if(data||loading||error)return;loading=true;
-  fetch(new URL('./data/tpnangang/campus.json?v=ngrail1',location.href)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(x=>{
+  fetch(new URL('./data/tpnangang/campus.json?v=ngrail2',location.href)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(x=>{
    for(const f of [...x.buildings,...x.areas]){f.w=f.rings.map(r=>r.map(pr));f.c=pr(f.point);f.a=area(f.w[0]);}
    data=x;
    for(const item of x.exits){spots[item.id]=[item.name,item.point,21,2.8,item.id==='exit1'?[-1.05,-.77]:[-.34,-1.3]];const o=el('option',item.name);o.value=item.id;sel.append(o)}
@@ -231,7 +231,7 @@ function install(api,{go,grade,state}){
     garden(-48,z+.23,81,y+3.69,12)
    }
    for(const x of [-47,-32,-22,-12,-2,8,18,27])shell('fin',[rect(x,-64,x+.66,-63.2)],base,b+6.67);
-   tx('南 港 轉 運 站  西 站',-23,-89,32,7.16,2.71,'#274758');
+   tx('原 南 港 轉 運 站  西 站',-23,-89,32,7.16,2.71,'#274758');
    // The north station volume is a two-storey pavilion and an elevated connector.
    // Civic Boulevard stays open, including the two directions of traffic.
    const N=piece('north')[0];
@@ -345,7 +345,7 @@ function install(api,{go,grade,state}){
    for(const r of m.district?.rows||[])if(m.district?.root.visible&&m.district?.blocks?.visible)visit(r.buildings,r.domeSourceRows||r.buildingRows);
    if(m.studio?.live?.root.visible)for(const r of m.studio.live.cells.values())visit(r.obj,r.domeSourceRows);
   }
-  const note=selected==='link1'||selected==='link2'?'BL22 的 '+(selected==='link1'?'1A':'2A')+' 為地下站內連通口，僅定位方向，不另畫地面出口。詳見北捷站圖。':selected.startsWith('exit')||selected==='mrt'?'BL22 地面出口 1、2 位於忠孝東路七段南側，2 號出口旁有電梯。依 OSM 出口輪廓繪製，非導航。':'CITYLINK A、B、C 棟與 P 棟。辦公、旅館共構雙塔各 30 層；立面、出入口位置及高度為視覺示意。';
+  const note=selected==='bus'?'原西站保留為外觀參照；國道客運已移至南港轉運站東站。':selected==='link1'||selected==='link2'?'BL22 的 '+(selected==='link1'?'1A':'2A')+' 為地下站內連通口，僅定位方向，不另畫地面出口。詳見北捷站圖。':selected.startsWith('exit')||selected==='mrt'?'BL22 地面出口 1、2 位於忠孝東路七段南側，2 號出口旁有電梯。依 OSM 出口輪廓繪製，非導航。':'CITYLINK A、B、C 棟與 P 棟。辦公、旅館共構雙塔各 30 層；立面、出入口位置及高度為視覺示意。';
   marks(true);const text=error?'無法載入南港車站，請重新勾選。':loading?'載入南港車站…':active?note:waiting?'等候地形載入，以免建物漂浮。':'選擇視角或靠近南港車站時載入。';
   if(status.textContent!==text)status.textContent=text;
  }
