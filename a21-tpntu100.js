@@ -2,7 +2,10 @@
 (()=>{
 'use strict';
 const LL=(x,y)=>[121.5375+(.798*x-.602*y)/100920,25.013+(.602*x+.798*y)/110780];
-const picks={current:['基地現況參考｜公館平面停車場',LL(4,-23),124],proposal:['百歲紀念館｜設計提案（非現況）',LL(10,-20),108],lawn:['管院大草坪與管理學院',LL(31,41),135],campus:['第二學生活動中心、推廣教育中心',LL(-77,0),162],plaza:['管理學院教研館、雅頌坊',LL(129,-33),147]};
+const GEO={lon:121.53764396,lat:25.01270062,yaw:42.14053,grade:-.8};
+const C=Math.cos(GEO.yaw*Math.PI/180),S=Math.sin(GEO.yaw*Math.PI/180);
+const L=(x,y)=>[GEO.lon+(C*x-S*y)/100920,GEO.lat+(S*x+C*y)/110780];
+const picks={street:['V5.1｜基隆路紅磚圍牆與行道樹',L(56,-73),52],gate:['V5.1｜人行小門與停車入口',L(34,-69),46],current:['基地現況參考｜公館平面停車場',LL(4,-23),124],proposal:['百歲紀念館 V23／V5.1｜設計外觀（非現況）',L(34,13),130],lawn:['管院大草坪與管理學院',LL(31,41),135],campus:['第二學生活動中心、推廣教育中心',LL(-77,0),162],plaza:['管理學院教研館、雅頌坊',LL(129,-33),147]};
 const tone={stone:0xc6bcaa,grey:0xb9b7af,brick:0xb68974,chapel:0xd1b68d,edge:0xd6cfc3,glass:0x486474,glass2:0x557984,glass3:0x54748e,roof:0x898987,parking:0x68696b,scooter:0x74726d,grass:0x64845b,copper:0xc5784c,soffit:0xaf6843,column:0xe9e5d8,rail:0x5e6f64,concept:0xe7954f,site:0xbcb6a5};
 const rect=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]];
 const mean=r=>r.reduce((a,p)=>[a[0]+p[0]/r.length,a[1]+p[1]/r.length],[0,0]);
@@ -14,7 +17,7 @@ function install(api,{go,grade,state}){
  if(!county?.ids.includes('tpe')||!county.taipeiZones.includes('west'))return null;
  const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
  const root=new Group();root.name='臺大公館校總區｜百歲紀念館';root.visible=false;m.scene.add(root);
- let data=null,built=null,selected='current',visibleMode='current',loading=false,error=false,enabled=true,waiting=false,next=0,revision=0,rec=[],maskRev=-1;
+ let layer=null,layerState='idle',generation=0,data=null,built=null,selected='current',visibleMode='current',loading=false,error=false,enabled=true,waiting=false,next=0,revision=0,rec=[],maskRev=-1;
  const maskOld=new Map(),seen=new WeakMap(),mats=new Map();
  const A=(x,y)=>api.geoToWorld(...LL(x,y)), project=r=>r.map(p=>api.geoToWorld(...p));
  const g=(x,z)=>{const a=grade(x,z);return a?.key&&!String(a.key).endsWith(':flat')&&Number.isFinite(a.y)?a.y:NaN};
@@ -40,8 +43,46 @@ function install(api,{go,grade,state}){
    loading=false;update(true);
   }).catch(()=>{loading=false;error=true;update(true)})
  }
- function focus(k='current'){if(!picks[k])k='current';selected=choose.value=k;visibleMode=k==='proposal'?'proposal':'current';panel.open=true;enabled=toggle.checked=true;error=false;load();
-  const [,[lon,lat],height]=picks[k];go({lon,lat,height,targetAbove:k==='proposal'?10:3,approach:[.55,.90]});update(true);return true;
+ const exterior=new Group();exterior.name='PLAMO V23 / V5.1｜臺大百歲紀念館外部場景';root.add(exterior);
+ function clearExterior(){
+   generation++;layer=null;layerState='idle';
+   for(const o of [...exterior.children]){o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});o.removeFromParent()}
+ }
+ let extKey='';
+ function loadExterior(){
+  if(layerState!=='idle')return;
+  layerState='loading';const token=++generation;
+  (async()=>{
+    const r=await fetch(new URL('./data/tpntu100/exterior-v51.json?v=ntuv51ext1',location.href));
+    if(!r.ok)throw Error(r.status);
+    const j=await r.json();
+    if(j.version!=='ntu-v51-exterior1'||j.origin[0]!==GEO.lon||j.origin[1]!==GEO.lat||j.yaw!==GEO.yaw||j.grade!==GEO.grade)throw Error('外觀資料版本不符');
+    const byte=Uint8Array.from(atob(j.gzip),s=>s.charCodeAt(0));
+    const body=await new Response(new Blob([byte]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    if(generation!==token)return;
+    layer={parts:j.parts,body,scale:j.scale};layerState='ready';extKey='';update(true);
+  })().catch(()=>{if(generation===token){layerState='error';update(true)}});
+ }
+ function showExterior(mode,base){
+  for(const o of [...exterior.children]){o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});o.removeFromParent()}
+  if(!layer||!Number.isFinite(base))return;
+  const b=api.geoToWorld(...L(0,0)),E=api.geoToWorld(...L(1,0)),N=api.geoToWorld(...L(0,1));
+  exterior.position.set(b[0],base-GEO.grade,b[1]);
+  for(const [kind,key,c,off,n,len] of layer.parts){
+   if(kind==='proposal'&&mode!=='proposal')continue;
+   const src=new Int16Array(layer.body,off,n*3),idx=new Uint16Array(layer.body,off+6*n,len*3);
+   const out=new Float32Array(src.length);
+   for(let i=0;i<src.length;i+=3){const x=src[i]*layer.scale,y=src[i+1]*layer.scale;
+    out[i]=(E[0]-b[0])*x+(N[0]-b[0])*y;out[i+1]=src[i+2]*layer.scale;out[i+2]=(E[1]-b[1])*x+(N[1]-b[1])*y}
+   const geom=new BufferGeometry();geom.setAttribute('position',new Float32BufferAttribute(out,3));geom.setIndex(Array.from(idx));geom.computeVertexNormals();geom.computeBoundingSphere();
+   const glass=key.includes('glass')||key.includes('glazing');
+   const color=(c[0]<<16)|(c[1]<<8)|c[2];
+   const material=new MeshStandardMaterial({color,emissive:color,emissiveIntensity:.045,flatShading:true,side:2,roughness:glass?.36:.78,metalness:glass?.05:.02});
+   const mesh=new Mesh(geom,material);mesh.name=key;exterior.add(mesh);
+  }
+ }
+ function focus(k='current'){if(!picks[k])k='current';selected=choose.value=k;visibleMode=k==='proposal'?'proposal':'current';panel.open=true;enabled=toggle.checked=true;error=false;if(layerState==='error')layerState='idle';load();
+  const [,[lon,lat],height]=picks[k];go({lon,lat,height:height*(innerWidth<600?1.28:1),targetAbove:k==='proposal'?10:k==='street'||k==='gate'?2.3:3,approach:k==='street'?[1.07,.9]:k==='gate'?[.06,1.2]:[.55,.90]});update(true);return true;
  }
  choose.onchange=()=>focus(choose.value);toggle.onchange=()=>{enabled=toggle.checked;error=false;update(true)};
  function build(){
@@ -73,7 +114,7 @@ function install(api,{go,grade,state}){
    }
   }
   const proposal=visibleMode==='proposal';
-  for(const f of proposal?data.futureAreas:data.areas){part(f.name);cap(f.kind,f.w,above(f.kind==='grass'?.025:.045))}
+  for(const f of proposal?(layerState==='ready'?data.futureAreas.filter(f=>f.name!=='臺大公館平面停車場'):data.futureAreas):data.areas){part(f.name);cap(f.kind,f.w,above(f.kind==='grass'?.025:.045))}
   for(const f of data.buildings){
    const b=smoothGround(...mean(f.w[0])),h=b+f.h;
    part(f.name);shell(f.style,f.w,above(-.15),h,'roof');
@@ -85,7 +126,7 @@ function install(api,{go,grade,state}){
   for(let i=0;i<border.length;i++){const p=border[i],q=border[(i+1)%border.length],dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(len/2.7)),sx=dx/len*.68,sy=dy/len*.68,ox=-dy/len*.43,oy=dx/len*.43;
    for(let j=0;j<n;j++){const x=p[0]+dx*(j+.5)/n,z=p[1]+dy*(j+.5)/n;cap('concept',[[[x-sx-ox,z-sy-oy],[x+sx-ox,z+sy-oy],[x+sx+ox,z+sy+oy],[x-sx+ox,z-sy+oy]]],above(.10))}
   }
-  if(proposal){
+  if(proposal&&layerState!=='ready'){
    part('百歲紀念館｜5 層設計提案（未作現況呈現）');
    cap('site',[border],above(.05));
    const b=smoothGround(...A(14,-24))+.26;
@@ -144,10 +185,15 @@ function install(api,{go,grade,state}){
   const wanted=enabled&&state.buildings!==false&&m.camera.position.distanceTo(t)<1000&&Math.hypot(c[0]-t.x,c[1]-t.z)<440;
   if(wanted&&!loading&&!data&&!error)load();
   waiting=false;
+  if(wanted)loadExterior();else if(layerState!=='idle'){clearExterior();extKey='';}
   if(wanted&&data){
    const heights=[A(7,-20),...data.areas.map(f=>mean(f.w[0])),...data.buildings.map(f=>mean(f.w[0]))].map(p=>g(...p));
    waiting=!heights.every(Number.isFinite);
-   const key=visibleMode+heights.map(y=>Math.round(y*2)).join('/');
+   const base=g(...api.geoToWorld(GEO.lon,GEO.lat));
+   const key=visibleMode+':'+layerState+':'+heights.map(y=>Math.round(y*2)).join('/');
+   const newExt=visibleMode+'/'+(Number.isFinite(base)?Math.round(base*10):'wait');
+   if(layerState==='ready'&&newExt!==extKey&&Number.isFinite(base)){showExterior(visibleMode,base);extKey=newExt;}
+   exterior.visible=layerState==='ready'&&Number.isFinite(base);
    if(!waiting&&key!==built?.key){
     if(built){built.obj.traverse(o=>o.geometry?.dispose());built.obj.removeFromParent()}
     const obj=build();root.add(obj);built={key,obj};revision++;
@@ -167,11 +213,11 @@ function install(api,{go,grade,state}){
    for(const r of m.district?.rows||[])if(m.district?.root.visible&&m.district?.blocks?.visible)visit(r.buildings,r.domeSourceRows||r.buildingRows);
    const live=m.studio?.live;if(live?.root.visible)for(const r of live.cells?.values?.()||[])visit(r.obj,r.domeSourceRows);
   }
-  const txt=error?'臺大圖資無法載入，可重新勾選。':loading?'載入臺大公館校區…':waiting?'等待實際地形，避免模型漂浮。':show?(visibleMode==='proposal'?'設計提案示意：不是完工或工程模型。臺大校務報告載明已通過都市設計審議，模型依公開方案繪製。':'現況參考依公開圖資，橙色虛線為方案基地示意；未將提案當成現有建物。館舍立面、高度及色彩為示意。'):'移近公館或選擇視角才載入臺大圖資。';
+  const txt=error?'臺大圖資無法載入，可重新勾選。':loading?'載入臺大公館校區…':waiting?'等待實際地形，避免模型漂浮。':show?(visibleMode==='proposal'?(layerState==='ready'?'V23 地上設計外觀與 V5.1 臨街場景；非完工現況、非工程放樣。':'顯示既有簡化提案；V5.1 細節尚未就緒。'):(layerState==='ready'?'V5.1 臨街設施示意；提案需另選設計外觀，未當成現況。':'現況參考依公開圖資；提案未當成現況。')):'移近公館或選擇視角才載入臺大圖資。';
   if(status.textContent!==txt)status.textContent=txt;
  }
  update(true);
- return {root,focus,update,maskRow,revision:()=>revision,stats:()=>({selected,mode:visibleMode,active:root.visible,loading,waiting,buildings:data?.buildings.length||0,areas:data?.areas.length||0,sections:built?.obj.children.length||0,masked:maskOld.size})};
+ return {root,focus,update,maskRow,revision:()=>revision,stats:()=>({selected,mode:visibleMode,active:root.visible,loading,waiting,buildings:data?.buildings.length||0,areas:data?.areas.length||0,sections:built?.obj.children.length||0,masked:maskOld.size,exterior:layerState,exteriorParts:exterior.children.length})};
 }
 globalThis.A21TpNtu100={install};
 })();
