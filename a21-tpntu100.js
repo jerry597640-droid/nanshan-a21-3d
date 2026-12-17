@@ -5,7 +5,7 @@ const LL=(x,y)=>[121.5375+(.798*x-.602*y)/100920,25.013+(.602*x+.798*y)/110780];
 const GEO={lon:121.53764396,lat:25.01270062,yaw:42.14053,grade:-.8};
 const C=Math.cos(GEO.yaw*Math.PI/180),S=Math.sin(GEO.yaw*Math.PI/180);
 const L=(x,y)=>[GEO.lon+(C*x-S*y)/100920,GEO.lat+(S*x+C*y)/110780];
-const picks={street:['V5.1｜基隆路紅磚圍牆與行道樹',L(56,-73),52],gate:['V5.1｜人行小門與停車入口',L(34,-69),46],current:['基地現況參考｜公館平面停車場',LL(4,-23),124],proposal:['百歲紀念館 V23／V5.1｜設計外觀（非現況）',L(34,13),130],lawn:['管院大草坪與管理學院',LL(31,41),135],campus:['第二學生活動中心、推廣教育中心',LL(-77,0),162],plaza:['管理學院教研館、雅頌坊',LL(129,-33),147]};
+const picks={film:['影片版｜落成全景（設計示意）',L(36,13),82],facade:['影片版｜玻璃帷幕與退台外廊',L(38,11),39],terrace:['影片版｜屋頂綠化與外廊',L(36,13),55],ramp:['影片版｜A 坡道與雙側扶手',L(56,36),34],street:['V5.1｜基隆路紅磚圍牆與行道樹',L(56,-73),52],gate:['V5.1｜人行小門與停車入口',L(34,-69),46],current:['基地現況參考｜公館平面停車場',LL(4,-23),124],proposal:['百歲紀念館 V23／V5.1｜設計外觀（非現況）',L(34,13),130],lawn:['管院大草坪與管理學院',LL(31,41),135],campus:['第二學生活動中心、推廣教育中心',LL(-77,0),162],plaza:['管理學院教研館、雅頌坊',LL(129,-33),147]};
 const tone={stone:0xc6bcaa,grey:0xb9b7af,brick:0xb68974,chapel:0xd1b68d,edge:0xd6cfc3,glass:0x486474,glass2:0x557984,glass3:0x54748e,roof:0x898987,parking:0x68696b,scooter:0x74726d,grass:0x64845b,copper:0xc5784c,soffit:0xaf6843,column:0xe9e5d8,rail:0x5e6f64,concept:0xe7954f,site:0xbcb6a5};
 const rect=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]];
 const mean=r=>r.reduce((a,p)=>[a[0]+p[0]/r.length,a[1]+p[1]/r.length],[0,0]);
@@ -32,7 +32,9 @@ function install(api,{go,grade,state}){
  const bn=el('button','前往選取位置');bn.type='button';bn.onclick=()=>focus(choose.value);
  const compare=el('button','同位置 Google 3D');compare.type='button';compare.onclick=()=>document.getElementById('native-google3d')?.click();actions.append(bn,compare);
  const status=el('small');status.id='tpntu100-status';status.setAttribute('role','status');status.style.display='block';
- const refs=el('small');refs.style.display='block';panel.append(choose,label,actions,status,refs);document.querySelector('#county-layer-status')?.after(panel);
+ const highToggle=el('input');highToggle.id='tpntu100-film-detail';highToggle.type='checkbox';highToggle.checked=true;
+ const highLabel=el('label');highLabel.append(highToggle,document.createTextNode(' 近看載入影片外觀細節'));
+ const refs=el('small');refs.style.display='block';panel.append(choose,label,highLabel,actions,status,refs);document.querySelector('#county-layer-status')?.after(panel);
  function load(){
   if(data||loading||error)return;
   loading=true;
@@ -44,6 +46,27 @@ function install(api,{go,grade,state}){
   }).catch(()=>{loading=false;error=true;update(true)})
  }
  const exterior=new Group();exterior.name='PLAMO V23 / V5.1｜臺大百歲紀念館外部場景';root.add(exterior);
+ const filmDetail=new Group();filmDetail.name='PLAMO V23｜影片外觀細節';root.add(filmDetail);
+ const designModes=new Set(['proposal','film','facade','terrace','ramp']);
+ let filmState='idle',filmLayer=null,filmToken=0,filmKey='',detailWanted=false;
+ function clearFilm(){
+  filmToken++;filmLayer=null;filmState='idle';filmKey='';
+  for(const o of [...filmDetail.children]){o.geometry?.dispose();o.material?.dispose();o.removeFromParent()}
+ }
+ function loadFilm(){
+  if(filmState!=='idle')return;
+  filmState='loading';const token=++filmToken;
+  (async()=>{
+    const r=await fetch(new URL('./data/tpntu100/film-detail.json?v=ntuv23film1',location.href));if(!r.ok)throw Error(r.status);
+    const j=await r.json();
+    if(j.version!=='ntu-v23-film-exterior1'||j.origin?.[0]!==GEO.lon||j.origin?.[1]!==GEO.lat||j.yaw!==GEO.yaw||j.grade!==GEO.grade||!(j.scale>0))throw Error('影片外觀資料版本不符');
+    const bytes=Uint8Array.from(atob(j.gzip),s=>s.charCodeAt(0));
+    const body=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    if(filmToken!==token)return;
+    filmLayer={parts:j.parts,body,scale:j.scale};filmState='ready';update(true);
+  })().catch(()=>{if(filmToken===token){filmState='error';update(true)}});
+ }
+ highToggle.onchange=()=>{if(filmState==='error')filmState='idle';update(true);};
  function clearExterior(){
    generation++;layer=null;layerState='idle';
    for(const o of [...exterior.children]){o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});o.removeFromParent()}
@@ -63,26 +86,29 @@ function install(api,{go,grade,state}){
     layer={parts:j.parts,body,scale:j.scale};layerState='ready';extKey='';update(true);
   })().catch(()=>{if(generation===token){layerState='error';update(true)}});
  }
- function showExterior(mode,base){
-  for(const o of [...exterior.children]){o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});o.removeFromParent()}
-  if(!layer||!Number.isFinite(base))return;
+ function showExterior(mode,base,target=exterior,pack=layer){
+  for(const o of [...target.children]){o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});o.removeFromParent()}
+  if(!pack||!Number.isFinite(base))return;
   const b=api.geoToWorld(...L(0,0)),E=api.geoToWorld(...L(1,0)),N=api.geoToWorld(...L(0,1));
-  exterior.position.set(b[0],base-GEO.grade,b[1]);
-  for(const [kind,key,c,off,n,len] of layer.parts){
+  target.position.set(b[0],base-GEO.grade,b[1]);
+  for(const [kind,key,c,off,n,len] of pack.parts){
    if(kind==='proposal'&&mode!=='proposal')continue;
-   const src=new Int16Array(layer.body,off,n*3),idx=new Uint16Array(layer.body,off+6*n,len*3);
+   const src=new Int16Array(pack.body,off,n*3),idx=new Uint16Array(pack.body,off+6*n,len*3);
    const out=new Float32Array(src.length);
-   for(let i=0;i<src.length;i+=3){const x=src[i]*layer.scale,y=src[i+1]*layer.scale;
-    out[i]=(E[0]-b[0])*x+(N[0]-b[0])*y;out[i+1]=src[i+2]*layer.scale;out[i+2]=(E[1]-b[1])*x+(N[1]-b[1])*y}
+   for(let i=0;i<src.length;i+=3){const x=src[i]*pack.scale,y=src[i+1]*pack.scale;
+    out[i]=(E[0]-b[0])*x+(N[0]-b[0])*y;out[i+1]=src[i+2]*pack.scale;out[i+2]=(E[1]-b[1])*x+(N[1]-b[1])*y}
    const geom=new BufferGeometry();geom.setAttribute('position',new Float32BufferAttribute(out,3));geom.setIndex(Array.from(idx));geom.computeVertexNormals();geom.computeBoundingSphere();
    const glass=key.includes('glass')||key.includes('glazing');
-   const color=(c[0]<<16)|(c[1]<<8)|c[2];
+   const color=key.startsWith('terrace-band')?0xcfbd9e:key==='q_cladding'?0xdcd4c4:key==='q_glazing'?0x4d717d:(c[0]<<16)|(c[1]<<8)|c[2];
    const material=new MeshStandardMaterial({color,emissive:color,emissiveIntensity:.045,flatShading:true,side:2,roughness:glass?.36:.78,metalness:glass?.05:.02});
-   const mesh=new Mesh(geom,material);mesh.name=key;exterior.add(mesh);
+   const mesh=new Mesh(geom,material);mesh.name=key;target.add(mesh);
   }
  }
- function focus(k='current'){if(!picks[k])k='current';selected=choose.value=k;visibleMode=k==='proposal'?'proposal':'current';panel.open=true;enabled=toggle.checked=true;error=false;if(layerState==='error')layerState='idle';load();
-  const [,[lon,lat],height]=picks[k];go({lon,lat,height:height*(innerWidth<600?1.28:1),targetAbove:k==='proposal'?10:k==='street'||k==='gate'?2.3:3,approach:k==='street'?[1.07,.9]:k==='gate'?[.06,1.2]:[.55,.90]});update(true);return true;
+ function focus(k='current'){if(!Object.hasOwn(picks,k))k='current';selected=choose.value=k;visibleMode=designModes.has(k)?'proposal':'current';panel.open=true;enabled=toggle.checked=true;error=false;if(layerState==='error')layerState='idle';if(filmState==='error')filmState='idle';load();
+  const [,[lon,lat],height]=picks[k];
+  const views={film:[9,[.49,1.08]],facade:[9,[.33,1.33]],terrace:[15,[.20,.43]],ramp:[2,[.63,-.95]],proposal:[11,[.55,.90]],street:[2.3,[1.07,.90]],gate:[2.3,[.06,1.20]]};
+  const [targetAbove,approach]=views[k]||[3,[.55,.90]];
+  go({lon,lat,height:height*(innerWidth<600?(k==='film'?1.73:k==='terrace'?1.52:1.26):1),targetAbove,approach});update(true);return true;
  }
  choose.onchange=()=>focus(choose.value);toggle.onchange=()=>{enabled=toggle.checked;error=false;update(true)};
  function build(){
@@ -186,6 +212,9 @@ function install(api,{go,grade,state}){
   if(wanted&&!loading&&!data&&!error)load();
   waiting=false;
   if(wanted)loadExterior();else if(layerState!=='idle'){clearExterior();extKey='';}
+  const distance=m.camera.position.distanceTo(t);
+  detailWanted=wanted&&visibleMode==='proposal'&&highToggle.checked&&distance<(filmLayer?290:240);
+  if(detailWanted)loadFilm();else if(filmState!=='idle')clearFilm();
   if(wanted&&data){
    const heights=[A(7,-20),...data.areas.map(f=>mean(f.w[0])),...data.buildings.map(f=>mean(f.w[0]))].map(p=>g(...p));
    waiting=!heights.every(Number.isFinite);
@@ -194,6 +223,9 @@ function install(api,{go,grade,state}){
    const newExt=visibleMode+'/'+(Number.isFinite(base)?Math.round(base*10):'wait');
    if(layerState==='ready'&&newExt!==extKey&&Number.isFinite(base)){showExterior(visibleMode,base);extKey=newExt;}
    exterior.visible=layerState==='ready'&&Number.isFinite(base);
+   const fk=String(Math.round(base*10));
+   if(detailWanted&&filmLayer&&exterior.visible&&fk!==filmKey){showExterior('proposal',base,filmDetail,filmLayer);filmKey=fk;}
+   filmDetail.visible=detailWanted&&!!filmLayer&&!!filmDetail.children.length&&exterior.visible;
    if(!waiting&&key!==built?.key){
     if(built){built.obj.traverse(o=>o.geometry?.dispose());built.obj.removeFromParent()}
     const obj=build();root.add(obj);built={key,obj};revision++;
@@ -214,10 +246,11 @@ function install(api,{go,grade,state}){
    const live=m.studio?.live;if(live?.root.visible)for(const r of live.cells?.values?.()||[])visit(r.obj,r.domeSourceRows);
   }
   const txt=error?'臺大圖資無法載入，可重新勾選。':loading?'載入臺大公館校區…':waiting?'等待實際地形，避免模型漂浮。':show?(visibleMode==='proposal'?(layerState==='ready'?'V23 地上設計外觀與 V5.1 臨街場景；非完工現況、非工程放樣。':'顯示既有簡化提案；V5.1 細節尚未就緒。'):(layerState==='ready'?'V5.1 臨街設施示意；提案需另選設計外觀，未當成現況。':'現況參考依公開圖資；提案未當成現況。')):'移近公館或選擇視角才載入臺大圖資。';
-  if(status.textContent!==txt)status.textContent=txt;
+  const filmTxt=visibleMode!=='proposal'||!show?'':filmDetail.visible?' 影片版：帷幕框、退台外廊、A 坡道、手扶欄杆與園景。':detailWanted&&filmState==='loading'?' 正在載入影片外觀。':filmState==='error'?' 影片細節尚未載入，保留外觀底模。':' 近看可載入影片細節。';
+  if(status.textContent!==txt+filmTxt)status.textContent=txt+filmTxt;
  }
  update(true);
- return {root,focus,update,maskRow,revision:()=>revision,stats:()=>({selected,mode:visibleMode,active:root.visible,loading,waiting,buildings:data?.buildings.length||0,areas:data?.areas.length||0,sections:built?.obj.children.length||0,masked:maskOld.size,exterior:layerState,exteriorParts:exterior.children.length})};
+ return {root,focus,update,maskRow,revision:()=>revision,stats:()=>({selected,mode:visibleMode,active:root.visible,loading,waiting,buildings:data?.buildings.length||0,areas:data?.areas.length||0,sections:built?.obj.children.length||0,masked:maskOld.size,exterior:layerState,exteriorParts:exterior.children.length,film:filmState,filmParts:filmDetail.children.length,filmVisible:filmDetail.visible})};
 }
 globalThis.A21TpNtu100={install};
 })();
