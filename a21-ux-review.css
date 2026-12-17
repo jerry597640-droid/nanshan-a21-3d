@@ -18,3 +18,16 @@
  #a21-view-context button{min-height:44px}
  body:has(#native-national-panel[open]) #a21-view-context{z-index:1000}
 }
+
+/* Kept inline in the existing Xinyi panel, never over the map or county controls. */
+.a21-xinyi-notice:not([hidden]){display:block;margin:.4rem 0;padding:.45rem .55rem;border:1px solid #7c9cae;border-radius:.4rem;background:#182e42;color:#f4f9fc;font-size:.85rem;line-height:1.45;overflow-wrap:anywhere}
+.a21-xinyi-notice a{color:#a8ddff;display:inline-block;white-space:nowrap;text-decoration:underline}
+
+.a21-xinyi-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+#a21-arch-list a.a21-arch-xinyi-detail{display:flex;align-items:center;min-height:44px;box-sizing:border-box;margin-top:.35rem;padding:.35rem .65rem;border:1px solid #63889c;border-radius:.45rem;background:#17364a;color:#d9f3ff;font-weight:600;line-height:1.4;text-decoration:underline;overflow-wrap:anywhere}
+#a21-arch-list a.a21-arch-xinyi-detail:focus-visible{outline:2px solid #ffd88b;outline-offset:2px}
+/* The legacy list's anchors normally fill 100% of the card. Two links
+   need separate rows so the second link cannot overlap a neighbouring card. */
+#a21-arch-list li.a21-arch-xinyi>a{height:auto}
+#a21-arch-list li.a21-arch-xinyi>a.a21-arch-xinyi-detail{min-height:44px;align-items:flex-start;justify-content:center}

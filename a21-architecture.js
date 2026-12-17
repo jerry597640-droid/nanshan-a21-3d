@@ -54,12 +54,28 @@ if(trigger){
    const li=document.createElement('li'),a=document.createElement('a'), small=document.createElement('span'), title=document.createElement('strong'), sub=document.createElement('span');
    const qs=new URLSearchParams(route);qs.set('detail3d','1');qs.set('county','tpe');qs.set('tpzone',area);
    a.href='?'+qs;title.textContent=name;small.textContent=zones[area]+' · '+kinds[kind];small.className='a21-arch-tag';sub.textContent=note;
-   a.append(small,title,sub);li.append(a);frag.append(li);
+   a.append(small,title,sub);li.append(a);
+   if(route==='tpeastland=one'){
+    li.className='a21-arch-xinyi';
+    const detail=document.createElement('a');
+    detail.className='a21-arch-xinyi-detail';
+    const active=globalThis.A21CountyLayers;
+    const valid=new Set(['east','west','north']);
+    const zones=new Set(['east',...(active?.taipeiZones||[]).filter(z=>valid.has(z))]);
+    const dest=new URLSearchParams({detail3d:'1',county:'tpe',tpzone:[...zones].join(','),xinyi:'skyline',v:'xydeck1'});
+    if(active?.ids?.some(id=>id!=='tpe')){
+     dest.set('layers',[...new Set(['tpe',...active.ids])].join(','));
+    }
+    detail.href='?'+dest;
+    detail.textContent='直達信義 3D：台北 101／南山廣場';
+    li.append(detail);
+   }
+   frag.append(li);
   }
   list.replaceChildren(frag);
   dlg.querySelector('.a21-arch-body').scrollTop=0;
  }
- function open(){if(dlg.open)return; const prior=document.getElementById('native-national-panel');if(prior)prior.open=false;dlg.showModal();trigger.setAttribute('aria-expanded','true')}
+ function open(){if(dlg.open)return;render(); const prior=document.getElementById('native-national-panel');if(prior)prior.open=false;dlg.showModal();trigger.setAttribute('aria-expanded','true')}
  trigger.addEventListener('click',open);
  dlg.querySelector('#a21-arch-close').addEventListener('click',()=>dlg.close());
  dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()});

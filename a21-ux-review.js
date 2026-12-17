@@ -96,9 +96,30 @@
   note('正在套用圖層並重新載入…',true);
   return true;
  }
+ // Xinyi deep links only. No queue and no changes to the native layer flow.
+ const xinyiNotice=byId('a21-xinyi-notice');
+ const xinyiMessage=byId('a21-xinyi-message');
+ const xinyiPanel=byId('xinyi-panel');
+ const xinyiLive=byId('a21-xinyi-live');
+ const xinyiKeys=new Set(['site','skyline','xy-101','xy-ns','sky-links','r03']);
+ if(q.has('xinyi')&&!q.has('tpntu100')&&q.get('xyfeedback')!=='0'&&xinyiPanel&&xinyiNotice&&xinyiMessage&&xinyiLive){
+  const clearXinyi=()=>{xinyiNotice.hidden=true;xinyiMessage.textContent='';xinyiLive.textContent=''};
+  xinyiPanel.addEventListener('click',e=>{
+   const btn=e.target instanceof Element?e.target.closest('button[data-scene]'):null;
+   if(!btn||!xinyiKeys.has(btn.dataset.scene))return;
+   if(mapReady&&typeof window.a21Nation?.xinyi?.focus==='function'){clearXinyi();return}
+   e.preventDefault();
+   e.stopImmediatePropagation();
+   xinyiNotice.hidden=false;
+   const t='嘗試開啟「'+btn.textContent.trim()+'」：3D 尚未就緒，鏡位未移動。';
+   xinyiMessage.textContent=t;
+   xinyiLive.textContent=t;
+  },true);
+ }
  function ready(nation){
   if(mapReady)return;
   mapReady=true;
+  if(typeof nation.xinyi?.focus==='function'&&xinyiNotice){xinyiNotice.hidden=true;xinyiMessage.textContent='';if(xinyiLive)xinyiLive.textContent=''}
   clearTimeout(warningTimer);
   if(!userOpened&&(requested||q.has('detail3d')||pose||narrow.matches)){
    national.open=false;

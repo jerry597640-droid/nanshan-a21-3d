@@ -133,10 +133,13 @@ try{
   location.assign(urlFor('tpe',ids,{detail3d:'1',view:'taiwan',x,y,tpzone:encodeZones(sortZones([...taipeiZones,k])),...extra}));
  };
  for(const input of zoneInputs)input.checked=inZone(input.value)||!has('tpe')&&input.value==='east';
- choices.value=home.has(id)?id:'';
+ choices.value='';
  // Direct navigation is a camera destination; switching checkboxes changes loading scope.
  for(const option of [...choices.options])if(option.value&&!has(option.value))option.remove();
  for(const group of [...choices.querySelectorAll('optgroup')])if(!group.children.length)group.remove();
+ const taipeiDestination=[...choices.options].find(option=>option.value==='tpe');
+ if(taipeiDestination)taipeiDestination.textContent='臺北市・'+labels[taipeiZone]+'中心';
+
  choices.disabled=!ids.length;
  status.textContent=id==='all'?'目前為全臺輕量總覽。勾選縣市並套用，即可開啟近景 3D。':id==='shared'?'目前顯示跨縣市專題。勾選縣市並套用可改成區域圖層。':name+'｜只載入勾選區域的細部圖資。';
  document.getElementById('nation-window-launch').textContent=ids.length?'縣市圖層｜'+name:'縣市圖層';
