@@ -1,0 +1,20 @@
+#a21-view-context,#a21-ux-notice{
+ position:fixed; z-index:1130; left:max(12px,env(safe-area-inset-left)); max-width:min(31rem,calc(100vw - 24px));
+ background:#102736f0; color:#f5fbff; border:1px solid #85bdd4; border-radius:12px;
+ padding:7px 9px; font:14px/1.4 system-ui,sans-serif; box-shadow:0 4px 14px #001b2c66;
+}
+#a21-view-context{top:114px;bottom:auto;left:auto;right:max(12px,env(safe-area-inset-right)); display:flex; align-items:center; flex-wrap:wrap; gap:5px 9px}
+#a21-view-context[hidden],#a21-ux-notice[hidden],#a21-view-retry[hidden],#county-checklist label[hidden]{display:none!important}
+#a21-ux-notice{top:8px;left:50%;transform:translateX(-50%)}
+#a21-view-context button{margin:0;padding:5px 8px;border:1px solid #9acee3;border-radius:7px;background:#193b4e;color:inherit;font:inherit;cursor:pointer;min-height:32px}
+#a21-view-context button[aria-pressed=true]{background:#fbd37a;color:#102736;border-color:#fbd37a;font-weight:700}
+#a21-view-context button:focus-visible,#a21-county-filter:focus-visible{outline:3px solid #fbd37a;outline-offset:2px}
+#a21-view-quality{font-size:.8rem;color:#bfe4ef}
+#a21-county-filter{box-sizing:border-box;width:100%;min-height:38px;border:1px solid #9acee3;border-radius:7px;margin:5px 0;padding:6px 9px;font:inherit}
+#a21-ux-recovery a{color:#a9e4ff}
+#a21-ux-recovery button{font:inherit;background:#f5d37f;color:#09212e;border:1px solid #f5d37f;border-radius:7px;padding:4px 7px}
+@media(max-width:760px){
+ #a21-view-context{top:108px;left:max(12px,env(safe-area-inset-left));right:auto;max-width:calc(100vw - 24px)}
+ #a21-view-context button{min-height:44px}
+ body:has(#native-national-panel[open]) #a21-view-context{z-index:1000}
+}

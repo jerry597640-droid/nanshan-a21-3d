@@ -47,7 +47,7 @@ const overview=document.getElementById('native-overview');
 choices.addEventListener('change',()=>{if(home.has(choices.value))navigate(choices.value)});
 overview.addEventListener('click',e=>{if(globalThis.A21CountyLayers?.id!=='all'){e.stopImmediatePropagation();navigate('all')}},true);
 const read=async file=>{
- const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=ntuv23film1':'?v=nmmst2'),import.meta.url));
+ const r=await fetch(new URL('./data/county/'+file+(file==='scripts.json'?'?v=ux6live1':'?v=nmmst2'),import.meta.url));
  if(!r.ok)throw new Error(file+' '+r.status);
  return r.json();
 };
@@ -140,14 +140,15 @@ try{
  choices.disabled=!ids.length;
  status.textContent=id==='all'?'目前為全臺輕量總覽。勾選縣市並套用，即可開啟近景 3D。':id==='shared'?'目前顯示跨縣市專題。勾選縣市並套用可改成區域圖層。':name+'｜只載入勾選區域的細部圖資。';
  document.getElementById('nation-window-launch').textContent=ids.length?'縣市圖層｜'+name:'縣市圖層';
- const boxes=new Map(), chosen=()=>codes.filter(k=>boxes.get(k)?.checked);
+ const stableMobileLayers=()=>matchMedia('(max-width: 760px)').matches && q.get('ux6pose')!=='1';
  let lastOn=null;
+ const boxes=new Map(), chosen=()=>codes.filter(k=>boxes.get(k)?.checked);
  const updateCheckState=()=>{
   const next=chosen(),hasTaipei=next.includes('tpe');
   zonePanel.hidden=!hasTaipei;
   const different=next.join()!==ids.join()||hasTaipei&&pendingZones().join()!==taipeiZones.join();
   checkCount.textContent=different?'（待套用 '+next.length+'）':'（'+ids.length+'）';
-  apply.disabled=!different;apply.textContent=next.length?'套用勾選':'套用：只看全臺底圖';
+  apply.disabled=!different;apply.textContent=next.length?'套用（重新載入）':'套用底圖（重新載入）';
  };
  for(const [i,k] of codes.entries()){
   const label=document.createElement('label'),input=document.createElement('input');
@@ -157,7 +158,28 @@ try{
  }
  for(const input of zoneInputs)input.addEventListener('change',updateCheckState);
  document.getElementById('county-taipei-only').onclick=()=>{for(const [k,input] of boxes)input.checked=k==='tpe';if(!has('tpe'))for(const input of zoneInputs)input.checked=input.value==='east';lastOn=has('tpe')?null:'tpe';updateCheckState()};
+ const mobileApplyHint=()=>{
+  const tip=document.getElementById('a21-county-apply-tip');
+  if(tip)tip.textContent=stableMobileLayers()
+    ? '手機套用會重新載入，鏡位可能移動。'
+    : '勾選只變更載入範圍。套用會重新載入並嘗試保留鏡位；要移動視角，請使用下方「前往」。';
+ };
+ mobileApplyHint();matchMedia('(max-width: 760px)').addEventListener('change',mobileApplyHint);
+ const search=document.getElementById('a21-county-filter');
+ const noMatch=document.getElementById('a21-county-no-match');
+ const norm=t=>t.trim().replace(/台/g,'臺');
+ const filterCounties=()=>{
+  let visible=0;
+  for(const [i,k] of codes.entries()){
+   const match=norm(counties[i]).includes(norm(search.value));
+   boxes.get(k).parentElement.hidden=!match;
+   if(match)visible++;
+  }
+  if(noMatch)noMatch.hidden=visible>0;
+ };
+ for(const ev of ['input','change','compositionend','search'])search?.addEventListener(ev,filterCounties);
  apply.onclick=()=>{
+  if(stableMobileLayers()){
   const next=chosen();
   if(!next.length)return navigate('all');
   const cam=globalThis.a21Nation?.comparisonCamera?.(),current=cam&&match(cam.lng,cam.lat);
@@ -167,6 +189,23 @@ try{
   if(next.includes(current)&&(current!=='tpe'||!zones.length||zones.some(k=>inShape(taipei[k],cam.lng,cam.lat))))return navigate(current,[cam.lng,cam.lat],next,zones);
   if(next.includes('tpe'))return navigate('tpe',zoneCenters[addedZone||zones[0]||'east'],next,zones);
   return navigate(next[0],undefined,next,zones);
+  }
+  const next=chosen(),zones=pendingZones(),url=new URL(location.href);
+  const active=next.includes(id)?id:next[0]||'all';
+  // Selection scopes data only. Preserve the original scene key, camera and other query parameters.
+  url.searchParams.set('county',active);
+  if(next.length>1)url.searchParams.set('layers',sortCodes(next).join(','));
+  else url.searchParams.delete('layers');
+  if(next.includes('tpe'))url.searchParams.set('tpzone',encodeZones(zones));
+  else url.searchParams.delete('tpzone');
+  // Browsers blocked from using sessionStorage still preserve the current target as a fallback.
+  if(!globalThis.A21MapUX?.savePose(url,next)){
+   const cam=globalThis.a21Nation?.comparisonCamera?.();
+   if(cam&&Number.isFinite(cam.lng)&&Number.isFinite(cam.lat)&&!Object.keys(byScene).some(k=>url.searchParams.has(k))){
+    url.searchParams.set('view','taiwan');url.searchParams.set('x',String(cam.lng));url.searchParams.set('y',String(cam.lat));
+   }
+  }
+  location.assign(url);
  };
  updateCheckState();
  // A full-screen checklist must remain responsive even if a dense mobile 3D frame is expensive.
@@ -211,7 +250,7 @@ try{
  // Dynamically inserted classic scripts retain exact order and can download in parallel.
  const failures=[],splitReady=[];
  await Promise.all(scripts.filter(([src,g,zone])=>enabled(g,src,zone)&&!(g==='shared'&&id!=='shared')).map(([src])=>new Promise(done=>{
-  const tag=document.createElement('script');tag.async=false;tag.src=new URL(src,import.meta.url).href;
+  const tag=document.createElement('script');tag.async=false;tag.src=new URL(src.startsWith('./a21-national.js?')?'./a21-national.js?v=ux6live1':src,import.meta.url).href;
   tag.onload=()=>{
    if(src.includes('a21-yuan-tao-data-county-'))splitReady.push(globalThis.A21LocalPhotoDataReady);
    if(src.includes('a21-wanhua-data-county-')||src.includes('a21-wanhua-data-tpe-'))splitReady.push(globalThis.A21WanhuaPhotoDataReady);
@@ -223,5 +262,6 @@ try{
  await import('./a21-national-launch.js?v=xydeck1');
 }catch(e){
  status.textContent='縣市圖層暫時無法啟動，請重新整理再試。';
+ globalThis.A21MapUX?.note('縣市圖層暫時無法啟動。',false,true);
  console.error('A21 county layers',e);
 }

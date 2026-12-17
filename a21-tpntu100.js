@@ -7,6 +7,9 @@ const C=Math.cos(GEO.yaw*Math.PI/180),S=Math.sin(GEO.yaw*Math.PI/180);
 const L=(x,y)=>[GEO.lon+(C*x-S*y)/100920,GEO.lat+(S*x+C*y)/110780];
 const picks={film:['影片版｜落成全景（設計示意）',L(36,13),82],facade:['影片版｜玻璃帷幕與退台外廊',L(38,11),39],terrace:['影片版｜屋頂綠化與外廊',L(36,13),55],ramp:['影片版｜A 坡道與雙側扶手',L(56,36),34],street:['V5.1｜基隆路紅磚圍牆與行道樹',L(56,-73),52],gate:['V5.1｜人行小門與停車入口',L(34,-69),46],current:['基地現況參考｜公館平面停車場',LL(4,-23),124],proposal:['百歲紀念館 V23／V5.1｜設計外觀（非現況）',L(34,13),130],lawn:['管院大草坪與管理學院',LL(31,41),135],campus:['第二學生活動中心、推廣教育中心',LL(-77,0),162],plaza:['管理學院教研館、雅頌坊',LL(129,-33),147]};
 const tone={stone:0xc6bcaa,grey:0xb9b7af,brick:0xb68974,chapel:0xd1b68d,edge:0xd6cfc3,glass:0x486474,glass2:0x557984,glass3:0x54748e,roof:0x898987,parking:0x68696b,scooter:0x74726d,grass:0x64845b,copper:0xc5784c,soffit:0xaf6843,column:0xe9e5d8,rail:0x5e6f64,concept:0xe7954f,site:0xbcb6a5};
+// 64px periodic noise authored with Blender mathutils; no photos or survey texture.
+const PAVING_TILE='data:image/png;base64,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';
+const PAVING_KEYS=new Set(['land_walk','a_paving','land_threshold']);
 const rect=(x,y,w,d)=>[[x-w/2,y-d/2],[x+w/2,y-d/2],[x+w/2,y+d/2],[x-w/2,y+d/2]];
 const mean=r=>r.reduce((a,p)=>[a[0]+p[0]/r.length,a[1]+p[1]/r.length],[0,0]);
 const area=r=>Math.abs(r.reduce((a,p,i)=>{const n=r[(i+1)%r.length];return a+p[0]*n[1]-n[0]*p[1]},0))*.5;
@@ -15,7 +18,50 @@ const dist=(p,r)=>Math.min(...r.map((a,i)=>{const b=r[(i+1)%r.length],x=b[0]-a[0
 function install(api,{go,grade,state}){
  const county=globalThis.A21CountyLayers;
  if(!county?.ids.includes('tpe')||!county.taipeiZones.includes('west'))return null;
- const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute}=api;
+ const {manager:m,Group,Mesh,MeshStandardMaterial,BufferGeometry,Float32BufferAttribute,TextureLoader}=api;
+ const renderRefined=new URLSearchParams(location.search).get('ntureal')!=='0';
+ let pavingTexture=null;
+ const releasePaving=()=>{pavingTexture?.dispose();pavingTexture=null};
+ function finishExterior(material,key,geom){
+  if(!renderRefined)return;
+  if(key==='q_glazing'){
+   material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',[
+     // Deliberately a bounded sky-tone estimate; not a real on-site / surrounding reflection.
+     'vec3 ntuView = normalize(vViewPosition);',
+     'vec3 ntuRefl = reflect(-ntuView, normal);',
+     'float ntuElev = dot(ntuRefl, viewMatrix[1].xyz);',
+     'float ntuGrazing = pow(1.0 - clamp(abs(dot(normal, ntuView)), 0.0, 1.0), 3.0);',
+     'float ntuLit = smoothstep(0.018, 0.135, dot(outgoingLight, vec3(0.2126,0.7152,0.0722)));',
+     'vec3 ntuSky = mix(vec3(0.14,0.20,0.24), vec3(0.34,0.49,0.59), smoothstep(-0.25,0.75,ntuElev));',
+     'outgoingLight = mix(outgoingLight, ntuSky, ntuLit * (0.035 + 0.20 * ntuGrazing));',
+     '#include <opaque_fragment>'
+    ].join('\n'));
+   };
+   material.customProgramCacheKey=()=> 'ntu-oblique-sky-1';
+  }else if(PAVING_KEYS.has(key)&&TextureLoader){
+   if(!pavingTexture){
+    pavingTexture=new TextureLoader().load(PAVING_TILE);
+    pavingTexture.wrapS=pavingTexture.wrapT=1000; // Three.js RepeatWrapping
+   }
+   const pos=geom.getAttribute('position');
+   const uv=new Float32Array(pos.count*2);
+   for(let i=0;i<pos.count;i++){uv[i*2]=pos.getX(i)/1.6;uv[i*2+1]=pos.getZ(i)/1.6}
+   geom.setAttribute('uv',new Float32BufferAttribute(uv,2));
+   material.roughnessMap=pavingTexture;
+   material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor = roughness;')
+     .replace('#include <normal_fragment_maps>', [
+      '#include <normal_fragment_maps>',
+      'float ntuNear = (1.0 - smoothstep(36.0, 83.0, length(vViewPosition))) * smoothstep(0.8,0.98,abs(dot(normal, viewMatrix[1].xyz)));',
+      'float ntuGrain = texture2D(roughnessMap, vRoughnessMapUv).g - 0.83;',
+      'roughnessFactor *= 1.0 + ntuGrain * ntuNear * 0.5;',
+      'diffuseColor.rgb *= 1.0 + ntuGrain * ntuNear * 0.55;'
+     ].join('\n'));
+   };
+   material.customProgramCacheKey=()=> 'ntu-horizontal-paving-1';
+  }
+ }
  const root=new Group();root.name='臺大公館校總區｜百歲紀念館';root.visible=false;m.scene.add(root);
  let layer=null,layerState='idle',generation=0,data=null,built=null,selected='current',visibleMode='current',loading=false,error=false,enabled=true,waiting=false,next=0,revision=0,rec=[],maskRev=-1;
  const maskOld=new Map(),seen=new WeakMap(),mats=new Map();
@@ -69,6 +115,7 @@ function install(api,{go,grade,state}){
  highToggle.onchange=()=>{if(filmState==='error')filmState='idle';update(true);};
  function clearExterior(){
    generation++;layer=null;layerState='idle';
+   releasePaving();
    for(const o of [...exterior.children]){o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});o.removeFromParent()}
  }
  let extKey='';
@@ -88,6 +135,7 @@ function install(api,{go,grade,state}){
  }
  function showExterior(mode,base,target=exterior,pack=layer){
   for(const o of [...target.children]){o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});o.removeFromParent()}
+  if(target===exterior&&mode!=='proposal')releasePaving();
   if(!pack||!Number.isFinite(base))return;
   const b=api.geoToWorld(...L(0,0)),E=api.geoToWorld(...L(1,0)),N=api.geoToWorld(...L(0,1));
   target.position.set(b[0],base-GEO.grade,b[1]);
@@ -101,6 +149,7 @@ function install(api,{go,grade,state}){
    const glass=key.includes('glass')||key.includes('glazing');
    const color=key.startsWith('terrace-band')?0xcfbd9e:key==='q_cladding'?0xdcd4c4:key==='q_glazing'?0x4d717d:(c[0]<<16)|(c[1]<<8)|c[2];
    const material=new MeshStandardMaterial({color,emissive:color,emissiveIntensity:.045,flatShading:true,side:2,roughness:glass?.36:.78,metalness:glass?.05:.02});
+   finishExterior(material,key,geom);
    const mesh=new Mesh(geom,material);mesh.name=key;target.add(mesh);
   }
  }

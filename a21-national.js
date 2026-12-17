@@ -585,6 +585,7 @@ window.installA21Nation=(api)=>{
          if(q.has('x')&&q.has('y')&&lon>=limits[0]&&lon<=limits[2]&&lat>=limits[1]&&lat<=limits[3])go({lon,lat});
          else goNation();
        }
+       globalThis.A21MapUX?.ready(globalThis.a21Nation);
      }
      countyBooting=false;
      controls.maxDistance=Math.max(controls.maxDistance,950000);
